@@ -349,4 +349,31 @@ mv "$C/regions.json.fora" "$C/regions.json"
 call $A GET '' ani 'proposal=1'
 ck "com regions: a sede Geral (todos) + as folhas" '[[ "$(P Geral "[.sites[].name] | join(\",\")")" == "Geral,Brasília,Goiânia,CDMX" ]]'
 
+echo "== sem resposta HTTP: o MOTIVO do curl chega ao admin (23/11/2026: certificado do Animeitor vencido = 'HTTP 000' mudo) =="
+# o mapa (an_neterr) com um curl FALSO no PATH: certificado vencido, tempo esgotado; e o pedido que nem sai
+FK="$(mktemp -d)"
+mkcurl(){ printf '#!/bin/bash\nprintf "\\nHTTP 000 %s %s"\nexit %s\n' "$1" "$2" "$1" > "$FK/curl"; chmod +x "$FK/curl"; }
+neterr(){ ( source "$ROOT/api/v1/lib/common.sh" >/dev/null 2>&1; source "$ROOT/api/v1/lib/animeitor.sh" >/dev/null 2>&1
+            PATH="$FK:$PATH"; r="$(an_curl ap GET /internal/events)"; printf '%s|%s' "$(an_neterr "$r" | cut -f1)" "$(an_err "$r")" ); }
+mkcurl 60 "SSL certificate problem: certificate has expired"; DBG="$(neterr)"
+ck "certificado vencido: tls_expired, e a frase diz quem renova"          '[[ "$DBG" == "tls_expired|"*"VENCIDO"*"servidor do Animeitor precisa renová-lo"* ]]'
+mkcurl 28 "Operation timed out after 20001 milliseconds"; DBG="$(neterr)"
+ck "tempo esgotado: timeout"                                              '[[ "$DBG" == "timeout|"*"não respondeu a tempo"* ]]'
+mkcurl 35 "OpenSSL SSL_connect: SSL_ERROR_SYSCALL"; DBG="$(neterr)"
+ck "outro erro de TLS: tls, com a mensagem do curl"                       '[[ "$DBG" == "tls|"*"SSL_ERROR_SYSCALL"* ]]'
+DBG="$( ( source "$ROOT/api/v1/lib/common.sh" >/dev/null 2>&1; source "$ROOT/api/v1/lib/animeitor.sh" >/dev/null 2>&1
+          r=$'{"ok":true}\nHTTP 200 0 '; printf '%s|%s|%s' "$(an_status "$r")" "$(an_neterr "$r")" "$(an_body "$r")" ) )"
+ck "com resposta HTTP: an_status/an_body como antes e nenhum erro de rede" '[[ "$DBG" == '\''200||{"ok":true}'\'' ]]'
+cp "$C/secrets/animeitor.cred" "$FK/cred.bak"; printf 'moj:com espaço\n' > "$C/secrets/animeitor.cred"; DBG="$(neterr)"
+ck "credencial fora do formato: bad_cred (o pedido nem sai)"              '[[ "$DBG" == "bad_cred|"* ]]'
+cp "$FK/cred.bak" "$C/secrets/animeitor.cred"; rm -rf "$FK"
+# o Animeitor FORA DO AR (o mock cai): conexão recusada de verdade
+kill "$MOCKPID" 2>/dev/null; wait "$MOCKPID" 2>/dev/null; MOCKPID=""
+call $A POST '{"action":"test"}'
+ck "testar conexão: 502 com o motivo e error.net=connect"                 '[[ "$OUT" == *"Status: 502"* && "$(J .error.net)" == connect && "$(J .error.message)" == *"não aceitou a conexão"* ]]'
+call $A POST "$(jq -cn --arg u "$MURL" '{action:"config", url:$u, event:"ap-novo-nome"}')"
+call $A POST '{"action":"publish"}'
+ck "publicar (evento novo, Animeitor fora): o evento traz code=connect e o motivo" '[[ "$(J .result.ok)" == false && "$(J .result.event.action)" == error && "$(J .result.event.code)" == connect && "$(J .result.event.error)" == *"não aceitou a conexão"* ]]'
+ck "…e o último erro do status guarda código e frase (era http 000 e mensagem vazia)" '[[ "$(jq -r ".last_error.code" "$C/var/animeitor.status.json")" == connect && "$(jq -r ".last_error.message" "$C/var/animeitor.status.json")" == *"não aceitou a conexão"* ]]'
+
 echo ""; echo "RESULT: $pass passed, $fail failed"; exit $(( fail>0?1:0 ))

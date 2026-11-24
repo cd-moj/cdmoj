@@ -115,32 +115,61 @@ an_cfg(){
 an_cfg_save(){ local f; f="$(an_cfg_file "$1")"; printf '%s\n' "$2" | jq '.event = (.event_set // .event // "") | del(.event_set)' > "$f.tmp" 2>/dev/null && mv -f "$f.tmp" "$f"; }
 an_configured(){ local u; u="$(jq -r .url <<<"$(an_cfg "$1")")"; an_url_ok "$u" && an_has_cred "$1" "$u"; }
 
-# an_curl <c> <METHOD> </internal/…> [arquivo-do-corpo] -> corpo + última linha "HTTP <code>"
+# an_curl <c> <METHOD> </internal/…> [arquivo-do-corpo] -> corpo + última linha "HTTP <code> <rc do curl> <erro do curl>"
+# Sem resposta HTTP o código é 000 e o resto da linha diz POR QUÊ (an_neterr): o rc e a mensagem do próprio curl
+# (`%{exitcode}`/`%{errormsg}`), ou -1/-2/-3 quando o pedido nem saiu (URL, credencial ausente, credencial fora do
+# formato). Antes a linha era só "HTTP 000" e o admin via a publicação falhar sem motivo (23/11/2026: o certificado
+# do servidor do Animeitor vencera em 14/11 e foram 6 tentativas às cegas).
 an_curl(){
   local c="$1" method="$2" path="$3" bodyf="${4:-}" cred u t base tmo="${AN_TIMEOUT:-20}"
   base="${AN_URL:-}"; [[ -n "$base" ]] || base="$(jq -r .url <<<"$(an_cfg "$c")")"
-  an_url_ok "$base" || { printf '\nHTTP 000'; return 1; }
+  an_url_ok "$base" || { printf '\nHTTP 000 -1 url'; return 1; }
   # a chave do contest; senão a do MOJ — e esta SÓ p/ o servidor padrão (a URL de fato usada, não a gravada)
   case "$(an_cred_source "$c" "$base")" in
-    contest) IFS= read -r cred < "$(an_credfile "$c")" 2>/dev/null || { printf '\nHTTP 000'; return 1; } ;;
-    moj)     IFS= read -r cred < "$(an_moj_credfile)" 2>/dev/null || { printf '\nHTTP 000'; return 1; } ;;
-    *)       printf '\nHTTP 000'; return 1 ;;
+    contest) IFS= read -r cred < "$(an_credfile "$c")" 2>/dev/null || { printf '\nHTTP 000 -2 cred'; return 1; } ;;
+    moj)     IFS= read -r cred < "$(an_moj_credfile)" 2>/dev/null || { printf '\nHTTP 000 -2 cred'; return 1; } ;;
+    *)       printf '\nHTTP 000 -2 cred'; return 1 ;;
   esac
   u="${cred%%:*}"; t="${cred#*:}"
   # o arquivo de config do curl é entre ASPAS: usuário/token com aspas ou barra invertida quebrariam
-  [[ "$u" =~ ^[A-Za-z0-9._@-]{1,64}$ && "$t" =~ ^[A-Za-z0-9._~+/=-]{8,256}$ ]] || { printf '\nHTTP 000'; return 1; }
+  [[ "$u" =~ ^[A-Za-z0-9._@-]{1,64}$ && "$t" =~ ^[A-Za-z0-9._~+/=-]{8,256}$ ]] || { printf '\nHTTP 000 -3 cred'; return 1; }
   [[ "$tmo" =~ ^[0-9]+$ ]] || tmo=20
   if [[ -n "$bodyf" ]]; then
-    curl -s -m "$tmo" -w $'\nHTTP %{http_code}' -X "$method" -H 'Content-Type: application/json' -d @"$bodyf" \
+    curl -s -m "$tmo" -w $'\nHTTP %{http_code} %{exitcode} %{errormsg}' -X "$method" -H 'Content-Type: application/json' -d @"$bodyf" \
       -K <(printf 'user = "%s:%s"\nurl = "%s%s"\n' "$u" "$t" "$base" "$path")
   else
-    curl -s -m "$tmo" -w $'\nHTTP %{http_code}' -X "$method" \
+    curl -s -m "$tmo" -w $'\nHTTP %{http_code} %{exitcode} %{errormsg}' -X "$method" \
       -K <(printf 'user = "%s:%s"\nurl = "%s%s"\n' "$u" "$t" "$base" "$path")
   fi
 }
 an_status(){ tail -n1 <<<"$1" | awk '{print $2}'; }
 an_body(){ sed '$d' <<<"$1"; }
-an_err(){ jq -r '(.errors // [])[0] | "\(.code // ""): \(.message // "")"' <<<"$(an_body "$1")" 2>/dev/null | cut -c1-240; }
+# an_neterr <resposta do an_curl> -> "<código>\t<frase>" quando NÃO houve resposta HTTP (código 000); vazio se houve.
+# Códigos (a tela os traduz nos três idiomas: web/contest/animeitor/api-section.js `netText`): tls_expired, tls, dns,
+# connect, timeout, no_response, bad_url, no_cred, bad_cred, net.
+an_neterr(){
+  local last st rc m
+  last="$(tail -n1 <<<"$1")"; read -r _ st rc m <<<"$last"
+  [[ "$st" == 000 || -z "$st" ]] || return 0
+  case "$rc" in
+    -1) printf 'bad_url\ta URL gravada do Animeitor não é válida (só https://…)';;
+    -2) printf 'no_cred\tfalta a credencial do Animeitor (grave a do contest, ou a do MOJ no servidor padrão)';;
+    -3) printf 'bad_cred\ta credencial gravada do Animeitor não tem o formato usuário:token';;
+    60) if [[ "${m,,}" == *expired* ]]; then printf 'tls_expired\to certificado HTTPS do servidor do Animeitor está VENCIDO: quem cuida do servidor do Animeitor precisa renová-lo'
+        else printf 'tls\to certificado HTTPS do servidor do Animeitor não é válido (%s)' "${m:0:160}"; fi;;
+    35|51|53|54|58|59|64|66|77|80|82|83|90|91) printf 'tls\tfalha de TLS/HTTPS ao falar com o Animeitor (%s)' "${m:0:160}";;
+    6)  printf 'dns\tnão achou o endereço do servidor do Animeitor (DNS)';;
+    7)  printf 'connect\to servidor do Animeitor não aceitou a conexão (fora do ar?)';;
+    28) printf 'timeout\to Animeitor não respondeu a tempo';;
+    52|56) printf 'no_response\to Animeitor fechou a conexão sem responder';;
+    *)  printf 'net\tfalha de rede ao falar com o Animeitor (%s%s)' "${m:0:160}" "${rc:+, curl $rc}";;
+  esac
+}
+an_err(){
+  local ne; ne="$(an_neterr "$1")"
+  if [[ -n "$ne" ]]; then printf '%s' "${ne#*$'\t'}"; return 0; fi
+  jq -r '(.errors // [])[0] | "\(.code // ""): \(.message // "")"' <<<"$(an_body "$1")" 2>/dev/null | cut -c1-240
+}
 an_enc(){ jq -rn --arg s "$1" '$s | @uri'; }
 
 # an_status_set <c> <filtro jq sobre o status atual> [args] — merge atômico em var/animeitor.status.json
@@ -152,8 +181,9 @@ an_status_set(){
   { [[ -s "$f" ]] && cat "$f" || printf '{}'; } | jq -c --argjson now "$EPOCHSECONDS" "$@" > "$tmp" 2>/dev/null \
     && mv -f "$tmp" "$f" || rm -f "$tmp"
 }
-an_fail_note(){ # <c> <onde> <http> <mensagem>
-  an_status_set "$1" '.last_error = {at:$now, where:$w, http:$h, message:$m}' --arg w "$2" --arg h "$3" --arg m "$4"
+an_fail_note(){ # <c> <onde> <http> <mensagem> [código de rede — an_neterr; a tela o traduz]
+  an_status_set "$1" '.last_error = ({at:$now, where:$w, http:$h, message:$m} + (if $k == "" then {} else {code:$k} end))' \
+    --arg w "$2" --arg h "$3" --arg m "$4" --arg k "${5:-}"
 }
 
 # --- tempos ---------------------------------------------------------------------------------
@@ -441,7 +471,7 @@ an_publish(){
         r="$(an_curl "$c" PATCH "/internal/events/$eenc?keep_runs=true" "$W/ev.p2.json")"; st="$(an_status "$r")"
         if [[ "$st" == 200 ]]; then act=updated; else act=error; msg="$(an_err "$r")"; fi
       fi
-    else act=error; msg="$(an_err "$r")"; fi
+    else act=error; msg="$(an_err "$r")"; code="$(an_neterr "$r" | cut -f1)"; fi
   fi
   # o evento agora é deste contest: grava no registro (seed dos que nasceram antes dele, via PATCH)
   if [[ "$act" != error ]] && ! an_reg_set "$base" "$ev" "$c" claim; then
@@ -449,7 +479,7 @@ an_publish(){
   fi
   res="$(jq -c --arg n "$ev" --arg a "$act" --arg h "$st" --arg m "$msg" --arg k "$code" '.event = {name:$n, action:$a, http:$h} + (if $m == "" then {} else {error:$m} end) + (if $k == "" then {} else {code:$k} end)' <<<"$res")"
   if [[ "$act" == error ]]; then
-    jq -c '. + {ok:false}' <<<"$res" > "$out"; an_fail_note "$c" publish "$st" "$msg"; rm -rf "$W"; return 1
+    jq -c '. + {ok:false}' <<<"$res" > "$out"; an_fail_note "$c" publish "$st" "$msg" "$code"; rm -rf "$W"; return 1
   fi
   man="$(jq -c --arg e "$ev" --arg h "$h" '.event = $e | .event_hash = $h' <<<"$man")"
 
@@ -513,7 +543,7 @@ an_publish(){
 # sent (vai de novo depois que o roster for publicado).
 an_push_runs(){
   local c="$1" full="${2:-}" d="$CONTESTSDIR/$1/var" W ev fd r st
-  local added=0 updated=0 ignored=0 nsent=0 removed=0 total=0 err="" http=""
+  local added=0 updated=0 ignored=0 nsent=0 removed=0 total=0 err="" http="" ecode=""
   W="$(mktemp -d)" || return 1
   mkdir -p "$d"; exec {fd}>"$d/.animeitor-push.lock" || { rm -rf "$W"; return 1; }
   flock -w 30 "$fd" || { exec {fd}>&-; rm -rf "$W"; return 1; }
@@ -540,7 +570,7 @@ an_push_runs(){
       jq -Rcn '{runs: [ inputs | split("\t") | select(length == 5)
                         | {id: (.[0] | tonumber), team_login: .[1], prob: .[2], time_seconds: (.[3] | tonumber), answer: .[4]} ]}' "$b" > "$W/body.json"
       r="$(AN_TIMEOUT="${AN_TIMEOUT:-25}" an_curl "$c" POST "/internal/events/$ev/runs" "$W/body.json")"; st="$(an_status "$r")"; http="$st"
-      if [[ "$st" != 200 ]]; then err="$(an_err "$r")"; break; fi
+      if [[ "$st" != 200 ]]; then err="$(an_err "$r")"; ecode="$(an_neterr "$r" | cut -f1)"; break; fi
       an_body "$r" > "$W/resp.json"
       added=$(( added + $(jq -r '.data.added // 0' "$W/resp.json") )); updated=$(( updated + $(jq -r '.data.updated // 0' "$W/resp.json") ))
       jq -r '(.warnings // [])[] | select(.code == "unknown_team") | (.message | capture("run (?<i>[0-9]+) ")? | .i) // empty' "$W/resp.json" | sort -u > "$W/ign.txt"
@@ -553,7 +583,7 @@ an_push_runs(){
     sort "$W/new.tsv" > "$d/animeitor-sent.tsv.tmp" && mv -f "$d/animeitor-sent.tsv.tmp" "$d/animeitor-sent.tsv"
   fi
   exec {fd}>&-
-  if [[ -n "$err" || ( -n "$http" && "$http" != 200 ) ]]; then an_fail_note "$c" runs "$http" "${err:-sem resposta}"; fi
+  if [[ -n "$err" || ( -n "$http" && "$http" != 200 ) ]]; then an_fail_note "$c" runs "$http" "${err:-sem resposta}" "$ecode"; fi
   (( nsent > 0 || removed > 0 || ignored > 0 )) && an_status_set "$c" \
     '.runs = {at:$now, total:$t, last_sent:$s, added:((.runs.added // 0) + $a), updated:((.runs.updated // 0) + $u), ignored:$i}' \
     --argjson t "${total:-0}" --argjson s "$nsent" --argjson a "$added" --argjson u "$updated" --argjson i "$ignored"
@@ -581,7 +611,11 @@ an_push_time(){
 an_links(){
   local c="$1" cfg ev r st; cfg="$(an_cfg "$c")"; ev="$(jq -r .event <<<"$cfg")"
   r="$(an_curl "$c" GET "/internal/events/$(an_enc "$ev")/revelation_urls")"; st="$(an_status "$r")"
-  [[ "$st" == 200 ]] || { jq -cn --arg h "$st" '{public:[], revelation:[], http:$h}'; return 1; }
+  if [[ "$st" != 200 ]]; then
+    local ne; ne="$(an_neterr "$r")"
+    jq -cn --arg h "$st" --arg k "${ne%%$'\t'*}" --arg m "${ne#*$'\t'}" \
+      '{public:[], revelation:[], http:$h} + (if $k == "" then {} else {net:$k, error:$m} end)'; return 1
+  fi
   an_body "$r" | jq -c --arg ev "$ev" --arg api "$(jq -r .url <<<"$cfg")" --argjson man "$(an_managed "$c")" '
     (.data // []) as $rv
     | (first($rv[].url | capture("^(?<o>https?://[^/]+)").o) // $api) as $origin
@@ -625,10 +659,10 @@ an_link_recipients(){
 an_curl_site(){
   local c="$1" path="$2" key="$3" base tmo="${AN_TIMEOUT:-20}"
   base="${AN_URL:-}"; [[ -n "$base" ]] || base="$(jq -r .url <<<"$(an_cfg "$c")")"
-  an_url_ok "$base" || { printf '\nHTTP 000'; return 1; }
-  [[ "$key" =~ ^[A-Za-z0-9._~+/=-]{8,512}$ ]] || { printf '\nHTTP 000'; return 1; }
+  an_url_ok "$base" || { printf '\nHTTP 000 -1 url'; return 1; }
+  [[ "$key" =~ ^[A-Za-z0-9._~+/=-]{8,512}$ ]] || { printf '\nHTTP 000 -3 cred'; return 1; }
   [[ "$tmo" =~ ^[0-9]+$ ]] || tmo=20
-  curl -s -m "$tmo" -w $'\nHTTP %{http_code}' -K <(printf 'header = "Authorization: Bearer %s"\nurl = "%s%s"\n' "$key" "$base" "$path")
+  curl -s -m "$tmo" -w $'\nHTTP %{http_code} %{exitcode} %{errormsg}' -K <(printf 'header = "Authorization: Bearer %s"\nurl = "%s%s"\n' "$key" "$base" "$path")
 }
 an_verify_file(){ printf '%s/%s/var/animeitor-verify.json' "$CONTESTSDIR" "$1"; }
 # an_verify_summary <c> -> o resumo SEM ids (o que .cstaff/.staff e a tela ao vivo leem); {} se nunca conferiu
@@ -710,7 +744,7 @@ an_verify(){
   cut -f2 "$W/exp.tsv" | sort -u > "$W/logins.txt"
   # 2. as sedes: o regex de cada uma (o que foi publicado) e a chave (do link de revelação, ao vivo)
   an_resolved "$c" "$W/res.json" || { _an_vdone error "falha ao derivar placares e sedes"; return 1; }
-  lk="$(an_links "$c")" || { _an_vdone error "o Animeitor não entregou os links de revelação (HTTP $(jq -r '.http // "000"' <<<"$lk" 2>/dev/null))"; return 1; }
+  lk="$(an_links "$c")" || { _an_vdone error "o Animeitor não entregou os links de revelação (HTTP $(jq -r '.http // "000"' <<<"$lk" 2>/dev/null))$(jq -r 'if .error then ": " + .error else "" end' <<<"$lk" 2>/dev/null)"; return 1; }
   jq -r --slurpfile r "$W/res.json" '
       ($r[0].contests) as $R
       | (.revelation // [])[]

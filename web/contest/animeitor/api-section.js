@@ -16,6 +16,31 @@ import { T, uiLocale } from '/shared/i18n.js';
 
 const enc = encodeURIComponent;
 
+// netText(code) — a falha SEM resposta HTTP do servidor do Animeitor, pelo código que o MOJ tira do curl
+// (lib/animeitor.sh an_neterr). Antes a tela dizia só "HTTP 000" (e, na publicação, "Publicado com recusas:" vazio) —
+// 23/11/2026: o certificado do servidor do Animeitor vencera e o organizador tentou seis vezes sem saber o porquê.
+// Código desconhecido = '' (quem chama cai na mensagem do servidor).
+export function netText(code) {
+  const M = {
+    tls_expired: T('o certificado HTTPS do servidor do Animeitor está VENCIDO — quem cuida do servidor do Animeitor precisa renová-lo; o MOJ não tem como contornar',
+      'the Animeitor server HTTPS certificate has EXPIRED — whoever runs the Animeitor server must renew it; MOJ cannot work around it',
+      'el certificado HTTPS del servidor del Animeitor está VENCIDO — quien administra el servidor del Animeitor debe renovarlo; el MOJ no puede evitarlo'),
+    tls: T('o HTTPS do servidor do Animeitor falhou (certificado inválido ou conexão segura recusada)',
+      'the Animeitor server HTTPS failed (invalid certificate or secure connection refused)',
+      'el HTTPS del servidor del Animeitor falló (certificado inválido o conexión segura rechazada)'),
+    dns: T('não foi possível achar o endereço do servidor do Animeitor (DNS)', 'the Animeitor server address could not be found (DNS)', 'no se pudo encontrar la dirección del servidor del Animeitor (DNS)'),
+    connect: T('o servidor do Animeitor não aceitou a conexão (está fora do ar?)', 'the Animeitor server refused the connection (is it down?)', 'el servidor del Animeitor rechazó la conexión (¿está caído?)'),
+    timeout: T('o servidor do Animeitor não respondeu a tempo', 'the Animeitor server did not answer in time', 'el servidor del Animeitor no respondió a tiempo'),
+    no_response: T('o servidor do Animeitor fechou a conexão sem responder', 'the Animeitor server closed the connection without answering', 'el servidor del Animeitor cerró la conexión sin responder'),
+    bad_url: T('a URL gravada do Animeitor não é válida (use https://…)', 'the saved Animeitor URL is not valid (use https://…)', 'la URL guardada del Animeitor no es válida (usa https://…)'),
+    no_cred: T('falta a credencial do Animeitor: grave o usuário e o token', 'the Animeitor credential is missing: save the user and the token', 'falta la credencial del Animeitor: guarda el usuario y el token'),
+    bad_cred: T('a credencial gravada do Animeitor não tem o formato usuário:token', 'the saved Animeitor credential is not in the user:token format', 'la credencial guardada del Animeitor no tiene el formato usuario:token'),
+    net: T('falha de rede ao falar com o servidor do Animeitor', 'network failure talking to the Animeitor server', 'falla de red al hablar con el servidor del Animeitor'),
+  };
+  return (code && M[code]) || '';
+}
+const errText = (e) => netText(e && e.data && e.data.net) || (e && e.message) || T('falha', 'failed', 'fallido');
+
 export function makeApiSection(CONTEST, G) {
   const A = '/contest/animeitor/api?contest=' + enc(CONTEST);
   const root = el('div', { class: 'section', id: 'anApi' });
@@ -84,14 +109,14 @@ export function makeApiSection(CONTEST, G) {
             : T('Conexão ok. O evento ainda não existe lá: publique para criar.', 'Connection ok. The event does not exist there yet: publish to create it.', 'Conexión ok. El evento todavía no existe allá: publica para crearlo.'));
         } else say(T('Gravado.', 'Saved.', 'Guardado.'));
         const keep = msgBox.textContent; await load(); say(keep);
-      } catch (e) { say(e.message || T('falha', 'failed', 'fallido'), 'error-box'); }
+      } catch (e) { say(errText(e), 'error-box'); }
     };
     const row = (lbl, inp, hint) => el('div', { class: 'row', style: 'gap:.5rem;align-items:center;flex-wrap:wrap;margin:.25rem 0' },
       el('label', { class: 'small', style: 'min-width:11rem' }, lbl), inp, hint ? el('span', { class: 'small muted' }, hint) : '');
     // a CHAVE: a do MOJ vale por padrão (e nunca aparece); a própria vence e pode ser apagada (volta p/ a do MOJ)
     const backToMoj = async () => {
       if (!confirm(T('Apagar a chave própria deste contest e voltar a usar a chave do MOJ?', 'Delete this contest\'s own key and go back to the MOJ key?', '¿Eliminar la clave propia de esta competencia y volver a usar la clave del MOJ?'))) return;
-      say('…'); try { await post({ action: 'config', user: '', token: '' }); await load(); say(T('Usando a chave do MOJ.', 'Using the MOJ key.', 'Usando la clave del MOJ.')); } catch (e) { say(e.message || T('falha', 'failed', 'fallido'), 'error-box'); }
+      say('…'); try { await post({ action: 'config', user: '', token: '' }); await load(); say(T('Usando a chave do MOJ.', 'Using the MOJ key.', 'Usando la clave del MOJ.')); } catch (e) { say(errText(e), 'error-box'); }
     };
     const credFields = el('span', { class: 'row', style: 'gap:.4rem' }, user, tok);
     let keyRow;
@@ -183,7 +208,7 @@ export function makeApiSection(CONTEST, G) {
     const saveBoards = async () => {
       say('…');
       try { await post({ action: 'save', contests: EDIT }); DIRTY = false; dirtyNote.textContent = ''; say(T('Placares salvos. Publique para levar ao telão.', 'Scoreboards saved. Publish to send them to the big screen.', 'Marcadores guardados. Publica para llevarlos a la pantalla.')); return true; }
-      catch (e) { say(e.message || T('falha', 'failed', 'fallido'), 'error-box'); return false; }
+      catch (e) { say(errText(e), 'error-box'); return false; }
     };
     boardsHost.saveBoards = saveBoards;
     return el('div', {},
@@ -205,7 +230,7 @@ export function makeApiSection(CONTEST, G) {
 
   // ---- operação ---------------------------------------------------------------------------
   function opsCard() {
-    const busy = async (fn) => { say('…'); try { await fn(); } catch (e) { say(e.message || T('falha', 'failed', 'fallido'), 'error-box'); } };
+    const busy = async (fn) => { say('…'); try { await fn(); } catch (e) { say(errText(e), 'error-box'); } };
     const publish = (adopt) => busy(async () => {
       if (DIRTY && !(await boardsHost.saveBoards())) return;
       let r;
@@ -215,6 +240,11 @@ export function makeApiSection(CONTEST, G) {
         throw e;
       }
       const res = r.result || {}, cs = res.contests || [];
+      // o EVENTO falhou (nada foi publicado): a lista de placares vem vazia — o motivo é o do evento
+      if (res.event && res.event.action === 'error') {
+        say(T('Não publicou: ', 'Not published: ', 'No se publicó: ') + (netText(res.event.code) || res.event.error || ('HTTP ' + (res.event.http || '000'))), 'error-box');
+        await refresh(true); return;
+      }
       const bad = cs.filter((c) => c.action === 'error' || (c.sites || []).some((s) => s.action === 'error'));
       say(res.ok ? T(`Publicado: evento ${res.event.action}, ${cs.length} placares.`, `Published: event ${res.event.action}, ${cs.length} scoreboards.`, `Publicado: evento ${res.event.action}, ${cs.length} marcadores.`)
         : T('Publicado com recusas: ', 'Published with refusals: ', 'Publicado con rechazos: ') + bad.map((c) => c.name + (c.error ? ' — ' + c.error : '')).join(' · '), res.ok ? '' : 'error-box');
@@ -261,7 +291,7 @@ export function makeApiSection(CONTEST, G) {
         'The feeder process is not running on the MOJ server: the big-screen clock is STOPPED. Tell the server administrator (animeitor-feed service).',
         'El proceso alimentador no está corriendo en el servidor del MOJ: el reloj de la pantalla está DETENIDO. Avisa al administrador del servidor (servicio animeitor-feed).')));
     if (st.last_error) statusBox.append(el('div', { class: 'error-box', style: 'margin-top:.3rem' },
-      T('Último erro', 'Last error', 'Último error') + ' (' + st.last_error.where + (st.last_error.http ? ', HTTP ' + st.last_error.http : '') + ', ' + new Date(st.last_error.at * 1000).toLocaleTimeString(uiLocale()) + '): ' + (st.last_error.message || '')));
+      T('Último erro', 'Last error', 'Último error') + ' (' + st.last_error.where + (st.last_error.http ? ', HTTP ' + st.last_error.http : '') + ', ' + new Date(st.last_error.at * 1000).toLocaleTimeString(uiLocale()) + '): ' + (netText(st.last_error.code) || st.last_error.message || '')));
   }
   async function refresh(withLinks) {
     const s = await apiGet(A + (withLinks ? '&links=1' : ''), G);
@@ -324,7 +354,7 @@ export function makeApiSection(CONTEST, G) {
           '¿Liberar los enlaces de revelación a las sedes? Cada jefe de sede y cada staff pasa a ver los enlaces de su sede (en todos los marcadores en que aparece), con el resultado de la verificación. Quien no tenga sede definida no ve ninguno.'))) return;
         say('…');
         try { await post({ action: on ? 'reveal-recall' : 'reveal-release' }); say(''); await refresh(); drawLinks(); }
-        catch (e) { say(e.message || T('falha', 'failed', 'fallido'), 'error-box'); }
+        catch (e) { say(errText(e), 'error-box'); }
       } }, on ? T('recolher os links das sedes', 'take the links back from the sites', 'recoger los enlaces de las sedes') : T('🎬 liberar os links de revelação para as sedes', '🎬 release the reveal links to the sites', '🎬 liberar los enlaces de revelación a las sedes')),
       el('span', { class: 'small' + (on ? '' : ' muted') }, on
         ? T('LIBERADO para as sedes', 'RELEASED to the sites', 'LIBERADO a las sedes') + (rv.at ? ' · ' + new Date(rv.at * 1000).toLocaleTimeString(uiLocale()) : '') + (rv.by ? ' · ' + rv.by : '')

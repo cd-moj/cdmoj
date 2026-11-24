@@ -1631,7 +1631,11 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   BOCA — duas cópias da regra Y/N/X/? seriam dois placares no telão); (4) `codes` = o regex existente SÓ se ele
   reproduz o recorte do MOJ no roster, senão lista exata (coorte/sede por campo da conta não é regex); (5) evento
   que já existe lá e não é nosso só com `adopt`, e `reset` só do que o `managed` diz que criamos — o servidor é
-  compartilhado; (6) credencial em `secrets/animeitor.cred` via `-K <(printf)`, links de revelação buscados ao vivo
+  compartilhado; (6) credencial em `secrets/animeitor.cred` via `-K <(printf)` — a última linha do `an_curl` é `HTTP <código>
+  <rc do curl> <erro do curl>` (-1/-2/-3 = o pedido nem saiu) e o `an_neterr` a traduz em código + frase (`tls_expired`,
+  `connect`, `timeout`…: publicação, runs, teste, reveal e `last_error` dizem o MOTIVO; a tela traduz pelo código, `netText`
+  de `web/contest/animeitor/api-section.js` — 23/11/2026, o certificado do servidor do Animeitor vencera e era "HTTP 000"
+  mudo); links de revelação buscados ao vivo
   e nunca gravados; (7) **reveleitor nas sedes**: um interruptor do `.animeitor` (`reveal-release`) e aí
   `GET /contest/animeitor/reveal` dá a cada `.cstaff`/`.staff` SÓ os links da sede dele (`staff_regions`, agora na
   `lib/print.sh` — fonte única com os comandos do mlinux), em todos os placares; **fail-closed** sem sede (link é

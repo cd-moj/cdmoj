@@ -167,7 +167,11 @@ test)
            --argjson m "$([[ "$(jq -r .event <<<"$(an_managed "$contest")")" == "$ev" ]] && echo true || echo false)" ;;
     401) if [[ "$(an_cred_source "$contest")" == moj ]]; then fail 502 "O Animeitor recusou a chave do MOJ (401): avise o administrador do servidor" "upstream_unauthorized"
          else fail 502 "O Animeitor recusou o usuário/token (401)" "upstream_unauthorized"; fi ;;
-    *)   fail 502 "Animeitor inacessível (HTTP ${st:-000})" "upstream_error" ;;
+    *)   # sem resposta HTTP: o motivo do curl (certificado vencido, conexão recusada…) — `net` p/ a tela traduzir
+         ne="$(an_neterr "$r")"
+         [[ -n "$ne" ]] && FAIL_EXTRA="$(jq -cn --arg k "${ne%%$'\t'*}" '{net:$k}')" \
+           fail 502 "Animeitor inacessível: ${ne#*$'\t'}" "upstream_error"
+         fail 502 "Animeitor inacessível (HTTP ${st:-000})" "upstream_error" ;;
   esac
   ;;
 save)
@@ -270,7 +274,7 @@ reset)
   rm -f "$ACTIVE/$contest"; an_cfg_save "$contest" "$(jq -c '.enabled = false' <<<"$(an_cfg "$contest")")"
   an_reveal_set "$contest" off "$SESSION_LOGIN"          # evento apagado = links mortos: recolhe
   r="$(an_curl "$contest" DELETE "/internal/events/$(an_enc "$ev")")"; st="$(an_status "$r")"
-  [[ "$st" == 204 || "$st" == 404 ]] || fail 502 "O Animeitor recusou apagar o evento (HTTP ${st:-000})" "upstream_error"
+  [[ "$st" == 204 || "$st" == 404 ]] || fail 502 "O Animeitor recusou apagar o evento (HTTP ${st:-000})$(ne="$(an_neterr "$r")"; [[ -n "$ne" ]] && printf ': %s' "${ne#*$'\t'}")" "upstream_error"
   an_reg_set "$(jq -r .url <<<"$(an_cfg "$contest")")" "$ev" "$contest" release
   rm -f "$cdir/var/animeitor-managed.json" "$cdir/var/animeitor-sent.tsv" "$cdir/var/animeitor.clock" "$cdir/var/animeitor.status.json" "$cdir/var/animeitor-verify.json"
   audit_log_to "$contest" animeitor-reset "event=$ev http=$st"

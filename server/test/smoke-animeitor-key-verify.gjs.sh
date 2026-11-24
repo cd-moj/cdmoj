@@ -7,6 +7,8 @@
 #   · o estado ao vivo diz a conferência (validado / divergência) e "🔎 conferir agora" manda {action:"verify"};
 #   · liberar o reveleitor CONFERE antes e põe o resultado na pergunta de confirmação;
 #   · o selo da sede (animeitor.js › verifyBadge): validado × conferido × divergência;
+#   · falha SEM resposta HTTP (23/11/2026): publicar com o evento recusado diz "Não publicou:" + a frase do código
+#     (netText), e o "Último erro" traduz o código — nada de "Publicado com recusas:" vazio;
 #   · o inglês existe (T).
 # Sem gjs: pula (rc 0).
 set -u
@@ -77,6 +79,14 @@ const NOW=Math.floor(Date.now()/1000);
   ck('…e a pergunta traz o resultado da conferência', ASKED.length===1 && ASKED[0].startsWith('Conferência: ✓ VALIDADO'), ASKED[0]);
   const b1=verifyBadge({at:NOW, final:true, final_at:NOW, ok:true}), b2=verifyBadge({at:NOW, ok:true, final:false}), b3=verifyBadge({at:NOW, ok:false, final:false}), b4=verifyBadge({});
   ck('selo da sede: validado · conferido · divergência · ainda não', b1.textContent.includes('Validado') && b2.textContent.includes('Conferido às') && b3.className==='error-box' && b4.textContent.includes('ainda não conferiu'));
+  // falha SEM resposta HTTP (23/11/2026: certificado do Animeitor vencido): o motivo, não "Publicado com recusas:" vazio
+  DATA=base(); s=makeApiSection('c',{}); await s.load();
+  POSTS=[]; POSTR.publish={result:{ok:false, event:{name:'c', action:'error', http:'000', code:'tls_expired', error:'cru'}, contests:[], deleted:[]}};
+  await btn(s.node,'publicar no telão').click(); await flush(); t=s.node.textContent;
+  ck('publicar com o evento recusado: "Não publicou:" + a frase do código (certificado vencido)', t.includes('Não publicou: o certificado HTTPS do servidor do Animeitor está VENCIDO') && !t.includes('Publicado com recusas'), t.slice(-400));
+  DATA=base({status:{last_error:{at:NOW, where:'publish', http:'000', message:'cru', code:'connect'}}}); s=makeApiSection('c',{}); await s.load(); t=s.node.textContent;
+  ck('último erro com código: a frase traduzida no lugar da mensagem crua', t.includes('Último erro (publish, HTTP 000') && t.includes('o servidor do Animeitor não aceitou a conexão'), t.slice(-400));
+  ck('netText: código desconhecido = vazio (cai na mensagem do servidor)', netText('xyz')==='' && netText('')==='');
   LANG='en'; DATA=base(); s=makeApiSection('c',{}); await s.load(); t=s.node.textContent;
   ck('em inglês', t.includes('MOJ key') && t.includes('there is nothing to configure') && t.includes('Check: not checked yet') && t.includes('a new event starts with moj-') && verifyBadge({at:NOW, final:true, ok:true}).textContent.includes('Validated'));
 })().catch(e=>{ print('  FAIL: exceção '+e+'\n'+e.stack); fail++; }).finally(()=>{ print(''); print('RESULT: '+pass+' passed, '+fail+' failed'); if (fail) imports.system.exit(1); });
