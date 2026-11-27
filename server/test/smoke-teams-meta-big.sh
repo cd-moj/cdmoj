@@ -6,10 +6,12 @@
 #   • criar com uma regra de brasão de ~200 KB grava o arquivo inteiro (a regra e o brasão);
 #   • o GET do config responde 200 com a regra; o POST do painel grava a mesma lista grande;
 #   • o export e o duplicate levam a regra grande (a seção do módulo ia por argv no export);
+#   • materializar times com a regra grande preenche o time sem argumento grande no argv (ia a cada time);
 #   • um teams-meta.json VAZIO (o dano antigo) é lido como "sem regras", com 200.
 set -u
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; ROUTER="$ROOT/api/v1/router.sh"
 FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; trap 'rm -rf "$FIX" "$SESS"' EXIT
+export JQ_SAFE_LOG="$FIX/jq-safe.log"   # o log do embrulho do jq deste teste (conferido no materialize)
 source "$(dirname "$(readlink -f "$0")")/fixture.sh"
 T="$FIX/treino"; mkdir -p "$T/var/jsons"
 printf 'CONTEST_ID=treino\nCONTEST_TYPE=lista-publica\nUSER_STORE=v2\nSUPERADMINS=boss.admin\n' > "$T/conf"
@@ -55,6 +57,13 @@ ck "export com o brasão inteiro"                    'cmp -s <(jq -j ".modules.s
 printf '{"from":"big-c","id":"big-d"}' > "$FIX/dup.json"
 call /treino/contest-create/duplicate POST "$FIX/dup.json" boss
 ck "duplicate: a cópia tem o teams-meta.json inteiro" '[[ "$(jq -r .contest_id <<<"$BODY")" == big-d ]] && cmp -s <(jq -j ".rules[0].logo" "$FIX/big-d/teams-meta.json" 2>/dev/null) "$FIX/logo.txt"'
+
+echo "== materializar times com a regra grande (as regras iam por argv a CADA time) =="
+fx_user "$FIX/big-c" mx001 x "Equipo MX" >/dev/null
+printf '{"action":"materialize"}' > "$FIX/mat.json"; : > "$JQ_SAFE_LOG"
+call /contest/admin/teams POST "$FIX/mat.json" adm 'contest=big-c' big-c
+ck "materialize: o time ganha escola e país da regra"     '[[ "$(jq -r ".team.univ_short // empty" "$FIX/big-c/users/mx001/account.json")" == ESC && "$(jq -r ".team.flag // empty" "$FIX/big-c/users/mx001/account.json")" == mx ]]'
+ck "…sem argumento grande no argv (nada convertido)"      '! grep -q "argv-convertido" "$JQ_SAFE_LOG"'
 
 echo "== arquivo vazio (o dano de antes) =="
 : > "$TM"

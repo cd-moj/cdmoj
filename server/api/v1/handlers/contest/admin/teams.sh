@@ -29,6 +29,9 @@ cdir="$CONTESTSDIR/$contest"
 if [[ "$(jq -r '.action // empty' <<<"$body")" == materialize ]]; then
   rules="$(jq -c '.rules // (if type=="array" then . else [] end)' "$cdir/teams-meta.json" 2>/dev/null)"
   [[ -n "$rules" ]] || rules='[]'
+  # as regras vão por ARQUIVO (uma vez p/ o laço todo): com brasões em data: URI passam dos 128 KiB por argumento do jq
+  # (170 KB num contest em 22/11/2026 — o embrulho do jq as convertia a cada time, `argv-convertido` no run/jq-errors)
+  RULESF="$(mktemp)"; trap 'rm -f "$RULESF"' EXIT; printf '%s' "$rules" > "$RULESF"
   # a SEDE derivada pela regra ÚNICA (lib/regions.sh: a regex mais FUNDA — antes a 1ª em pré-ordem, e o
   # pai vencia a folha: teamsp01 era carimbado "Brasil"), carregada UMA vez; só vale p/ quem não tem gravada
   source "$_LIBDIR/regions.sh"
@@ -45,9 +48,9 @@ if [[ "$(jq -r '.action // empty' <<<"$body")" == materialize ]]; then
     [[ -f "$d/account.json" ]] || continue
     # jq: BINDA .regex antes do test ($l|test(.regex) leria .regex de $l — armadilha de
     # contexto de args); try/catch protege de regex inválida. 1ª regra/região que casa vence.
-    delta="$(jq -c --arg l "$login" --argjson rules "$rules" --arg site "${SITE[$login]:-}" '
+    delta="$(jq -c --arg l "$login" --slurpfile rules "$RULESF" --arg site "${SITE[$login]:-}" '
       (.team // {}) as $tm
-      | ($rules   | map(.regex as $rr | select($rr != null and $rr != "" and (try ($l|test($rr;"i")) catch false))) | first // {}) as $r
+      | ($rules[0] | map(.regex as $rr | select($rr != null and $rr != "" and (try ($l|test($rr;"i")) catch false))) | first // {}) as $r
       | {name: $site} as $g
       | ({}
          + (if ($tm.flag // "") == ""       and ($r.country // "") != ""     then {flag:$r.country} else {} end)
