@@ -142,6 +142,22 @@ ck "problemas: coluna Autor preenchida"    'grep -q ">Autor<" "$R/index.html" &&
 ck "runs: cstaff excluído"                 '! grep -q "rp.cstaff" "$R/runs.html"'
 ck "estatísticas: mesmas seções do painel" 'grep -q "statsSections" "$R/statistics.html" && grep -q "function barChart" "$R/statistics.html"'
 ck "estatísticas: fallback sem JS"         'grep -q "<noscript>" "$R/statistics.html"'
+# o CONTEÚDO do fallback, não só a tag (27/11/2026: com um problema que ninguém resolveu o jq do <noscript> dava erro —
+# `.first_solver` lido da STRING do nome — e a página saía com "Falha ao renderizar as estatísticas")
+ck "estatísticas: o fallback sem JS tem as tabelas (e não a nota de falha)" 'sed -n "/<noscript>/,/<\/noscript>/p" "$R/statistics.html" | grep -q "<table class=\"moj\">" && ! grep -q "Falha ao renderizar as estatísticas" "$R/statistics.html"'
+# …e com um problema que NINGUÉM resolveu (o fixture resolve todos): o programa do <noscript>, tirado do report-gen.sh,
+# sobre uma estatística com um resolvido e um não resolvido
+NSJ="$(mktemp)"; NSP="$(mktemp)"
+awk '/--arg t_solvedw "\$\(rep_t solved_w\)" \x27/{f=1; next} f && /^    \x27 "\$SJ" 2>\/dev\/null/{exit} f' "$ROOT/score/report-gen.sh" > "$NSP"
+printf '%s' '{"totals":{"submissions":3,"accepted":1,"users":2,"problems_solved":1},
+  "problems":[{"short_name":"A","full_name":"Alfa","submissions":2,"attempted":2,"solved":1,"accept_rate":0.5,"first_solver":"t1","first_solver_name":"Time Um","first_minute":12},
+              {"short_name":"B","full_name":"Beta","submissions":1,"attempted":1,"solved":0,"accept_rate":0,"first_solver":"","first_solver_name":"","first_minute":-1}],
+  "languages":[{"lang":"C","submissions":3,"accepted":1,"solvers":1}],"verdicts":[{"verdict":"Accepted","count":1}],
+  "timeline":[{"minute":0,"submissions":3,"accepted":1}],"problems_solved_dist":[{"solved":1,"users":1}]}' > "$NSJ"
+NSA=(); for v in t_subs t_acc t_teams t_solvedp t_byprob t_prob t_name t_solvedc t_rate t_first t_min t_bylang t_lang t_langc t_solvers t_byverd t_verd t_occ t_tl t_dist t_solvedw; do NSA+=(--arg "$v" x); done
+NSO="$(jq -r "${NSA[@]}" -f "$NSP" "$NSJ" 2>&1)"; NSRC=$?
+ck "estatísticas sem JS com um problema que ninguém resolveu: renderiza (era rc 5)" '[[ -s "$NSP" && "$NSRC" == 0 && "$NSO" == *"<b>B</b></td><td>Beta</td>"* && "$NSO" == *"Time Um (t1)"* ]]'
+rm -f "$NSJ" "$NSP"
 ck "estatísticas: nome do 1º a resolver"   'grep -q "first_solver_name" "$R/statistics.html"'
 ck "bundle inlinado sem import/export"     '! grep -qE "^(import|export) " "$R/statistics.html"'
 # --- nomes hostis dentro de <script>: o parser de HTML fecha o script no 1º "</script>" ---
