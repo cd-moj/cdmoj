@@ -6,7 +6,8 @@
 #     .removed-users;
 #   • o cache só é refeito quando precisa: submissão (history/metrics) NÃO refaz; conta nova, sede gravada
 #     mudada, regions.json mudado/apagado e registrations.json mudado (desmaterializar apaga account.json) SIM;
-#   • rg_site_of / rg_members / rg_nodes.
+#   • rg_site_of / rg_members / rg_nodes;
+#   • builds concorrentes com o temporário em outro sistema de arquivos não colidem (o 500 de 21/11/2026).
 set -u
 TD="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"; ROOT="$TD/.."
 command -v gawk >/dev/null 2>&1 || { echo "regions-lib: gawk ausente — FALHA"; exit 1; }
@@ -63,5 +64,25 @@ echo "== compartilhado: dir sem account.json entra; contest sem users/ não queb
 S="$T/sh"; mkdir -p "$S/users/aluno1" "$S/users/aluno2"; echo '[{"name":"Sala","regex":"^aluno"}]' > "$S/regions.json"
 rg_build sh; ck "participante só com dir tem sede pela regex" '[[ "$(rg_site_of sh aluno1)" == Sala && "$(wc -l < "$S/var/regions-map.tsv")" == 2 ]]'
 mkdir -p "$T/vazio"; ck "contest sem users/ nem regions.json: mapa vazio, rc 0" 'rg_build vazio && [[ ! -s "$T/vazio/var/regions-map.tsv" ]]'
+
+echo "== builds concorrentes, com o temporário em OUTRO sistema de arquivos (o container: /tmp no overlay, o contest no volume) =="
+# lá o `mv` é cópia (apaga o destino e o recria com O_EXCL): dois builds juntos davam "File exists" e 500 (21/11/2026)
+XT=""; for xc in /dev/shm /var/tmp "${XDG_RUNTIME_DIR:-}"; do
+  [[ -n "$xc" && -d "$xc" && -w "$xc" && "$(stat -c %d "$xc")" != "$(stat -c %d "$T")" ]] && XT="$(mktemp -d "$xc/rgx.XXXXXX" 2>/dev/null)" && break
+done
+if [[ -n "$XT" ]]; then
+  trap 'rm -rf "$T" "$XT"' EXIT
+  rg_build big; cp "$M" "$XT/ref.tsv"; cp "$C/var/regions-nodes.json" "$XT/ref.json"   # o resultado de um build sozinho
+  nf=0; ex=0
+  for r in $(seq 1 10); do
+    pids=(); for k in $(seq 1 10); do ( TMPDIR="$XT" rg_build big 2>>"$XT/err" ) & pids+=($!); done
+    for pid in "${pids[@]}"; do wait "$pid" || ((nf++)); done
+  done
+  grep -q "File exists" "$XT/err" 2>/dev/null && ex=1
+  ck "100 builds (10 juntos × 10): todos rc 0, nenhum \"File exists\"" '(( nf == 0 && ex == 0 ))' "(falhas=$nf; $(head -c 200 "$XT/err" 2>/dev/null))"
+  ck "…o mapa e os nós iguais aos de um build sozinho, e nenhum temporário largado em var/" 'cmp -s "$M" "$XT/ref.tsv" && cmp -s "$C/var/regions-nodes.json" "$XT/ref.json" && [[ -z "$(find "$C/var" -name ".regions-*.[0-9]*")" ]]'
+else
+  echo "  (pulado: nenhum diretório gravável em outro sistema de arquivos)"
+fi
 
 echo ""; echo "RESULT: $pass passed, $fail failed"; exit $(( fail > 0 ? 1 : 0 ))

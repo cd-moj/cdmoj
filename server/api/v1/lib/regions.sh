@@ -205,7 +205,11 @@ rg_compute(){
 }
 
 # rg_build <c> — reconstrói var/regions-{nodes.json,map.tsv}. Escrita atômica (tmp + mv): dois builds
-# simultâneos produzem o mesmo resultado, o último mv vence.
+# simultâneos produzem o mesmo resultado, o último mv vence. O temporário de trabalho ($w, no TMPDIR) fica em OUTRO
+# sistema de arquivos que o contest (no container: o overlay × o volume) e ali o `mv` é CÓPIA — apaga o destino e o
+# recria com O_EXCL —, então dois builds juntos colidiam ("cannot create regular file … File exists": 500 no
+# admin/regions em 21/11/2026). Por isso cada build copia para um nome PRÓPRIO ao lado do destino e só então renomeia
+# (mesmo sistema de arquivos = rename atômico). Teste: smoke-regions-lib.sh (builds concorrentes).
 rg_build(){
   local c="$1" d="$CONTESTSDIR/$1" w rc=0
   mkdir -p "$d/var" 2>/dev/null
@@ -213,11 +217,13 @@ rg_build(){
   local st; st="$(_rg_stamp "$c")"                     # ANTES de ler: mudou durante o build = refaz na próxima
   rg_inputs "$c" "$w"
   rg_compute "$d/regions.json" "$w/dirs" "$w/explicit" "$w/out" || rc=1
+  local tn="$d/var/.regions-nodes.json.${BASHPID}" tm="$d/var/.regions-map.tsv.${BASHPID}" ts="$d/var/.regions-map.stamp.${BASHPID}"
   if (( rc == 0 )); then
-    mv -f "$w/out/nodes.json" "$d/var/regions-nodes.json" && mv -f "$w/out/map.tsv" "$d/var/regions-map.tsv" \
-      && printf '%s' "$st" > "$d/var/.regions-map.stamp" || rc=1
+    { mv -f "$w/out/nodes.json" "$tn" && mv -f "$w/out/map.tsv" "$tm" && printf '%s' "$st" > "$ts" \
+      && mv -f "$tn" "$d/var/regions-nodes.json" && mv -f "$tm" "$d/var/regions-map.tsv" \
+      && mv -f "$ts" "$d/var/.regions-map.stamp"; } || rc=1
   fi
-  rm -rf "$w"; return "$rc"
+  rm -rf "$w"; rm -f "$tn" "$tm" "$ts"; return "$rc"
 }
 
 # o casamento. Laço NÓ × logins (e não o contrário): a regex dinâmica do gawk é recompilada quando a
