@@ -87,7 +87,9 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   da escola em data: URI por regra, e a criação, o GET/POST de `/contest/admin/config` e o export (a seção do módulo)
   as passavam por argv — dois contests nasceram com o arquivo VAZIO (o `>` trunca antes de o jq falhar) e todo GET do
   config virou 500 `build_fail` (Evento › Balões). Duas regras a mais: saída de jq redirecionada para o arquivo de
-  verdade ⇒ tmp+`mv` ou conferir o rc (jq que falha não pode deixar o vazio no lugar do bom); arquivo que PODE estar
+  verdade ⇒ tmp+`mv` ou conferir o rc (jq que falha não pode deixar o vazio no lugar do bom) — e o tmp AO LADO do
+  destino: do `/tmp` (o overlay do container, outro sistema de arquivos que o volume) o `mv` é cópia, não rename, e dois
+  escritores juntos colidem ("File exists": o 500 do `admin/regions` em 21/11/2026, `rg_build`); arquivo que PODE estar
   vazio ⇒ `[[ -s ]]` + o padrão (o jq num arquivo vazio sai 0 sem imprimir, e o `|| echo padrão` não pega). Teste:
   `smoke-teams-meta-big.sh`.
   **O EMBRULHO DO JQ (`lib/jq-safe.sh`, 20/11/2026; pedido do Ribas: "tratar melhor o jq como um todo")**: a função
