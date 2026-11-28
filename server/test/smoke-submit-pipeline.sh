@@ -40,6 +40,11 @@ call /submit POST "{\"problem_id\":\"col#pa\",\"filename\":\"a.pdf\",\"code_b64\
 ck ".pdf idem"                     'grep -q "lang_not_allowed" <<<"$BODY"'
 call /submit POST "{\"problem_id\":\"col#pa\",\"filename\":\"a.c\",\"code_b64\":\"$B64C\"}"
 ck ".c continua entrando"          'grep -q "\"queued\":true\|\"success\":true" <<<"$BODY"'
+# sem problem-langs.json (o caso comum) nada vai ao log de erros: o `2>/dev/null` da atribuição não cobria o `$(<…)`
+# (2.512 linhas "No such file" numa semana de 11/2026)
+ERRL="$(PATH_INFO=/submit REQUEST_METHOD=POST QUERY_STRING="contest=sp" HTTP_AUTHORIZATION="Bearer alu" bash "$ROUTER" \
+  <<<"{\"problem_id\":\"col#pa\",\"filename\":\"b.c\",\"code_b64\":\"$B64C\"}" 2>&1 >/dev/null)"
+ck "sem problem-langs.json: nada no stderr sobre ele" '[[ ! -f "$C/problem-langs.json" ]] && ! grep -q "problem-langs" <<<"$ERRL"'
 # linguagem exótica com lista EXPLÍCITA continua soberana
 printf '%s' '{"col#pa":["pddl"]}' > "$C/problem-langs.json"
 call /submit POST "{\"problem_id\":\"col#pa\",\"filename\":\"a.pddl\",\"code_b64\":\"$B64C\"}"

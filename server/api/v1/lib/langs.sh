@@ -61,7 +61,11 @@ contest_problem_ok(){
 effective_problem_langs(){
   local contest="$1" pid="$2" plangs="" clangs="" pjf
   if [[ -z "${_EPL[pj:$contest]+x}" ]]; then
-    _EPL[pj:$contest]="$(<"$CONTESTSDIR/$contest/problem-langs.json")" 2>/dev/null || _EPL[pj:$contest]='{}'
+    # o arquivo é opcional (a maioria dos contests não tem): só lê se existe — o `2>/dev/null` de uma atribuição não
+    # cobre o `$(<…)` (a expansão vem antes do redirect) e cada envio de contest sem ele deixava uma linha
+    # "No such file" no log de erros (2.512 numa semana, 11/2026)
+    pjf="$CONTESTSDIR/$contest/problem-langs.json"; _EPL[pj:$contest]='{}'
+    if [[ -s "$pjf" ]]; then { _EPL[pj:$contest]="$(<"$pjf")"; } 2>/dev/null; fi
     [[ -n "${_EPL[pj:$contest]}" ]] || _EPL[pj:$contest]='{}'
     _EPL[cl:$contest]="$( ( LANGUAGES=""
                load_contest_conf "$contest" >/dev/null 2>&1
