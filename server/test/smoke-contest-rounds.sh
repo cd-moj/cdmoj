@@ -224,6 +224,9 @@ ck "create a partir do export"     '[[ "$(J .admin_login)" == boss2.admin ]]'
 ck "rounds.json da cópia tem colors" '[[ "$(jq -r ".rounds[] | select(.slug==\"final\") | .colors.A" "$FIX/rd-d/rounds.json")" == 123456 ]]'
 
 echo "== guarda do freeze: descongelar só a partir do fim geral + 1 min =="
+# o relógio da seção é RENOVADO aqui: a janela é de 30 s (fim há 30 s + 60 de carência) e o NOW do topo envelhece com o
+# que veio antes — numa máquina carregada o teste chegava aqui com mais de 30 s e a trava já tinha aberto (28/11/2026)
+NOW="$(date +%s)"
 # nova rodada planejada + ativa (extra) congelada, terminando em 30 s; sede prorrogada até +20 min
 RD "{\"action\":\"add\",\"slug\":\"prox\",\"name\":\"Prox\",\"start\":$((NOW+9000)),\"end\":$((NOW+12000))}"
 sed -i "s/^CONTEST_START=.*/CONTEST_START=$((NOW-7200))/; s/^CONTEST_END=.*/CONTEST_END=$((NOW-30))/" "$C/conf"
