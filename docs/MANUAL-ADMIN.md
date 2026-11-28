@@ -1024,6 +1024,18 @@ treino. É prático para lista de exercícios. Numa prova, saiba o que isso impl
 O wizard só cria o contest compartilhado depois do **☐ Entendi**. A Central mostra o item
 **Contas compartilhadas** enquanto o contest estiver assim.
 
+**Levar as contas de um contest seu.** Com contas próprias, o passo 3 também oferece **📋 Levar as
+contas de um contest meu**: a mesma turma entra no contest novo sem credencial nova. Vão os times
+e as contas de papel (juízes, staff, outros `.admin`), cada uma com a senha que já tem, e o escopo
+de sede das contas de staff. O admin do passo 4, se existir lá, também fica com a senha de lá (a
+não ser que você digite outra). Nada do resultado vem junto: nem submissões, nem placar, nem
+fotos. Ficam de fora as contas desabilitadas, desclassificadas e sem senha própria, e a tela de
+conclusão diz quais. Quem também estiver na lista colada fica com o que você digitou. Vale
+começando em branco, de um template ou duplicando; a **cópia fiel** tem a mesma caixa. Só o dono
+do contest de origem (ou um superadmin) leva as contas dele. Contas compartilhadas não se copiam:
+use de novo as do Treino Livre. Pela CLI: `moj-contest create … --users-copy-from <cid>` ou
+`moj-contest duplicate <cid> --copy-users`.
+
 **Agir num participante compartilhado.** Em Pessoas › Contas, quem entra pela conta do treino
 aparece com **🔗 treino**. **Desabilitar** barra a pessoa neste contest (a conta do treino
 continua valendo lá) e **reabilitar** desfaz. **Desclassificar** tira do placar. **Remover** barra

@@ -240,6 +240,16 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   Inscrições avisam o roster arquivado (`converted` no GET).
   Rename no treino leva o dir de TODO contest compartilhado (`shared_rename_login`, + as sessões dele;
   submissão pendente lá = 409). `duplicate` não herda `users_from`. Teste: `smoke-shared-accounts.sh`.
+  **LEVAR AS CONTAS de outro contest (`users_copy_from` no spec, 28/11/2026; pedido do Daniel Saad: a mesma turma em todo
+  contest, "e o mesmo admin também")**: times e contas de papel do contest de origem, cada uma com a SENHA que já tem,
+  `.team` e o escopo das de papel (`staff-filters.json`; sem ele o `.cstaff` de uma sede passaria a ver todas) — nada da
+  prova. O `<admin>` do contest novo, se existir lá, vem com a senha de lá. Ponto ÚNICO no `cc_create` (create, duplicate
+  e import passam por ele): `cc_users_copy_check` (só o DONO da origem ou um SUPERADMIN — duplicar não é levar as contas:
+  um `.admin` do treino duplica contest alheio e o admin do novo veria as senhas nas etiquetas; 403/404) e
+  `cc_users_copy_stage` (um jq classifica e monta TODAS — o admin vindo de lá inclusive; a senha anda por arquivo/stdout, nunca argv, resposta, audit ou
+  spec; fora: desabilitada, desclassificada, sem senha, ilegível, login inválido, e quem `users[]` já lista). O template
+  continua SEM contas (é opção da criação: passo 3 do assistente, caixa da cópia fiel, `moj-contest create
+  --users-copy-from`/`duplicate --copy-users`). Teste: `smoke-contest-users-copy.sh`.
   **Derrubar as sessões de um login = `remove_contest_sessions[_v] <c> <login…>`** (`lib/auth.sh`): um `grep`
   acha os arquivos com a linha `LOGIN=<login>` e só eles são confirmados por `source`. NUNCA um
   `$( source "$f" )` por arquivo de sessão: a sessão não expira e o diretório só cresce (21.254 em

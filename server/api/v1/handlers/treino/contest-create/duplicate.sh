@@ -1,7 +1,9 @@
 # POST /treino/contest-create/duplicate  (auth treino, pode criar)
-# {from, id?, name?, start?, end?, admin?, users?|users_from?} -> cria um contest NOVO a partir
-# de um existente: conf+problemas+visual copiados; USUÁRIOS/submissões NUNCA (users/users_from
-# só se vierem no body; senão só a conta admin). Datas: start=agora, end=start+duração original.
+# {from, id?, name?, start?, end?, admin?, users?|users_from?|users_copy_from?} -> cria um contest NOVO a partir
+# de um existente: conf+problemas+visual copiados; submissões NUNCA; USUÁRIOS só se pedidos no body: users[],
+# users_from (compartilhar o treino) ou users_copy_from (levar as contas de um contest — em geral o próprio `from` —
+# com as mesmas senhas; só o DONO dele ou um superadmin: cc_users_copy_check). Senão só a conta admin.
+# Datas: start=agora, end=start+duração original.
 # Enunciados custom copiados POR ARQUIVO (statement_file + 4º arg do cc_create — sem b64).
 # GATE do origem: mesmo do export — created-by + (dono OU admin), senão 404.
 require_method POST
@@ -65,6 +67,7 @@ spec="$(jq -c --argjson probs "$probs" --argjson o "$body" --argjson now "$EPOCH
   | del(.users, .users_from)
   | (if $o.users then .users = $o.users else . end)
   | (if $o.users_from then .users_from = $o.users_from else . end)
+  | (if $o.users_copy_from then .users_copy_from = $o.users_copy_from else . end)
   | (if ((.problems // [])|length) == 0 then .allow_empty = true else . end)' <<<"$base")"
 [[ -n "$spec" ]] || fail 500 "Falha ao montar o spec" "spec_fail"
 # prioridade SUPER é do super-admin do treino (cc_create recusa p/ os outros): a cópia feita por outra conta nasce

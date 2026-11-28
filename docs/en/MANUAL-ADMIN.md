@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:67a7d27ff583ec7afb2f276bb994c54fa158f626 -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:811adaf06d2a648648061e28d5e01f7013129ccf -->
 # MOJ: Organizer manual (the contest .admin panel)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -1098,6 +1098,18 @@ exam, know the consequences:
 
 The wizard creates a shared contest only after you tick **☐ I understand**. While the contest stays
 shared, the Home shows the item **Shared accounts**.
+
+**Bring the accounts of one of your contests.** With own accounts, step 3 also offers **📋 Bring
+the accounts of one of my contests**: the same class gets into the new contest with no new
+credentials. The teams and the role accounts (judges, staff, other `.admin`) come along, each with
+the password it already has, plus the site scope of the staff accounts. The step-4 admin, if it
+exists there, also keeps its password from there (unless you type another one). Nothing of the
+results comes along: no submissions, no scoreboard, no photos. Disabled, disqualified and
+password-less accounts are left out, and the completion screen says which. Anyone also in the
+pasted list keeps what you typed. It works from blank, from a template or when duplicating; the
+**faithful copy** has the same box. Only the owner of the source contest (or a superadmin) can
+bring its accounts. Shared accounts are not copied: use the Free Training ones again. In the CLI:
+`moj-contest create … --users-copy-from <cid>` or `moj-contest duplicate <cid> --copy-users`.
 
 **Act on a shared participant.** In People › Accounts, a person who logs in with the training
 account shows **🔗 training**. **Disable** blocks the person in this contest (the training account

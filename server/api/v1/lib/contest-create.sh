@@ -66,6 +66,130 @@ cc_contest_owner(){
   printf '%s' "$o"
 }
 
+# --- CONTAS COPIADAS DE OUTRO CONTEST (`users_copy_from` no spec; 28/11/2026, pedido do Daniel Saad: a mesma turma
+# em todo contest) --------------------------------------------------------------------------------------------------
+# Leva as contas LOCAIS do contest de origem — times e contas de papel, cada uma com a SENHA que já tem — para o
+# contest novo, sem nada da prova (history, submissões, metrics, resultados, fotos). Regras (decisões do Ribas):
+#   • só o DONO do contest de origem ou um superadmin (`cc_users_copy_check`): duplicar não é levar as contas — um
+#     `.admin` do treino pode duplicar contest alheio, e o admin do contest novo veria as senhas nas etiquetas;
+#   • a senha anda só por ARQUIVO/stdout (nunca argv, resposta, audit nem spec): a resposta diz quantas e quais
+#     ficaram de fora, nunca a senha;
+#   • fica de fora: desabilitada (`!…`, inclui a conta de time da inscrição), desclassificada, sem senha (overlay de
+#     contest compartilhado), ilegível, login inválido e quem o spec já lista em `users[]` (a lista digitada vence);
+#   • o `<admin>` do contest novo, se existir lá, vem com a senha de lá (a não ser que o spec traga outra);
+#   • o escopo das contas de papel (`print-requests/staff-filters.json`) vem junto — sem ele o `.cstaff` de uma sede
+#     passaria a ver TODAS (escopo ausente = vê tudo);
+#   • origem com USERS_FROM, o treino, ou spec com users_from = 422 (lá a conta é a do treino: users_from).
+# cc_users_copy_check <origem> <criador> <users_from-do-spec> — falha (4xx) se não pode; 0 se pode.
+cc_users_copy_check(){
+  local src="$1" creator="$2" uf="$3" sd owner
+  [[ -n "$uf" ]] && fail 422 "Escolha um: copiar as contas de um contest OU usar as contas do Treino Livre (users_from)" "users_copy_shared"
+  [[ "$src" == treino ]] && fail 422 "As contas do Treino Livre se usam compartilhadas (users_from), não copiadas" "users_copy_treino"
+  sd="$CONTESTSDIR/$src"
+  { valid_id "$src" && [[ -f "$sd/conf" && -d "$sd/users" ]]; } || fail 404 "Contest de origem das contas não encontrado" "users_copy_notfound"
+  owner="$(cc_contest_owner "$src")"
+  if ! superadmin_login "$creator" && [[ -z "$owner" || "$owner" != "$creator" ]]; then
+    # quem nem veria o contest recebe o 404 de inexistente (não vaza a existência)
+    cc_contest_visible_to "$creator" "$owner" || fail 404 "Contest de origem das contas não encontrado" "users_copy_notfound"
+    fail 403 "Só o dono do contest de origem (ou um superadmin) pode levar as contas dele" "users_copy_forbidden"
+  fi
+  [[ -n "$(conf_value "$src" USERS_FROM)" ]] && fail 422 "O contest de origem usa as contas do Treino Livre: use users_from no contest novo" "users_copy_source_shared"
+  return 0
+}
+# _cc_copy_scan <origem> <saída> — JSONL {l, a} de cada users/<login>/account.json (login = o NOME do diretório; a
+# lixeira `.removed-users/` fica a 3 níveis e não entra). Um jq por LOTE (xargs); se algum arquivo estiver corrompido,
+# o lote para no 1º erro de parse — refaz um a um e marca o ilegível ({l, bad:true}).
+_cc_copy_scan(){
+  local u="$CONTESTSDIR/$1/users" out="$2" f l
+  local prog='{l: (input_filename | split("/") | .[-2]), a: .}'
+  if find "$u" -mindepth 2 -maxdepth 2 -name account.json -print0 2>/dev/null \
+       | xargs -0 -r jq -c "$prog" > "$out" 2>/dev/null; then return 0; fi
+  : > "$out"
+  while IFS= read -r -d '' f; do
+    jq -c "$prog" "$f" >> "$out" 2>/dev/null && continue
+    l="${f%/account.json}"; l="${l##*/}"
+    printf '{"l":%s,"bad":true}\n' "$(jq -Rn --arg l "$l" '$l')" >> "$out"
+  done < <(find "$u" -mindepth 2 -maxdepth 2 -name account.json -print0 2>/dev/null)
+}
+# cc_users_copy_admin_ok <origem> <login> — 0 se a conta <login> da origem pode ser levada como o admin do contest novo
+# (a MESMA regra das outras). Não devolve a senha: quem grava o admin, nesse caso, é o cc_users_copy_stage (por arquivo).
+cc_users_copy_admin_ok(){
+  local f="$CONTESTSDIR/$1/users/$2/account.json"
+  [[ -s "$f" ]] || return 1
+  jq -e '(type == "object") and (.disqualified != true) and (.disabled != true)
+         and ((.password // "") | type == "string" and length > 0 and (startswith("!") | not) and (contains(":") | not))
+         and (((.email // "") | tostring | contains(":")) | not)' "$f" >/dev/null 2>&1
+}
+# cc_users_copy_stage <origem> <stg> <login-a-pular> <arquivo-com-os-logins-digitados> — grava as contas em <stg>/users
+# (<login-a-pular> = o admin que o cc_create já gravou com senha própria; vazio quando o admin vem da origem, e aí ele é
+# gravado AQUI, por arquivo, como as outras)
+# (um jq p/ classificar e montar TODAS; o bash só cria os diretórios e escreve os arquivos — nada de processo por
+# conta) e o escopo das de papel. Deixa CC_COPY_N (copiadas), CC_COPY_ROLES (delas, de papel) e CC_COPY_SKIPPED (JSON
+# [{login, reason}]). rc 1 = falha de escrita; rc 2 = mais de 5000 contas.
+cc_users_copy_stage(){
+  local src="$1" stg="$2" adm="$3" typedf="$4" w l kind js n=0 nr=0 sfile
+  CC_COPY_N=0; CC_COPY_ROLES=0; CC_COPY_SKIPPED='[]'
+  w="$(mktemp -d "$stg/.copy.XXXXXX")" || return 1
+  _cc_copy_scan "$src" "$w/scan.jsonl"
+  jq -r --argjson now "$EPOCHSECONDS" --arg adm "$adm" --rawfile typed "$typedf" '
+    ($typed | split("\n") | map(select(length > 0))) as $tl
+    | .l as $l
+    | if .bad then [$l, "unreadable"]
+      elif $l == $adm then empty
+      elif ($tl | index($l)) != null then [$l, "listed"]
+      else .a as $a
+        | if ($a | type) != "object" then [$l, "unreadable"]
+          elif $a.disqualified == true then [$l, "disqualified"]
+          elif ($a.disabled == true) or ((($a.password // "") | tostring) | startswith("!")) then [$l, "disabled"]
+          elif (($a.password // "") | type) != "string" or ($a.password // "") == "" then [$l, "no_password"]
+          elif (($a.password + (($a.email // "") | tostring)) | contains(":")) then [$l, "colon"]
+          else [$l, "ok",
+                ({login: $l, password: $a.password, fullname: ((($a.fullname // "") | tostring | '"$NAME_CLEAN_JQ"') as $n | if $n == "" then $l else $n end),
+                  email: (($a.email // "") | tostring), created_at: $now, updated_at: $now, status: "active", uname_changes: []}
+                 + (if ($a.team | type) == "object" and ($a.team | length) > 0 then {team: $a.team} else {} end) | tojson)]
+          end
+      end
+    | join("\t")' "$w/scan.jsonl" > "$w/class.tsv" 2>/dev/null || { rm -rf "$w"; return 1; }
+  : > "$w/ok.txt"; : > "$w/skip.tsv"
+  # conta cujo account.json está VAZIO ou falta: o jq do lote sai 0 sem imprimir e ela sumiria calada — todo diretório
+  # de conta que a varredura não viu sai como ilegível (a lixeira e dirs com ponto não são contas)
+  find "$CONTESTSDIR/$src/users" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -printf '%f\n' 2>/dev/null > "$w/dirs.txt"
+  jq -r '.l' "$w/scan.jsonl" 2>/dev/null > "$w/seen.txt"
+  awk -v adm="$adm" 'NR == FNR { seen[$0] = 1; next } !($0 in seen) && $0 != adm { print $0 "\tunreadable" }' \
+    "$w/seen.txt" "$w/dirs.txt" >> "$w/skip.tsv"
+  declare -A _CJ=()
+  while IFS=$'\t' read -r l kind js; do
+    [[ -n "$l" ]] || continue
+    if [[ "$kind" != ok ]]; then printf '%s\t%s\n' "$l" "$kind" >> "$w/skip.tsv"; continue; fi
+    valid_login "$l" || { printf '%s\tlogin_invalid\n' "$l" >> "$w/skip.tsv"; continue; }
+    _CJ[$l]="$js"; printf '%s\n' "$l" >> "$w/ok.txt"
+  done < "$w/class.tsv"
+  (( ${#_CJ[@]} <= 5000 )) || { rm -rf "$w"; return 2; }
+  if (( ${#_CJ[@]} > 0 )); then
+    local -a dirs=()
+    for l in "${!_CJ[@]}"; do dirs+=("$stg/users/$l/submissions" "$stg/users/$l/mojlog" "$stg/users/$l/results"); done
+    printf '%s\0' "${dirs[@]}" | xargs -0 mkdir -p || { rm -rf "$w"; return 1; }
+    for l in "${!_CJ[@]}"; do
+      printf '%s\n' "${_CJ[$l]}" > "$stg/users/$l/account.json" || { rm -rf "$w"; return 1; }
+      : > "$stg/users/$l/history"
+      ((n++)); is_reserved_role_login "$l" && ((nr++))
+    done
+  fi
+  # o escopo de cada conta de papel copiada (as chaves do staff-filters.json são logins)
+  sfile="$CONTESTSDIR/$src/print-requests/staff-filters.json"
+  if (( n > 0 )) && [[ -s "$sfile" ]]; then
+    jq -c --rawfile ok "$w/ok.txt" '($ok | split("\n") | map(select(length > 0))) as $k
+      | if type == "object" then with_entries(select(.key as $x | $k | index($x) != null)) else {} end' "$sfile" > "$w/sf.json" 2>/dev/null
+    if [[ -s "$w/sf.json" && "$(<"$w/sf.json")" != '{}' ]]; then
+      mkdir -p "$stg/print-requests" && mv -f "$w/sf.json" "$stg/print-requests/staff-filters.json" || { rm -rf "$w"; return 1; }
+    fi
+  fi
+  CC_COPY_N="$n"; CC_COPY_ROLES="$nr"
+  CC_COPY_SKIPPED="$(jq -Rsc 'split("\n") | map(select(length > 0) | split("\t") | {login: .[0], reason: .[1]}) | sort_by(.login)' "$w/skip.tsv")"
+  [[ -n "$CC_COPY_SKIPPED" ]] || CC_COPY_SKIPPED='[]'
+  rm -rf "$w"; return 0
+}
+
 # nº de problemas distintos resolvidos por um usuário no treino livre (O(1) via metrics)
 cc_solved_count(){ metrics_solved_count treino "$1"; }
 
@@ -273,6 +397,10 @@ cc_create(){
   local ldup; ldup="$(cc_letters_dup "$(jq -c '.problems // []' <<<"$spec")")"
   [[ -z "$ldup" ]] || fail 422 "Letra de problema repetida: $ldup" "letter_dup"
 
+  # contas copiadas de outro contest: a conferência vem ANTES de qualquer escrita (cc_users_copy_check falha 4xx)
+  local copy_from; copy_from="$(jq -r '.users_copy_from // "" | tostring' <<<"$spec")"
+  [[ -n "$copy_from" ]] && cc_users_copy_check "$copy_from" "$creator" "$(jq -r '.users_from // ""' <<<"$spec")"
+
   local stg="$CONTESTSDIR/.staging-$id-${BASHPID}-$RANDOM"
   rm -rf "$stg"
   mkdir -p "$stg"/{users,enunciados,var} || fail 500 "Falha ao preparar diretório" "mkdir_fail"
@@ -370,8 +498,13 @@ cc_create(){
   if [[ -n "$users_from" && -f "$CONTESTSDIR/$users_from/users/$adminlogin/account.json" ]]; then
     shared_has_admin=true
   fi
+  local admin_copied=false
   if [[ -n "$sa_pass" ]]; then
     adminpass="$sa_pass"                         # [a] senha digitada -> autoritativa
+  elif [[ -n "$copy_from" ]] && cc_users_copy_admin_ok "$copy_from" "$adminlogin"; then
+    # [d] contas copiadas: o mesmo admin, com a senha que já tem — gravado pelo cc_users_copy_stage (a senha anda por
+    # arquivo; nem passa por este shell), então aqui ele não é "local" e não entra no CREDS
+    admin_copied=true; admin_local=false; adminpass=""
   elif [[ "$shared_has_admin" == true ]]; then
     # [b][c] reusa — mas SÓ o `.admin` do PRÓPRIO criador (28/09/2026). Antes qualquer `.admin` do treino
     # servia: indicar o de outro professor, sem senha, dava a ele a administração do contest. O admin
@@ -434,6 +567,18 @@ cc_create(){
         || { rm -rf "$stg"; fail 500 "Falha ao criar usuário" "mkdir_fail"; }
       CREDS+=("$(jq -cn --arg l "$ul" --arg p "$up" --arg n "$un" '{login:$l,password:$p,fullname:$n,role:"user"}')")
     done < <(jq -c '(.users // [])[]' <<<"$spec")
+    if [[ -n "$copy_from" ]]; then
+      local _typed="$stg/.typed-logins" _crc=0
+      jq -r --arg a "$adminlogin" '(.users // [])[] | .login // empty | select(. != $a)' <<<"$spec" > "$_typed"
+      local _skip="$adminlogin"; [[ "$admin_copied" == true ]] && _skip=""
+      cc_users_copy_stage "$copy_from" "$stg" "$_skip" "$_typed" || _crc=$?
+      rm -f "$_typed"
+      (( _crc == 2 )) && { rm -rf "$stg"; fail 422 "Máximo de 5000 usuários" "too_many_users"; }
+      (( _crc == 0 )) || { rm -rf "$stg"; fail 500 "Falha ao copiar as contas" "users_copy_fail"; }
+      # o admin que veio da origem TEM de ter sido gravado (contest sem admin não se administra)
+      [[ "$admin_copied" != true || -s "$stg/users/$adminlogin/account.json" ]] \
+        || { rm -rf "$stg"; fail 500 "Falha ao copiar a conta do admin" "users_copy_fail"; }
+    fi
   fi
 
   # campos "basic" opcionais
@@ -501,6 +646,12 @@ cc_create(){
     audit_log_to "$id" modules-skipped "virtual code=$MOD_REQ_CODE reason=$MOD_REQ_REASON"
   fi
 
+  # contas copiadas: a trilha nos DOIS contests (o dono da origem vê para onde as contas foram) — contagens, nunca senha
+  if [[ -n "$copy_from" ]]; then
+    audit_log_to "$id" users-copied "from=$copy_from contas=$CC_COPY_N papel=$CC_COPY_ROLES admin_mesma_senha=$admin_copied fora=$(jq 'length' <<<"$CC_COPY_SKIPPED")"
+    audit_log_to "$copy_from" users-copied-out "to=$id contas=$CC_COPY_N papel=$CC_COPY_ROLES por=$creator"
+  fi
+
   # a prioridade de nascimento entra na trilha (o contest e a central do treino) — as mudanças depois também
   # entram (cc_set_priority), então "quem pôs esta prova nesta banda" sempre tem resposta
   audit_log_to "$id" priority "de=— para=$priority via=criação"
@@ -509,10 +660,14 @@ cc_create(){
   # CREDS pode estar VAZIO (admin reutilizado em modo compartilhado): teste/expansão set -u safe.
   local users_json='[]'
   [[ -n "${CREDS[@]+x}" ]] && users_json="$(printf '%s\n' "${CREDS[@]}" | jq -cs '.')"
+  local copy_json=null
+  [[ -n "$copy_from" ]] && copy_json="$(jq -cn --arg f "$copy_from" --argjson n "${CC_COPY_N:-0}" --argjson r "${CC_COPY_ROLES:-0}" \
+    --argjson sk "${CC_COPY_SKIPPED:-[]}" '{from:$f, copied:$n, roles:$r, kept_passwords:true, skipped:$sk}')"
   CC_RESULT="$(jq -cn --arg id "$id" --arg al "$adminlogin" --arg pw "$adminpass" --argjson np "$np" \
     --argjson users "$users_json" --arg shared "$shared" --argjson reused "$admin_reused" --argjson sk "$skipped" \
-    '{contest_id:$id, admin_login:$al, admin_reused:$reused,
-      admin_password:(if $reused then null else $pw end), problems:$np,
+    --argjson acopied "$admin_copied" --argjson ucopy "$copy_json" \
+    '{contest_id:$id, admin_login:$al, admin_reused:$reused, admin_copied:$acopied, users_copy:$ucopy,
+      admin_password:(if $reused or $acopied then null else $pw end), problems:$np,
       users_from:(if $shared=="" then null else $shared end),
       users:$users, users_count:($users|length), modules_skipped:$sk,
       url:("/contest/?c="+$id), scoreboard_url:("/contest/score/?c="+$id)}')"
@@ -1341,15 +1496,19 @@ cc_list_created(){
     oname="$(user_fullname_of treino "$owner")"; ophoto=false; [[ -f "$CONTESTSDIR/treino/users/$owner/photo.png" ]] && ophoto=true
     oadm=false; [[ "$owner" == *.admin ]] && oadm=true
     line="$(
-      CONTEST_NAME=""; CONTEST_TYPE=""; CONTEST_START=0; CONTEST_END=0; CONTEST_PRIORITY=""; PROBS=()
+      CONTEST_NAME=""; CONTEST_TYPE=""; CONTEST_START=0; CONTEST_END=0; CONTEST_PRIORITY=""; USERS_FROM=""; PROBS=()
       . "$cdir/conf" 2>/dev/null
+      # contas locais (o glob já está com nullglob; sem processo) — o assistente oferece "levar as contas" daqui
+      _ua=("$cdir"/users/*/)
       [[ "${CONTEST_START:-0}" =~ ^[0-9]+$ ]] || CONTEST_START=0; [[ "${CONTEST_END:-0}" =~ ^[0-9]+$ ]] || CONTEST_END=0
       jq -cn --arg id "$cid" --arg nm "${CONTEST_NAME:-$cid}" --arg m "${CONTEST_TYPE:-${_m:-}}" \
          --arg o "${owner:-?}" --arg on "$oname" --argjson op "$ophoto" --argjson oa "$oadm" \
          --argjson at "$at" --argjson st "${CONTEST_START:-0}" --argjson en "${CONTEST_END:-0}" \
          --argjson np "$(( ${#PROBS[@]} / 5 ))" --arg pr "${CONTEST_PRIORITY:-}" \
+         --arg uf "${USERS_FROM:-}" --argjson na "${#_ua[@]}" \
          '{id:$id, name:$nm, mode:$m, owner:$o, owner_name:(if $on=="" then null else $on end), owner_has_photo:$op, owner_is_admin:$oa,
-           created_at:$at, start:$st, end:$en, problems_count:$np, priority:(if $pr=="" then null else $pr end)}'
+           created_at:$at, start:$st, end:$en, problems_count:$np, priority:(if $pr=="" then null else $pr end),
+           users_from:(if $uf=="" then null else $uf end), accounts:$na}'
     )"
     [[ -n "$line" ]] && arr+=("$line")
   done

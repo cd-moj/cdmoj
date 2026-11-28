@@ -46,6 +46,8 @@ cat <<'JSON'
   "_admin": "conta admin do contest (sufixo .admin e forcado; senha vazia = gerada). Obrigatorio na web; opcional aqui (default: <seu-login>.admin)",
   "users_from": "",
   "_users_from": "compartilhar usuarios de outro contest (ex.: treino). Alternativa: users[] abaixo",
+  "users_copy_from": "",
+  "_users_copy_from": "id de um contest SEU de onde levar as contas (times e de papel) com as MESMAS senhas, sem nada da prova; desabilitadas/desclassificadas ficam de fora; o admin, se existir la, vem com a senha de la. Soma com users[] (o digitado vence). Nao combina com users_from. So o dono do contest de origem (ou um superadmin)",
   "users": [
     { "login": "aluno1", "password": "", "fullname": "Aluno Um", "email": "" }
   ],

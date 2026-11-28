@@ -54,7 +54,7 @@ function newDraft(perm) {
     //            _stmt_b64?/_stmt_pdf_b64? (herdados de export/template), languages?, _private?, _hasStmt?,
     //            _title? (o título PT), _titles? ({pt,en,es} quando há tradução: as opções de nome)}
     problems: [],
-    userMode: 'own', users: [], usersFrom: 'treino', sharedAck: false,
+    userMode: 'own', users: [], usersFrom: 'treino', sharedAck: false, usersCopyFrom: '',
     admin: { login: me ? (me.endsWith('.admin') ? me : me + '.admin') : '', password: '', fullname: perm.name || '' },
     // opts alimenta o settings-editor (shape do GET /contest/admin/settings + priority do create)
     // sem `priority`: o assistente EXIGE a escolha (TCP 2026 — a prova nasceu lista-publica sem ninguém escolher)
@@ -89,7 +89,10 @@ function showResult(res) {
     el('div', { class: 'warn-box', style: 'margin:.6rem 0' },
       T('⚠ Guarde as credenciais abaixo — as senhas só são exibidas agora.', '⚠ Save the credentials below — passwords are only shown now.', '⚠ Guarda las credenciales de abajo — las contraseñas solo se muestran ahora.')),
     el('p', {}, T('Admin do contest: ', 'Contest admin: ', 'Admin de la competencia: '), el('span', { class: 'cred' }, res.admin_login),
-      res.admin_reused
+      res.admin_copied
+        ? el('span', { class: 'small muted' }, T(' · a mesma senha que já tinha no contest "', ' · the same password it already had in the contest "', ' · la misma contraseña que ya tenía en la competencia "')
+          + ((res.users_copy && res.users_copy.from) || '') + '".')
+        : res.admin_reused
         ? el('span', { class: 'small muted' }, T(' · conta existente reutilizada — use sua senha atual do Treino Livre.', ' · existing account reused — use your current Free Training password.', ' · cuenta existente reutilizada — usa tu contraseña actual de Entrenamiento libre.'))
         : [T(' · senha: ', ' · password: ', ' · contraseña: '), el('span', { class: 'cred' }, res.admin_password)]));
   if (res._secret) card.append(el('div', { class: 'warn-box', style: 'margin:.4rem 0' },
@@ -98,6 +101,27 @@ function showResult(res) {
     'That is the account that opens the contest ADMIN panel (your ordinary login enters as a competitor).',
     'Con esta cuenta se entra al PANEL de la competencia (tu usuario común entra como competidor).')));
   if (res.users_from) card.append(el('div', { class: 'notice small', style: 'margin:.4rem 0' }, T('Usuários: compartilhados do "', 'Users: shared from "', 'Usuarios: compartidos de "') + res.users_from + T('" (login com a conta do Treino Livre). Para uma prova, converta em contas próprias em Pessoas › Contas — senhas novas, sem volta.', '" (log in with the Free Training account). For an exam, convert them into own accounts in People › Accounts — new passwords, no way back.', '" (inicia sesión con la cuenta de Entrenamiento libre). Para un examen, conviértelas en cuentas propias en Personas › Cuentas — contraseñas nuevas, sin vuelta atrás.')));
+  // contas LEVADAS de outro contest (users_copy_from): quantas, de onde, e quem ficou de fora com o motivo — as senhas
+  // são as de lá e não vêm na resposta (as etiquetas do contest novo as mostram ao admin)
+  if (res.users_copy) {
+    const uc = res.users_copy;
+    const why = {
+      disabled: T('desabilitada', 'disabled', 'desactivada'),
+      disqualified: T('desclassificada', 'disqualified', 'descalificada'),
+      no_password: T('sem senha própria', 'no password of its own', 'sin contraseña propia'),
+      unreadable: T('arquivo ilegível', 'unreadable file', 'archivo ilegible'),
+      login_invalid: T('login inválido', 'invalid login', 'usuario inválido'),
+      listed: T('na sua lista (vale o que você digitou)', 'in your list (what you typed wins)', 'en tu lista (vale lo que escribiste)'),
+      colon: T('senha ou email com “:”', 'password or email with “:”', 'contraseña o email con “:”'),
+    };
+    const box = el('div', { class: 'notice small', style: 'margin:.4rem 0' },
+      String(uc.copied), T(' conta(s) levada(s) de "', ' account(s) brought from "', ' cuenta(s) traída(s) de "'), uc.from,
+      T('" com as mesmas senhas (', '" with the same passwords (', '" con las mismas contraseñas ('), String(uc.roles),
+      T(' de papel). As senhas aparecem nas etiquetas do contest novo.', ' of them role accounts). The passwords show up on the new contest’s badges.', ' de rol). Las contraseñas aparecen en las etiquetas de la competencia nueva.'));
+    if ((uc.skipped || []).length) box.append(el('div', { style: 'margin-top:.3rem' }, T('Ficaram de fora: ', 'Left out: ', 'Quedaron fuera: '),
+      uc.skipped.map((x) => x.login + ' (' + (why[x.reason] || x.reason) + ')').join(', ')));
+    card.append(box);
+  }
   // módulo que o servidor DESLIGOU na criação por faltar o pré-requisito (hoje só o virtual: o portão precisa do contest
   // no disco) — o que falta e onde ligar depois (Central › Módulos)
   (res.modules_skipped || []).forEach((m) => card.append(el('div', { class: 'warn-box', style: 'margin:.4rem 0' },
@@ -182,7 +206,8 @@ async function boot() {
         fullname: (d.admin.fullname || '').trim() || undefined,
       },
       ...(d.userMode === 'shared' ? { users_from: d.usersFrom || 'treino' }
-        : { users: (d.users || []).filter((u) => u.login || u.fullname).map((u) => ({ login: u.login || undefined, password: u.password || undefined, fullname: u.fullname || undefined, email: u.email || undefined })) }),
+        : { users: (d.users || []).filter((u) => u.login || u.fullname).map((u) => ({ login: u.login || undefined, password: u.password || undefined, fullname: u.fullname || undefined, email: u.email || undefined })),
+          ...(d.usersCopyFrom ? { users_copy_from: d.usersCopyFrom } : {}) }),
       problems: (d.problems || []).map((p, i) => ({
         ...(p.bank_id ? { bank_id: p.bank_id } : { source: p.source || 'cdmoj', problem_id: p.problem_id }),
         // nome vazio = AUTOMÁTICO: o servidor põe o título no idioma da prova (cc_prob_title)

@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:67a7d27ff583ec7afb2f276bb994c54fa158f626 -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:811adaf06d2a648648061e28d5e01f7013129ccf -->
 # MOJ: Manual del organizador (el panel .admin de la competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -1051,6 +1051,19 @@ ten en cuenta lo que implica:
 
 El asistente solo crea la competencia compartida después de **☐ Entendido**. La Central muestra el
 ítem **Cuentas compartidas** mientras la competencia siga así.
+
+**Traer las cuentas de una competencia tuya.** Con cuentas propias, el paso 3 también ofrece
+**📋 Traer las cuentas de una de mis competencias**: la misma clase entra en la competencia nueva sin
+credenciales nuevas. Vienen los equipos y las cuentas de rol (jueces, staff, otros `.admin`), cada
+una con la contraseña que ya tiene, y el alcance de sede de las cuentas de staff. El admin del paso
+4, si existe allí, también conserva la contraseña de allí (a menos que escribas otra). Nada de los
+resultados viene: ni envíos, ni marcador, ni fotos. Quedan fuera las cuentas desactivadas,
+descalificadas y sin contraseña propia, y la pantalla de conclusión dice cuáles. Quien también esté
+en la lista pegada se queda con lo que escribiste. Sirve empezando en blanco, desde una plantilla o
+al duplicar; la **copia fiel** tiene la misma casilla. Solo el dueño de la competencia de origen (o
+un superadmin) trae sus cuentas. Las cuentas compartidas no se copian: usa otra vez las del
+Entrenamiento libre. En la CLI: `moj-contest create … --users-copy-from <cid>` o
+`moj-contest duplicate <cid> --copy-users`.
 
 **Actuar sobre un participante compartido.** En Personas › Cuentas, quien entra con la cuenta del
 entrenamiento aparece con **🔗 entrenamiento**. **Deshabilitar** bloquea a la persona en esta

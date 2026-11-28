@@ -6,7 +6,8 @@ export function makeStepAdmin(ctx) {
   const a = ctx.draft.admin;
   const aLogin = el('input', { value: a.login || '', placeholder: T('login do admin (terá sufixo .admin)', 'admin login (will get the .admin suffix)', 'usuario del admin (llevará el sufijo .admin)') });
   aLogin.addEventListener('input', () => { a.login = aLogin.value; });
-  const aPass = el('input', { value: a.password || '', placeholder: T('(gerada se vazio)', '(generated if empty)', '(generada si está vacío)') });
+  // vazio + "levar as contas" (passo 3) com este login lá = a senha que ele já tem (lib/contest-create.sh, caso [d])
+  const aPass = el('input', { value: a.password || '', placeholder: T('(vazio: gerada — ou a de lá, se levar as contas)', '(empty: generated — or the one from there, if bringing accounts)', '(vacío: generada — o la de allí, si traes las cuentas)') });
   aPass.addEventListener('input', () => { a.password = aPass.value; });
   const aName = el('input', { value: a.fullname || '', placeholder: T('nome do admin', 'admin name', 'nombre del admin') });
   aName.addEventListener('input', () => { a.fullname = aName.value; });

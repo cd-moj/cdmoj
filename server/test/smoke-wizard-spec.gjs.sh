@@ -82,6 +82,15 @@ const exp = { ...spec, start: 1800006000, end: 1800018000 }; exp.login_start = 1
 roundTrip('export', applyExport, exp);
 const tpl = { ...spec, duration: 18000, login_lead: 3600, freeze_before_end: 3600 }; delete tpl.start; delete tpl.end; delete tpl.login_start; delete tpl.freeze;
 roundTrip('template', applyTemplate, tpl);
+// LEVAR AS CONTAS (passo 3, 28/11/2026): vai no pedido só com contas próprias; compartilhar não leva
+prep([]); ctx.draft.usersCopyFrom = 'turma1';
+const sc = buildSpec(false);
+ck('levar as contas: users_copy_from no pedido (contas próprias)', sc.users_copy_from === 'turma1' && Array.isArray(sc.users) && !('users_from' in sc), J(sc));
+prep([]); ctx.draft.usersCopyFrom = 'turma1'; ctx.draft.userMode = 'shared';
+const ss = buildSpec(false);
+ck('…compartilhando, não vai (é um ou outro)', !('users_copy_from' in ss) && ss.users_from === 'treino', J(ss));
+prep([]);
+ck('…sem escolher, o pedido de sempre', !('users_copy_from' in buildSpec(false)));
 print(''); print('RESULT: '+pass+' passed, '+fail+' failed');
 imports.system.exit(fail>0?1:0);
 EOF

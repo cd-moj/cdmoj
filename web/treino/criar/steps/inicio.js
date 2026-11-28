@@ -69,7 +69,11 @@ export function makeStepInicio(ctx) {
   const dupAck = el('input', { type: 'checkbox' });
   const dupNotice = sharedNotice(dupAck);
   dupNotice.style.display = 'none';
-  dupShared.addEventListener('change', () => { dupNotice.style.display = dupShared.checked ? '' : 'none'; if (!dupShared.checked) dupAck.checked = false; });
+  // LEVAR AS CONTAS do próprio contest (28/11/2026, pedido do Daniel Saad): times e de papel, com as mesmas senhas —
+  // `users_copy_from` = o contest copiado; só o dono (ou superadmin). Exclui o compartilhar (é um ou outro).
+  const dupCopy = el('input', { type: 'checkbox' });
+  dupShared.addEventListener('change', () => { dupNotice.style.display = dupShared.checked ? '' : 'none'; if (!dupShared.checked) dupAck.checked = false; if (dupShared.checked) dupCopy.checked = false; });
+  dupCopy.addEventListener('change', () => { if (dupCopy.checked && dupShared.checked) { dupShared.checked = false; dupAck.checked = false; dupNotice.style.display = 'none'; } });
   const dupNow = el('button', { class: 'btn ghost', onclick: async () => {
     const id = dupSel.value; if (!id) return;
     const nid = dupId.value.trim().toLowerCase();
@@ -77,12 +81,15 @@ export function makeStepInicio(ctx) {
     const rsv = (Array.isArray(ctx.perm.reserved_id_prefixes) ? ctx.perm.reserved_id_prefixes : ['icpc']).find((pfx) => nid.startsWith(pfx));
     if (rsv && !ctx.perm.is_superadmin) { say(T(`ids que começam por "${rsv}" são da organização: só um super-admin cria`, `ids starting with "${rsv}" belong to the organization: only a super-admin can create them`, `ids que empiezan por "${rsv}" son de la organización: solo un super-admin puede crearlos`), true); return; }
     if (dupShared.checked && !dupAck.checked) { say(T('Usuários compartilhados: leia as consequências e marque "Entendi".', 'Shared users: read the consequences and tick "I understand".', 'Usuarios compartidos: lee las consecuencias y marca "Entendido".'), true); return; }
-    if (!confirm(T('Criar AGORA uma cópia fiel de "', 'Create a faithful copy of "', 'Crear una copia fiel de "') + id + T('"?\n\nProblemas, enunciados enviados à mão, opções e visual são copiados. Usuários e submissões NÃO.', '"NOW?\n\nProblems, hand-uploaded statements, options and appearance are copied. Users and submissions are NOT.', '"AHORA?\n\nLos problemas, los enunciados subidos a mano, las opciones y el aspecto visual se copian. Los usuarios y los envíos NO.'))) return;
+    if (!confirm(T('Criar AGORA uma cópia fiel de "', 'Create a faithful copy of "', 'Crear una copia fiel de "') + id + (dupCopy.checked
+      ? T('"?\n\nProblemas, enunciados enviados à mão, opções, visual e as CONTAS (times e de papel, com as mesmas senhas) são copiados. Submissões NÃO.', '"NOW?\n\nProblems, hand-uploaded statements, options, appearance and the ACCOUNTS (teams and role accounts, with the same passwords) are copied. Submissions are NOT.', '"AHORA?\n\nLos problemas, los enunciados subidos a mano, las opciones, el aspecto visual y las CUENTAS (equipos y de rol, con las mismas contraseñas) se copian. Los envíos NO.')
+      : T('"?\n\nProblemas, enunciados enviados à mão, opções e visual são copiados. Usuários e submissões NÃO.', '"NOW?\n\nProblems, hand-uploaded statements, options and appearance are copied. Users and submissions are NOT.', '"AHORA?\n\nLos problemas, los enunciados subidos a mano, las opciones y el aspecto visual se copian. Los usuarios y los envíos NO.')))) return;
     dupNow.disabled = true; say(T('duplicando ', 'duplicating ', 'duplicando ') + id + '…');
     try {
       const r = await ctx.api.post('/treino/contest-create/duplicate', {
         from: id, ...(nid ? { id: nid } : {}), ...(dupName.value.trim() ? { name: dupName.value.trim() } : {}),
         ...(dupShared.checked ? { users_from: 'treino' } : {}),
+        ...(dupCopy.checked ? { users_copy_from: id } : {}),
       });
       say(''); ctx.showResult(r);
     } catch (e) { say(e.message || T('falha ao duplicar', 'failed to duplicate', 'no se pudo duplicar'), true); }
@@ -90,7 +97,7 @@ export function makeStepInicio(ctx) {
   } }, T('Cópia fiel agora', 'Faithful copy now', 'Copia fiel ahora'));
   const dupBox = el('div', { class: 'start-card' },
     el('h3', {}, T('🧬 Duplicar um contest meu', '🧬 Duplicate one of my contests', '🧬 Duplicar una de mis competencias')),
-    el('p', { class: 'muted small' }, T('Copia problemas, opções e visual (nunca usuários/submissões). Datas novas; revise e crie.', 'Copies problems, options and appearance (never users/submissions). New dates; review and create.', 'Copia problemas, opciones y aspecto visual (nunca usuarios/envíos). Fechas nuevas; revisa y crea.')),
+    el('p', { class: 'muted small' }, T('Copia problemas, opções e visual (nunca as submissões; as contas, só se você pedir — no passo 3 ou na caixa abaixo). Datas novas; revise e crie.', 'Copies problems, options and appearance (never the submissions; the accounts only if you ask — in step 3 or in the box below). New dates; review and create.', 'Copia problemas, opciones y aspecto visual (nunca los envíos; las cuentas, solo si lo pides — en el paso 3 o en la casilla de abajo). Fechas nuevas; revisa y crea.')),
     el('div', { class: 'row' }, dupSel, dupBtn),
     el('p', { class: 'muted small', style: 'margin:.5rem 0 .2rem' },
       T('Ou crie a cópia direto, sem passar pelos passos: mantém os enunciados que você subiu à mão (HTML/PDF) e a duração original.',
@@ -99,7 +106,11 @@ export function makeStepInicio(ctx) {
     el('div', { class: 'row', style: 'flex-wrap:wrap' }, dupId, dupName, dupNow),
     el('label', { class: 'small', style: 'display:flex;gap:.4rem;align-items:center;margin-top:.3rem' }, dupShared,
       T('usar as contas do Treino Livre (usuários compartilhados — obrigatório se o contest tem inscrição)', 'use the Free Training accounts (shared users — required if the contest has registration)', 'usar las cuentas del Entrenamiento Libre (usuarios compartidos — obligatorio si la competencia tiene inscripción)')),
-    dupNotice);
+    dupNotice,
+    el('label', { class: 'small', style: 'display:flex;gap:.4rem;align-items:center;margin-top:.3rem' }, dupCopy,
+      T('levar as contas deste contest (times e de papel, com as mesmas senhas; desabilitadas e desclassificadas ficam de fora)',
+        'bring this contest’s accounts (teams and role accounts, with the same passwords; disabled and disqualified ones are left out)',
+        'traer las cuentas de esta competencia (equipos y de rol, con las mismas contraseñas; las desactivadas y descalificadas quedan fuera)')));
 
   // --- salvar template a partir de contest existente ---
   const stSel = el('select', { style: 'min-width:220px' });

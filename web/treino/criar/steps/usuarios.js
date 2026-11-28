@@ -72,7 +72,29 @@ export function makeStepUsuarios(ctx) {
   const colonHint = el('p', { class: 'small muted', style: 'margin:.2rem 0' }, T('Linha com “:” é lida como login:senha:nome:email (confira a tabela). Um “:” no nome é gravado como “∶” (parece igual): o placar usa “:” como separador.',
     'A line with “:” is read as login:password:name:email (check the table). A “:” in a name is saved as “∶” (looks the same): the scoreboard uses “:” as a separator.',
     'Una línea con “:” se lee como usuario:contraseña:nombre:email (revisa la tabla). Un “:” en el nombre se guarda como “∶” (se ve igual): el marcador usa “:” como separador.'));
-  ownBox.append(paste, colonHint, el('div', { class: 'row', style: 'margin:.4rem 0' }, procBtn, addRow, genPw, dlBtn), prev);
+  // LEVAR AS CONTAS de um contest meu (28/11/2026, pedido do Daniel Saad: a mesma turma em todo contest): times e
+  // contas de papel com as MESMAS senhas, copiadas no servidor (`users_copy_from`; só o dono da origem ou um superadmin)
+  // — a lista colada abaixo SOMA (quem estiver nas duas fica com o que se digitou aqui)
+  const copySel = el('select', { style: 'min-width:260px' }, el('option', { value: '' }, T('(não levar)', '(do not bring)', '(no llevar)')));
+  copySel.addEventListener('change', () => { d.usersCopyFrom = copySel.value; });
+  const copyBox = el('div', { class: 'start-card', style: 'margin:.2rem 0 .6rem' },
+    el('b', {}, T('📋 Levar as contas de um contest meu', '📋 Bring the accounts of one of my contests', '📋 Traer las cuentas de una de mis competencias')),
+    el('div', { class: 'row', style: 'margin:.3rem 0' }, copySel),
+    el('p', { class: 'small muted', style: 'margin:.2rem 0' }, T(
+      'Vão os times e as contas de papel (juízes, staff, outros admins), cada uma com a senha que já tem; nada da prova (submissões, placar) vai junto. Contas desabilitadas, desclassificadas ou sem senha ficam de fora. Quem estiver também na lista abaixo fica com o que você digitar. O admin do passo 4, se existir lá, vem com a senha de lá.',
+      'The teams and the role accounts (judges, staff, other admins) come along, each with the password it already has; nothing from the contest itself (submissions, scoreboard) comes. Disabled, disqualified or password-less accounts are left out. Anyone also in the list below keeps what you type there. The admin of step 4, if it exists there, keeps its password from there.',
+      'Vienen los equipos y las cuentas de rol (jueces, staff, otros admins), cada una con la contraseña que ya tiene; nada de la competencia en sí (envíos, marcador) viene. Las cuentas desactivadas, descalificadas o sin contraseña quedan fuera. Quien también esté en la lista de abajo se queda con lo que escribas allí. El admin del paso 4, si existe allí, conserva la contraseña de allí.')));
+  (async () => {
+    try {
+      const r = await ctx.api.get('/treino/contest-create/mine');
+      // contest de contas COMPARTILHADAS não entra (lá a conta é a do treino: o servidor recusa) nem o que não tem contas
+      (r.contests || []).filter((c) => !c.users_from && (c.accounts || 0) > 0).forEach((c) => copySel.append(el('option', { value: c.id },
+        c.id + ' — ' + (c.name || '') + ' (' + c.accounts + T(' contas)', ' accounts)', ' cuentas)'))));
+    } catch { /* sem a lista, segue sem a opção */ }
+    if (d.usersCopyFrom && ![...copySel.options].some((o) => o.value === d.usersCopyFrom)) copySel.append(el('option', { value: d.usersCopyFrom }, d.usersCopyFrom));
+    copySel.value = d.usersCopyFrom || '';
+  })();
+  ownBox.append(copyBox, paste, colonHint, el('div', { class: 'row', style: 'margin:.4rem 0' }, procBtn, addRow, genPw, dlBtn), prev);
   renderUsersTable();
   const updateUserMode = () => {
     d.userMode = ownRadio.checked ? 'own' : 'shared';

@@ -4281,6 +4281,10 @@
                     "type": "string",
                     "description": "id de contest cujos usuários são compartilhados (ex.: treino)"
                   },
+                  "users_copy_from": {
+                    "type": "string",
+                    "description": "(2026-11-28) id de um contest de onde LEVAR as contas locais: times e de papel com as MESMAS senhas (copiadas no servidor, nunca na resposta), .team e o escopo das de papel (staff-filters), sem history/submissões; o <admin> do contest novo, se existir lá, vem com a senha de lá. Só o dono da origem ou um SUPERADMIN (403 users_copy_forbidden; quem não veria o contest, 404 users_copy_notfound); com users_from = 422 users_copy_shared; origem compartilhada = 422 users_copy_source_shared; treino = 422 users_copy_treino. Resposta: admin_copied e users_copy{from,copied,roles,kept_passwords,skipped[{login,reason}]} (null sem o campo)"
+                  },
                   "users": {
                     "type": "array",
                     "items": {
@@ -4522,7 +4526,7 @@
         "summary": "Lista contests criados pela interface que ESTE admin pode ver (super-admin = todos; .admin comum = os seus + os de criadores sem papel de admin)",
         "responses": {
           "200": {
-            "description": "{contests:[{id,name,mode,owner,owner_name,owner_has_photo,owner_is_admin,created_at,start,end,problems_count}],count,scope:all|admin,me,is_superadmin}"
+            "description": "{contests:[{id,name,mode,owner,owner_name,owner_has_photo,owner_is_admin,created_at,start,end,problems_count,priority,users_from,accounts}],count,scope:all|admin,me,is_superadmin} — users_from = a fonte compartilhada ou null; accounts = nº de contas locais"
           }
         }
       }
@@ -4718,7 +4722,7 @@
         "tags": [
           "contest-create"
         ],
-        "summary": "Cria contest novo a partir de existente (conf+problemas+visual; usuários/submissões nunca; datas relativas preservadas). Origem com inscricoes e sem users_from no body = 422 requires_shared_users",
+        "summary": "Cria contest novo a partir de existente (conf+problemas+visual; submissões nunca; contas só se pedidas — users_copy_from, em geral o próprio from, leva as contas com as mesmas senhas, com as regras e o gate do create; datas relativas preservadas). Origem com inscricoes e sem users_from no body = 422 requires_shared_users",
         "requestBody": {
           "required": true,
           "content": {
@@ -4752,6 +4756,10 @@
                   },
                   "users_from": {
                     "type": "string"
+                  },
+                  "users_copy_from": {
+                    "type": "string",
+                    "description": "leva as contas deste contest (times e de papel, mesmas senhas); regras e gate do create"
                   }
                 },
                 "required": [
@@ -4779,7 +4787,7 @@
         "summary": "Contests criados pelo login (owner + created-by)",
         "responses": {
           "200": {
-            "description": "{contests:[{id,name,mode,created_at,start,end,problems_count}],total}"
+            "description": "{contests:[{id,name,mode,created_at,start,end,problems_count,users_from,accounts}],total} — users_from = a fonte compartilhada ou null; accounts = nº de contas locais"
           }
         }
       }

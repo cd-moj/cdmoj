@@ -16,7 +16,9 @@ export function makeStepRevisao(ctx) {
   const probs = (spec.problems || []);
   const users = d.userMode === 'shared'
     ? T('compartilhados de "', 'shared from "', 'compartidos de "') + (d.usersFrom || 'treino') + T('" — login e senha do Treino Livre; para prova, converta depois em Pessoas › Contas (sem volta)', '" — Free Training login and password; for an exam, convert later in People › Accounts (no way back)', '" — usuario y contraseña de Entrenamiento libre; para un examen, convierte después en Personas › Cuentas (sin vuelta atrás)')
-    : (spec.users || []).length + T(' conta(s) própria(s)', ' own account(s)', ' cuenta(s) propia(s)');
+    : (spec.users || []).length + T(' conta(s) própria(s)', ' own account(s)', ' cuenta(s) propia(s)')
+      + (spec.users_copy_from ? T(' + as contas de "', ' + the accounts of "', ' + las cuentas de "') + spec.users_copy_from
+        + T('" (times e de papel, com as mesmas senhas)', '" (teams and role accounts, with the same passwords)', '" (equipos y de rol, con las mismas contraseñas)') : '');
   const optsBits = [];
   if (spec.secret) optsBits.push(T('🕵️ SUPER SECRETO (não listado; placar exige login)', '🕵️ SUPER SECRET (not listed; scoreboard requires login)', '🕵️ SUPER SECRETO (no listada; el marcador exige inicio de sesión)'));
   // a prioridade sempre aparece (é obrigatória): sem ela, o aviso — o Criar recusa
