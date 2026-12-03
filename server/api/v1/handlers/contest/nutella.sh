@@ -76,6 +76,16 @@ _nb_bind_json(){
                  retry: ($m.retry // 0), error: ($m.error // 0)}}' 2>/dev/null
 }
 
+# DISCO BAIXO (NutellaBoot 9d831b6, 03/12/2026): o unlock da sede e o comando com target "all" PULAM a máquina com a
+# home abaixo do mínimo do serviço e devolvem `skipped` (continuou TRAVADA) e `unverified` (destravou, mas o status de
+# disco é anterior à última limpeza), cada item {mac, home_free_mb}; todas puladas = command_id null e machines 0. A
+# resposta repassa as duas listas (saneadas, no máx. 500 por sede) — sem isso a tela dizia "destravadas" e as puladas
+# seguiam travadas sem aviso. Corpo que não se lê como JSON vira `unreadable:true` na sede (a tela avisa: não dá para
+# saber quem foi pulado), nunca um silêncio. Forçar uma pulada = a ação na MÁQUINA (…/machines/{mac}/unlock, ou comando com [mac]).
+_NB_LOWDISK='def _lowdisk: if type == "array" then [ .[]? | objects | select((.mac | type) == "string")
+  | {mac: (.mac | .[0:32]), home_free_mb: (.home_free_mb | numbers? // null)} ] | .[0:500] | (if length == 0 then null else . end)
+  else null end; '
+
 # _nb_cmd_gate <image> — AÇÃO numa sede (comando, trava): admin em qualquer uma; .cstaff/.staff SÓ na própria
 # sede e fail-CLOSED (sem escopo explícito no staff-filters = 403; o mapa sede→imagem vem do cache da coleta).
 _nb_cmd_gate(){
@@ -395,8 +405,13 @@ command)
   for _t in "${targets[@]}"; do
     r="$(nb_curl "$contest" POST "/site-images/$_t/commands" "$bf")"; st="$(nb_status "$r")"
     if [[ "$st" == 2* ]]; then okn=$((okn+1)); else badn=$((badn+1)); fi
-    jq -cn --arg i "$_t" --arg st "$st" --arg b "$(nb_body "$r" | head -c 2000)" \
-      '{key:$i, value:({status:($st|tonumber? // 0)} + (try ($b|fromjson) catch {} | if type=="object" then {command_id, machines, detail} else {} end | with_entries(select(.value != null))))}' >> "$resf"
+    # a resposta vai INTEIRA, por arquivo (o corpo cortado em 2 KB perdia as listas de disco baixo de uma sede grande, e
+    # qualquer corte faria o mesmo num patamar maior: o JSON truncado não se lê). Não há o que proteger com um teto aqui:
+    # o nb_curl já trouxe o corpo para a memória (30 s de timeout); o tamanho que sai na resposta é o das listas saneadas
+    nb_body "$r" > "$resf.b"
+    jq -cn --arg i "$_t" --arg st "$st" --rawfile b "$resf.b" \
+      "$_NB_LOWDISK"'{key:$i, value:({status:($st|tonumber? // 0)} + ((try ($b|fromjson) catch null) as $j | if ($j|type)=="object" then $j | {command_id, machines, detail, skipped:(.skipped | _lowdisk), unverified:(.unverified | _lowdisk)} elif ($b | test("\\S")) then {unreadable: true} else {} end) | with_entries(select(.value != null)))}' >> "$resf"
+    rm -f "$resf.b"
     audit_log_to "$contest" nutella-command "op=$op image=$_t mac=${mac:-todas} status=$st by=$SESSION_LOGIN"
   done
   rm -f "$bf"
@@ -425,8 +440,13 @@ lock|unlock)
     else                     r="$(nb_curl "$contest" POST "/site-images/$_t/$action" "$bf")"; fi
     st="$(nb_status "$r")"
     if [[ "$st" == 2* ]]; then okn=$((okn+1)); else badn=$((badn+1)); fi
-    jq -cn --arg i "$_t" --arg st "$st" --arg b "$(nb_body "$r" | head -c 2000)" \
-      '{key:$i, value:({status:($st|tonumber? // 0)} + (try ($b|fromjson) catch {} | if type=="object" then {machines, locked, detail, code} else {} end | with_entries(select(.value != null))))}' >> "$resf"
+    # a resposta vai INTEIRA, por arquivo (o corpo cortado em 2 KB perdia as listas de disco baixo de uma sede grande, e
+    # qualquer corte faria o mesmo num patamar maior: o JSON truncado não se lê). Não há o que proteger com um teto aqui:
+    # o nb_curl já trouxe o corpo para a memória (30 s de timeout); o tamanho que sai na resposta é o das listas saneadas
+    nb_body "$r" > "$resf.b"
+    jq -cn --arg i "$_t" --arg st "$st" --rawfile b "$resf.b" \
+      "$_NB_LOWDISK"'{key:$i, value:({status:($st|tonumber? // 0)} + ((try ($b|fromjson) catch null) as $j | if ($j|type)=="object" then $j | {machines, locked, detail, code, skipped:(.skipped | _lowdisk), unverified:(.unverified | _lowdisk)} elif ($b | test("\\S")) then {unreadable: true} else {} end) | with_entries(select(.value != null)))}' >> "$resf"
+    rm -f "$resf.b"
     audit_log_to "$contest" "nutella-$action" "image=$_t mac=${mac:-todas} status=$st by=$SESSION_LOGIN"
   done
   rm -f "$bf"

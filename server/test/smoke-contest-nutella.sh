@@ -300,6 +300,39 @@ ck "cstaff em todas → 403"                      '[[ "$OUT" == *"Status: 403"* 
 call /contest/nutella POST '{"action":"unlock","image":"26tsca"}' stf
 ck "staff SEM escopo → 403 (fail-closed)"       '[[ "$OUT" == *"Status: 403"* && "$OUT" == *command_scope_required* ]]'
 ck "trava/destrava auditadas (uma linha por sede)" '[[ "$(grep -c "nutella-unlock" "$C/var/admin-audit.log")" -ge 2 && "$(grep -c "nutella-lock" "$C/var/admin-audit.log")" -ge 3 ]]'
+
+echo "== DISCO BAIXO (NutellaBoot 9d831b6, 03/12/2026): destravar/cantouch PULAM a máquina com pouco espaço =="
+# o serviço devolve skipped (continuou travada) e unverified (destravou com status de disco anterior à limpeza); a tela
+# só pode avisar se a resposta do MOJ os levar — antes o MOJ os descartava e dizia "destravadas"
+jq -n --arg a "$M2" --arg b "$M1" '{skipped:[{mac:$a, home_free_mb:3072}], unverified:[{mac:$b, home_free_mb:9500}]}' > "$MOCKD/lowdisk.26tsca.json"
+call /contest/nutella POST '{"action":"lock","image":"26tsca"}'
+call /contest/nutella POST '{"action":"unlock","image":"26tsca"}'
+ck "destravar a sede: a pulada vem na resposta, com o espaço livre" '[[ "$(J ".sedes[\"26tsca\"].skipped | tojson")" == "[{\"mac\":\"aa-bb-02\",\"home_free_mb\":3072}]" && "$(J ".sedes[\"26tsca\"].machines")" == 1 ]]'
+ck "…a sem confirmação de disco também"            '[[ "$(J ".sedes[\"26tsca\"].unverified[0].mac")" == aa-bb-01 ]]'
+ck "…e a pulada segue travada no serviço"           '[[ "$(jq -r ".[\"aa-bb-02\"].locked" "$MOCKD/lockstate.26tsca.json")" == true && "$(jq -r ".[\"aa-bb-01\"].locked" "$MOCKD/lockstate.26tsca.json")" == false ]]'
+jq -n '{allowed:["mlreboot","precontest","cleanhomenow","cantouch"], blocked:{}}' > "$MOCKD/commands.json"
+call /contest/nutella POST '{"action":"command","op":"cantouch","image":"26tsca"}'
+ck "cantouch para todas: a pulada também vem"       '[[ "$(J ".sedes[\"26tsca\"].skipped[0].mac")" == aa-bb-02 && "$(J ".sedes[\"26tsca\"].machines")" == 1 && -n "$(J ".sedes[\"26tsca\"].command_id")" ]]'
+jq -n --arg a "$M2" --arg b "$M1" '{skipped:[{mac:$a, home_free_mb:3072}, {mac:$b, home_free_mb:2048}]}' > "$MOCKD/lowdisk.26tsca.json"
+call /contest/nutella POST '{"action":"command","op":"cantouch","image":"26tsca"}'
+ck "todas puladas: 200, 0 máquinas, sem command_id, as 2 na lista" '[[ "$(J .sent)" == true && "$(J ".sedes[\"26tsca\"].machines")" == 0 && "$(J ".sedes[\"26tsca\"] | has(\"command_id\")")" == false && "$(J ".sedes[\"26tsca\"].skipped | length")" == 2 ]]'
+# lista do serviço saneada: só objetos com mac texto, mac curto, número ou null, no máx. 500
+jq -n '{skipped: ([{mac:"aa-bb-02", home_free_mb:"x"}, {mac:5}, "lixo", {mac:("z" * 80), home_free_mb:1}] + [range(600) | {mac:("m\(.)"), home_free_mb:.}])}' > "$MOCKD/lowdisk.26tsca.json"
+call /contest/nutella POST '{"action":"unlock","image":"26tsca"}'
+ck "lista do serviço saneada (mac texto ≤32, número ou null, ≤500)" '[[ "$(J ".sedes[\"26tsca\"].skipped | length")" == 500 && "$(J ".sedes[\"26tsca\"].skipped[0].home_free_mb")" == null && "$(J ".sedes[\"26tsca\"].skipped[1].mac | length")" == 32 ]]'
+# resposta GRANDE (7.000 puladas ≈ 300 KB): nada de corte — a lista chega (saneada nas 500 primeiras); um corpo cortado
+# não se lê e a lista sumiria calada, como no corte de 2 KB de antes
+jq -n '{skipped: [range(7000) | {mac: ("m" + (tostring | ("0" * (24 - length)) + .)), home_free_mb: 1234}]}' > "$MOCKD/lowdisk.26tsca.json"
+ck "o mock devolve mesmo mais de 256 KB" '(( $(stat -c %s "$MOCKD/lowdisk.26tsca.json") > 262144 ))'
+call /contest/nutella POST '{"action":"unlock","image":"26tsca"}'
+ck "resposta de ~300 KB: a lista chega (500, saneada)" '[[ "$(J ".sedes[\"26tsca\"].skipped | length")" == 500 ]]'
+rm -f "$MOCKD/lowdisk.26tsca.json"; : > "$MOCKD/badjson"
+call /contest/nutella POST '{"action":"unlock","image":"26tsca"}'
+ck "200 com corpo que não é JSON: unreadable na sede (a tela avisa), nunca silêncio" '[[ "$(J .sent)" == true && "$(J ".sedes[\"26tsca\"].unreadable")" == true ]]'
+rm -f "$MOCKD/badjson"
+rm -f "$MOCKD/lowdisk.26tsca.json"; jq -n '{allowed:["mlreboot","precontest","cleanhomenow"], blocked:{}}' > "$MOCKD/commands.json"
+call /contest/nutella POST '{"action":"unlock","image":"26tsca"}'
+ck "sem disco baixo: a resposta não ganha as listas" '[[ "$(J ".sedes[\"26tsca\"] | has(\"skipped\") or has(\"unverified\")")" == false ]]'
 : > "$MOCKD/posts.log"; printf '{"target":["aa-bb-01"]}' > "$MOCKD/bad.json"
 ck "o mock recusa lista na rota da sede (é o que o serviço faz)" '[[ "$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Authorization: Bearer $(cat "$C/secrets/nutellaboot.key")" -H "Content-Type: application/json" -d @"$MOCKD/bad.json" "$MURL/api/v1/site-images/26tsca/unlock")" == 400 ]]'
 

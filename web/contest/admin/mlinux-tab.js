@@ -18,6 +18,31 @@ import { mlinuxSections, MLINUX_CSS } from '/lib/mlinux-view.js';
 
 const enc = encodeURIComponent;
 
+// DISCO BAIXO (NutellaBoot 9d831b6, 03/12/2026): o destravar da sede e o comando para todas PULAM a máquina com pouco
+// espaço na home — `skipped` (continuou como estava: TRAVADA no destravar) e `unverified` (destravou, mas o disco medido
+// é de antes da limpeza). Sem isto a tela dizia "destravadas" e as puladas seguiam travadas sem aviso. Forçar = a ação
+// na máquina (o seletor de máquina). `r` = a resposta do POST /contest/nutella; null = nada a avisar.
+const gbTxt = (mb) => (typeof mb === 'number' ? (mb / 1024).toFixed(1).replace('.', T(',', '.', ',')) + ' GB' : '?');
+export function lowDiskBox(r) {
+  const lst = (key) => Object.entries((r && r.sedes) || {}).flatMap(([k, v]) => ((v && v[key]) || []).map((m) => `${m.mac} (${k}, ${gbTxt(m.home_free_mb)})`));
+  const sk = lst('skipped'), un = lst('unverified');
+  // resposta 2xx que o MOJ não conseguiu ler: não dá para saber quem foi pulado — avisa em vez de calar
+  const ilg = Object.entries((r && r.sedes) || {}).filter(([, v]) => v && v.unreadable && v.status >= 200 && v.status < 300).map(([k]) => k);
+  if (!sk.length && !un.length && !ilg.length) return null;
+  const box = el('div', { class: 'small warn-box', style: 'margin-top:.3rem' });
+  if (ilg.length) box.append(el('div', {}, el('b', {}, T('⚠ Resposta ilegível do nutellaboot em: ', '⚠ Unreadable nutellaboot response at: ', '⚠ Respuesta ilegible de nutellaboot en: ')),
+    ilg.join(', '), T(' — não dá para saber se alguma máquina foi pulada; confira as máquinas dessa(s) sede(s).',
+      ' — there is no way to tell whether any machine was skipped; check the machines of that site (or sites).',
+      ' — no se puede saber si alguna máquina fue omitida; revisa las máquinas de esa(s) sede(s).')));
+  if (sk.length) box.append(el('div', {}, el('b', {}, T(`⚠ ${sk.length} máquina(s) PULADA(S) por pouco espaço em disco (continuam como estavam): `,
+    `⚠ ${sk.length} machine(s) SKIPPED for low disk space (left as they were): `, `⚠ ${sk.length} máquina(s) OMITIDA(S) por poco espacio en disco (siguen como estaban): `)),
+    sk.join(', '), T(' — para forçar, escolha a máquina acima e repita.', ' — to force it, pick the machine above and repeat.', ' — para forzarlo, elige la máquina arriba y repite.')));
+  if (un.length) box.append(el('div', {}, T(`${un.length} máquina(s) sem confirmação de disco (o último status é de antes da limpeza; confira): `,
+    `${un.length} machine(s) without disk confirmation (the last status predates the cleanup; check them): `,
+    `${un.length} máquina(s) sin confirmación de disco (el último estado es anterior a la limpieza; revísalas): `), un.join(', ')));
+  return box;
+}
+
 export function makeMlinuxTab(CONTEST) {
   const G = { contest: CONTEST, auth: true };
   const panel = el('div', {});
@@ -263,6 +288,7 @@ export function makeMlinuxTab(CONTEST) {
         msg.textContent = (act === 'unlock' ? T(`🔓 telas destravadas em ${r.ok || 0} sede(s)`, `🔓 screens unlocked in ${r.ok || 0} site(s)`, `🔓 pantallas desbloqueadas en ${r.ok || 0} sede(s)`)
           : T(`🔒 telas travadas em ${r.ok || 0} sede(s)`, `🔒 screens locked in ${r.ok || 0} site(s)`, `🔒 pantallas bloqueadas en ${r.ok || 0} sede(s)`))
           + (bad.length ? T(' — recusado em: ', ' — refused at: ', ' — rechazado en: ') + bad.map(([k, v]) => k + ' (HTTP ' + v.status + (v.detail ? ': ' + v.detail : '') + ')').join(', ') : '');
+        const ld = lowDiskBox(r); if (ld) msg.append(ld);
       } catch (e) { msg.className = 'small error-box'; msg.textContent = e.message || T('falha', 'failed', 'fallido'); }
     } }, act === 'unlock' ? T('🔓 Destravar telas', '🔓 Unlock screens', '🔓 Desbloquear pantallas') : T('🔒 Travar telas', '🔒 Lock screens', '🔒 Bloquear pantallas'));
     const btn = el('button', { class: 'btn', onclick: async () => {
@@ -292,6 +318,7 @@ export function makeMlinuxTab(CONTEST) {
         msg.className = 'small' + (bad.length ? ' error-box' : '');
         msg.textContent = T(`✓ "${op}" enviado a ${nm} máquina(s) em ${r.ok || 0} sede(s)`, `✓ "${op}" sent to ${nm} machine(s) in ${r.ok || 0} site(s)`, `✓ "${op}" enviado a ${nm} máquina(s) en ${r.ok || 0} sede(s)`)
           + (bad.length ? T(' — recusado em: ', ' — refused at: ', ' — rechazado en: ') + bad.map(([k, v]) => k + ' (HTTP ' + v.status + (v.detail ? ': ' + v.detail : '') + ')').join(', ') : '');
+        const ld = lowDiskBox(r); if (ld) msg.append(ld);
         // quem EXECUTOU: pergunta ao serviço por 60 s (as máquinas buscam a ordem no long-poll, em segundos);
         // atualiza EM LUGAR a linha de acompanhamento — serviço antigo (sem a rota) só não mostra
         const ids = Object.entries(r.sedes || {}).filter(([, v]) => v.command_id).map(([k, v]) => [k, v.command_id]);

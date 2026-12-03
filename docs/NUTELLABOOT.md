@@ -67,6 +67,16 @@ máquina↔time** (roster/binding).
   `cantouch`/`donottouch` por `…/commands` só fala com o agente: a tela volta ao estado do servidor na mesma volta
   do long-poll — era o "destrava e retrava" relatado na LATAM. Por isso o painel não oferece os dois na lista de
   comandos, e sim os botões 🔒/🔓.
+- **Disco baixo (NutellaBoot 9d831b6, 03/12/2026)**: o `unlock` da SEDE e o `cantouch` com `target:"all"` PULAM a
+  máquina cuja home está abaixo de `MIN_HOME_FREE_GB` (10 GB por padrão) no último status. A resposta traz
+  `skipped:[{mac, home_free_mb}]` (continuou TRAVADA) e `unverified` (destravou, mas o status é anterior à última
+  limpeza); todas puladas = `command_id:null, machines:0`. O MOJ repassa as duas listas (`sedes.<id>.skipped`/
+  `unverified`, saneadas, ≤500) e a aba Máquinas as mostra numa caixa de aviso (`lowDiskBox`, `mlinux-tab.js`) — antes
+  dizia "destravadas" e as puladas seguiam travadas sem aviso. O corpo da resposta é lido INTEIRO (o corte de 2 KB de
+  antes perdia as listas; qualquer teto faria o mesmo num patamar maior, porque JSON cortado não se lê, e o `nb_curl`
+  já traz o corpo para a memória); 2xx que não se lê = `unreadable:true` e a tela avisa. Forçar = a ação na máquina (`…/machines/{mac}/unlock`).
+  O serviço também passou a mandar os alertas `disk.home_low`/`disk.root_low` (chegam pelo `alert.raised`). Testes:
+  `smoke-contest-nutella.sh` (o mock simula o disco baixo: `lowdisk.<img>.json`), `smoke-mlinux-lowdisk.gjs.sh`.
 - **`precontest` = "Iniciar prova" e APAGA**: limpa as homes, liga o firewall, zera os editores e trava a tela no
   servidor; nada destrava sozinho depois. `cleanhomenow` também apaga. No painel os dois pedem o id da sede
   DIGITADO (o `confirm` comum é fácil de aceitar sem ler).

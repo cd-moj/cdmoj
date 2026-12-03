@@ -23,6 +23,9 @@ Fixtures em <fixdir>:
   samples.<img>.<mac>.json    GET …/machines/<mac>/samples  e, 1 por linha, no LOTE …/<img>/samples
   commands.json               GET …/site-images/<img>/commands (catálogo {allowed, blocked})
   lockstate.<img>.json        a TRAVA DE TELA do servidor (POST …/lock|unlock da sede e da máquina): {mac:{locked,since,by}}
+  lowdisk.<img>.json          DISCO BAIXO (NutellaBoot 9d831b6, 03/12/2026): {skipped:[{mac,home_free_mb}], unverified:[…]} — o
+                              unlock da SEDE e o `cantouch` com target "all" PULAM as `skipped` (seguem travadas) e destravam
+                              as `unverified` avisando; as duas listas vão na resposta; todas puladas = command_id null, machines 0
   bindings.<img>.json         estado dos vínculos (PUT/DELETE …/machines/<mac>/binding)
   legacy                      (arquivo vazio) emula o serviço ANTERIOR a 21/09/2026: sem `code` nos erros,
                               401 p/ chave de serviço em /whoami e na lista, sem webhooks por entrada, sem
@@ -309,14 +312,21 @@ class H(BaseHTTPRequestHandler):
             img, act = m.group(1), m.group(2)
             if not self._image_ok(who, img):
                 return
+            if os.path.exists(os.path.join(FIX, "badjson")):   # serviço com defeito: 200 com corpo que não é JSON
+                _log("posts.log", {"method": self.command, "path": path, "body": body})
+                return self._send(200, ctype="text/plain", raw=b"<html>proxy mudo</html>")
             if any(k in j for k in ("targets", "macs", "mac", "machines")) or j.get("target", "all") != "all":
                 return self._reject(400, "esta rota trava/destrava a SEDE inteira; p/ algumas máquinas use …/machines/{mac}/" + act, body, "no_target")
             macs = [x.get("mac") for x in (_load(f"machines.{img}.json", {}) or {}).get("machines", [])]
+            low = _load(f"lowdisk.{img}.json", {}) if act == "unlock" else {}
+            pul = {x.get("mac") for x in low.get("skipped", []) if isinstance(x, dict)}
+            macs = [mm for mm in macs if mm not in pul]
             ls = _load(f"lockstate.{img}.json", {})
             for mm in macs:
                 ls[mm] = {"locked": act == "lock", "since": time.time(), "by": who}
             _save(f"lockstate.{img}.json", ls)
-            return ok({"machines": len(macs), "locked": act == "lock"})
+            extra = {k: low[k] for k in ("skipped", "unverified") if low.get(k)}
+            return ok(dict({"machines": len(macs), "locked": act == "lock"}, **extra))
         m = re.fullmatch(rf"/api/v1/site-images/{IMG}/machines/{MAC}/(lock|unlock)", path)
         if m and self.command == "POST":
             img, mac, act = m.group(1), m.group(2).lower().replace(":", "-"), m.group(3)
@@ -344,7 +354,12 @@ class H(BaseHTTPRequestHandler):
                 return self._reject(403, f"{cmd}: {cat['blocked'][cmd]} está bloqueado pela organização da maratona", body)
             macs = [x.get("mac") for x in (_load(f"machines.{img}.json", {}) or {}).get("machines", [])]
             alvo = j.get("target", "all")
-            alvo = macs if alvo == "all" else [str(x).lower().replace(":", "-") for x in (alvo or [])]
+            low = _load(f"lowdisk.{img}.json", {}) if (alvo == "all" and cmd == "cantouch") else {}
+            pul = {x.get("mac") for x in low.get("skipped", []) if isinstance(x, dict)}
+            extra = {k: low[k] for k in ("skipped", "unverified") if low.get(k)}
+            alvo = [mm for mm in macs if mm not in pul] if alvo == "all" else [str(x).lower().replace(":", "-") for x in (alvo or [])]
+            if not alvo and pul:   # todas puladas: o serviço responde 200 sem comando
+                return ok(dict({"command_id": None, "machines": 0}, **extra))
             if not alvo:
                 return self._reject(400, "nenhuma máquina alvo", body)
             cid = "mock%06d" % (int(time.time() * 1000) % 1000000)
@@ -354,7 +369,7 @@ class H(BaseHTTPRequestHandler):
                            "machines": len(alvo), "summary": {"acked": 1 if alvo else 0, "pending": max(len(alvo) - 1, 0), "expired": 0},
                            "targets": [{"mac": mm, "state": ("acked" if i == 0 else "pending")} for i, mm in enumerate(alvo)]}
                 _save(f"cmdstatus.{img}.json", cs)
-            return ok({"command_id": cid, "machines": len(alvo)})
+            return ok(dict({"command_id": cid, "machines": len(alvo)}, **extra))
         m = re.fullmatch(rf"/api/v1/site-images/{IMG}/roster", path)
         if m and self.command == "PUT":
             if not self._image_ok(who, m.group(1)):
