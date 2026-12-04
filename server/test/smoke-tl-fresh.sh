@@ -83,4 +83,17 @@ ck "contest responde com carimbo corrompido"   '[[ "$OUT" == *"Status: 200"* && 
 M="$(owners_merged)"; ck "owners_merged responde com carimbo corrompido" '[[ "$(jq -r ".problems|length" <<<"$M")" == 2 ]]'
 tl_fresh_set 'col#pa' "$REAL"; ck "set por cima de lixo recomeça limpo" '[[ "$(jq -c . "$FRESH")" == "{\"col#pa\":\"$REAL\"}" ]]'
 rm -f "$FRESH"; probs; ck "contest responde sem o arquivo" '[[ "$OUT" == *"Status: 200"* ]]'
+
+echo "== o carimbo VAZIO fica como {} — nunca some no meio de uma leitura (04/12/2026) =="
+# o owners_merged confere o arquivo e o lê logo depois (--slurpfile); apagado nesse meio, o jq saía com rc 2 e o
+# /problems/status respondia 503 (05:32 de 04/12, com relatórios de calibração chegando)
+tl_fresh_set 'col#pa' "$REAL"; tl_fresh_drop 'col#pa'
+ck "o último carimbo removido deixa {} (o arquivo não é apagado)" '[[ -f "$FRESH" && "$(<"$FRESH")" == "{}" ]]'
+ck "…e drop/prune com o arquivo vazio não fazem nada (atalho sem processo)" 'tl_fresh_drop col#pb && tl_fresh_prune && [[ "$(<"$FRESH")" == "{}" ]]'
+# corrida: um escritor põe e tira o carimbo sem parar enquanto o leitor monta a lista — nenhuma leitura pode falhar
+# (3 escritores × 300 voltas; no código antigo isto dava ~7% de leituras falhas)
+WPS=(); for w in 1 2 3; do ( for i in $(seq 1 300); do tl_fresh_set 'col#pa' "$REAL"; tl_fresh_drop 'col#pa'; done ) & WPS+=($!); done
+nf=0; for i in $(seq 1 800); do owners_merged >/dev/null || ((nf++)); done
+wait "${WPS[@]}"
+ck "800 leituras durante 900 set+drop: nenhuma falha (antes: o arquivo sumia no meio)" '(( nf == 0 ))'
 echo; echo "RESULT: $pass passed, $fail failed"; (( fail == 0 ))

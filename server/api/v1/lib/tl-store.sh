@@ -209,15 +209,18 @@ _tl_fresh_edit(){   # <programa-jq> [args-jq…] — reescreve o arquivo sob flo
   ( flock -w 5 9 2>/dev/null || exit 0     # sem o lock, não grava (antes seguia sem lock e perdia escrita)
     local cur; cur="$(cat "$f" 2>/dev/null)"; jq -e 'type=="object"' >/dev/null 2>&1 <<<"$cur" || cur='{}'
     printf '%s' "$cur" | jq -c "$@" "$prog" > "$t" 2>/dev/null && [[ -s "$t" ]] && mv -f "$t" "$f" || rm -f "$t"
-    [[ "$(<"$f")" == '{}' ]] 2>/dev/null && rm -f "$f"      # vazio não fica para trás (o `-s` curto-circuita a poda)
+    # VAZIO FICA como `{}`, nunca é apagado (04/12/2026): os leitores conferem o arquivo e o leem logo depois
+    # (`--slurpfile`), e o arquivo sumindo no meio fazia o jq sair com rc 2 — o `owners_merged` respondia 503 no
+    # /problems/status de quem calibrava. Criado e trocado só por `mv` (atômico), o arquivo nunca falta a quem já o viu
   ) 9>"$f.lock"
 }
 tl_fresh_set(){  [[ -n "$1" && "$2" =~ ^[a-f0-9]{6,64}$ ]] || return 0; _tl_fresh_edit '. + {($id): $c}' --arg id "$1" --arg c "$2"; }
-tl_fresh_drop(){ [[ -n "$1" && -s "$(tl_fresh_file)" ]] || return 0; _tl_fresh_edit 'del(.[$id])' --arg id "$1"; }
+_tl_fresh_empty(){ local f; f="$(tl_fresh_file)"; [[ ! -s "$f" ]] || [[ "$(<"$f")" == '{}' ]] 2>/dev/null; }
+tl_fresh_drop(){ [[ -n "$1" ]] || return 0; _tl_fresh_empty && return 0; _tl_fresh_edit 'del(.[$id])' --arg id "$1"; }
 # tl_fresh_prune — tira o carimbo que o índice JÁ alcançou (chamado junto do authored_prune)
 tl_fresh_prune(){
   : "${OWNERS_INDEX:=$CONTESTSDIR/treino/var/problem-owners.json}"
-  [[ -s "$(tl_fresh_file)" && -s "$OWNERS_INDEX" ]] || return 0
+  [[ -s "$OWNERS_INDEX" ]] || return 0; _tl_fresh_empty && return 0
   _tl_fresh_edit '(($idx[0].problems // []) | map({key:.id, value:(.tl_checksum // "")}) | from_entries) as $by
                   | with_entries(select(.value != ($by[.key] // "")))' --slurpfile idx "$OWNERS_INDEX"
 }
