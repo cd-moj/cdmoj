@@ -108,7 +108,8 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   as CPUs" saía sempre e o pool por problema nunca valia). A conversão também é anotada (`argv-convertido`: o lugar
   que deveria passar por arquivo). Nunca escreve no stdout/stderr; rc intacto; `JQ_SAFE=0` desliga; o judged apaga
   log com mais de 30 dias; o `ops-day.sh` tem a seção JQ e o `jqerr=` no METRICS; e o mojinho AVISA (condição
-  `jq_errors` do `lib/alerts.sh`, um EVENTO: no máx. um aviso por `ALERT_JQ_COOLDOWN`=1 h, com o total e as 3 origens
+  `jq_errors` do `lib/alerts.sh`, um EVENTO — por DM SÓ aos SUPERADMINS do treino com Telegram, `alerts_superadmin_chats`,
+  desde 04/12/2026 (antes ia a todo `.admin` e ao grupo): no máx. um aviso por `ALERT_JQ_COOLDOWN`=1 h, com o total e as 3 origens
   mais frequentes; o que chega no meio sai somado no seguinte; `argv-convertido` não avisa; teste
   `smoke-alerts-jq.sh`). No mesmo dia: os escapes de HTML do Telegram (`_alert_html`, `ab_html`) usavam `&` cru na
   substituição — no bash 5.2+ ele vira o texto casado e `<` saía `<lt;`; hoje `\&lt;`. NÃO alcança o jq chamado por
@@ -2137,7 +2138,10 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   `mv` em `run/tl` invalida o cache do contest — o carimbo tem de já estar lá). O carimbo VENCE o índice em
   `tl_index_checksums` (contest) e em `owners_merged` (Painel). Morre no `problem_commit` **só se o checksum
   mudou** (edição de enunciado o mantém — senão o TL sumiria a cada Salvar), em delete/move, e é podado
-  quando o índice alcança (`tl_fresh_prune`, junto do `authored_prune`). A fronteira segue de pé: escreve
+  quando o índice alcança (`tl_fresh_prune`, junto do `authored_prune`). O arquivo VAZIO fica como `{}`, nunca é
+  apagado (04/12/2026): os leitores conferem o arquivo e o leem logo depois por `--slurpfile`, e ele sumindo no meio
+  dava rc 2 no jq e 503 no `/problems/status` de quem calibrava; criado e trocado só por `mv`, não falta a quem já o
+  viu. Regra que vale para todo arquivo lido assim: troca atômica sim, apagar não. A fronteira segue de pé: escreve
   rota de juiz/gestão; o contest só lê um json minúsculo (`sem-pacote.sh` inalterado). Teste:
   `smoke-tl-fresh.sh`. Irmão: o `moj-entrypoint` tira o lock órfão do gerador no arranque da API (restart
   matava o `gen-problem-owners.sh` no meio e o lock segurava a regeneração por 20 min — num dia de 12

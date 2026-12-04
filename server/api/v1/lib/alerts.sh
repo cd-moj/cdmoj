@@ -158,6 +158,20 @@ alerts_admin_chats(){
   done < <(list_users treino) | sort -u
 }
 
+# alerts_superadmin_chats -> chat_ids (um por linha) dos SUPERADMINS do treino (lib/auth.sh `superadmin_login`: a
+# lista `SUPERADMINS` do conf do treino, só `.admin`) com Telegram vinculado. Destino do aviso de ERRO DE JQ (04/12/2026,
+# pedido do Ribas: o aviso é de quem cuida do código e do servidor, não de todo .admin do treino).
+alerts_superadmin_chats(){
+  local list l cid
+  declare -F tg_id_of_login >/dev/null || source "${BASH_SOURCE[0]%/*}/telegram.sh" 2>/dev/null || return 0
+  list="$(conf_value treino SUPERADMINS 2>/dev/null)"; list="${list//\\/}"; list="${list//,/ }"
+  for l in $list; do
+    [[ "$l" == *.admin ]] || continue
+    cid="$(tg_id_of_login treino "$l" 2>/dev/null)"
+    [[ -n "$cid" ]] && printf '%s\n' "$cid"
+  done | sort -u
+}
+
 # --- máquina de estados por condição --------------------------------------
 # alert_step <cond> <bad 0|1> <fire_after> <bad_text> <ok_text> — grava no outbox quando
 # DISPARA (entrou em ruim há >= fire_after e passou o cooldown) ou RECUPERA.
@@ -275,9 +289,11 @@ alerts_evaluate(){
   ALERT_COOLDOWN="$ALERT_STUCK_COOLDOWN" alert_step queue_stuck "$bad" 0 "$stxt" \
     "✅ <b>MOJ</b>: a fila voltou a andar — nenhuma submissão parada."
 
-  # jq_errors: EVENTO (não estado) — um aviso por janela de ALERT_JQ_COOLDOWN, com o que se acumulou (formato de incidente)
+  # jq_errors: EVENTO (não estado) — um aviso por janela de ALERT_JQ_COOLDOWN, com o que se acumulou. Vai por DM SÓ aos
+  # SUPERADMINS (04/12/2026): era um incidente `.txt` para todo .admin do treino (e o grupo). Sem superadmin com
+  # Telegram, não sai aviso — o log (run/jq-errors/) e o `ops-day` seguem contando
   local jtxt; jtxt="$(_alert_jq_errors "$d")"
-  [[ -n "$jtxt" ]] && ( umask 077; printf '%s' "$jtxt" > "$d/outbox/$EPOCHSECONDS-jq_errors-${BASHPID}.txt" )
+  [[ -n "$jtxt" ]] && alert_dm "$jtxt" "$(alerts_superadmin_chats)" >/dev/null
 
   # daemon_judged: caído
   bad=0; (( daemonup == 0 )) && bad=1
