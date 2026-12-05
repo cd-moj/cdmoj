@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:459247fae2a01c675f5c63d5bc4b1e95d61456ad -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:3461677ba7ef37e09e834e14b94186d3c3499b1a -->
 # MOJ: Manual de la pantalla (`.animeitor`)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -81,9 +81,22 @@ remontada y mantiene el congelamiento hasta la hora de la revelación.
 
 ## 🏟️ Marcadores y sedes: cómo configurarlos
 
-Un **marcador** es una vista de la pantalla (el general, una cohorte, un país). Una **sede** es un grupo de
-equipos dentro de un marcador. Cada sede tiene **su enlace de revelación**, y es ese enlace el que recibe el jefe
-de la sede para hacer la ceremonia local. La revelación es siempre por sede: un marcador sin sede no tiene enlace.
+El Animeitor organiza todo en tres niveles:
+
+| Nivel | Qué es | Qué aparece |
+|---|---|---|
+| **Evento** | la competencia del MOJ entera: todos los envíos | — |
+| **Marcador** (en el Animeitor, *contest*) | una parte de los equipos (el general, oficiales × invitados, un país) | un **enlace de marcador** propio, con **su** clasificación |
+| **Sede** | una subdivisión de **un** marcador | las sedes aparecen **juntas** en el enlace del marcador, en la misma clasificación; y cada sede tiene **su enlace de revelación** |
+
+El jefe de cada sede recibe el enlace de revelación de la suya para la ceremonia local. La revelación es siempre
+por sede: un marcador sin sede no tiene enlace de revelación.
+
+**Cómo elegir.** ¿Quieres los grupos de equipos **juntos** en la pantalla, en una sola clasificación, pero con
+revelación separada por grupo? **Sedes en el mismo marcador** (la receta "Una sola sala, con categorías", abajo). ¿Quieres clasificaciones **independientes**, cada una en su enlace y sin aparecer junto a las
+otras? **Marcadores separados**: en general una cohorte, o **+ marcador manual** con la regex de usuario de los
+equipos; cada marcador necesita al menos una sede (+ sede) para tener enlace de revelación. Ante la duda, usa
+sedes: es el caso común y el MOJ lo arma solo.
 
 ### Las dos regex: las dos son sobre el USUARIO de los equipos
 
@@ -122,10 +135,10 @@ Las sedes propuestas vienen de **Evento › Sedes y escuelas** (el módulo `sede
 La sede que vino de allí es la misma sede del resto del MOJ: el filtro del marcador, las etiquetas y el **alcance
 del staff** (`region:<nombre>`). Por eso su enlace de revelación llega solo al jefe de esa sede.
 
-### Una sola sede, pero marcadores separados (categorías, cursos, divisiones)
+### Una sola sala, con categorías (cursos, divisiones)
 
-En el MOJ, **una sede es un grupo de equipos**; no tiene que ser un lugar. Para tener un marcador separado por
-categoría en la pantalla, registra **cada categoría como una sede**. Todo lo demás sale solo:
+En el MOJ, **una sede es un grupo de equipos**; no tiene que ser un lugar. Para separar las categorías en la
+pantalla, registra **cada categoría como una sede**. Todo lo demás sale solo:
 
 1. En **Evento › Sedes y escuelas**, modo **Simple**: una sede por marcador que quieras. Ej.: "Inicial", con
    "usuarios que empiezan con" `ini`, y "Avanzado", con `avc`. Si los usuarios no siguen un patrón, pega la lista
@@ -136,8 +149,11 @@ categoría en la pantalla, registra **cada categoría como una sede**. Todo lo d
 3. En tu mesa, en "Marcadores y sedes": la propuesta ya trae el marcador general con las sedes "Inicial" y
    "Avanzado" (y la `Geral`, con todos). Si ya habías guardado los marcadores, haz clic en **volver a la
    propuesta**. Después, **guardar marcadores** y **📡 publicar en la pantalla**.
-4. Cada sede tiene su enlace de revelación: **cada uno es un marcador separado** en la ceremonia. Al **liberar los
-   enlaces**, el jefe recibe los dos. Revísalo antes en la columna **Lo recibe al liberar**.
+4. En el enlace del marcador, las categorías aparecen **juntas**, en una sola clasificación. En la ceremonia,
+   **cada categoría se revela por separado**, con el enlace de revelación de su sede. Al **liberar los enlaces**, el
+   jefe recibe los dos. Revísalo antes en la columna **Lo recibe al liberar**. Si la idea es que cada categoría
+   tenga su propia clasificación, sin aparecer junto a la otra, el camino es el de marcadores separados (arriba,
+   en "Cómo elegir").
 
 Lo que viene junto, porque es la misma sede en todo el MOJ: el marcador en vivo filtra por categoría, la cola del
 staff y las etiquetas se separan por categoría, la estrella de "primero de la sede" en el globo pasa a ser el

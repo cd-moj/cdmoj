@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:459247fae2a01c675f5c63d5bc4b1e95d61456ad -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:3461677ba7ef37e09e834e14b94186d3c3499b1a -->
 # MOJ: Big-screen manual (`.animeitor`)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -87,9 +87,22 @@ comes from there. The Animeitor animates the comeback and keeps the freeze until
 
 ## 🏟️ Scoreboards and sites: how to set them up
 
-A **scoreboard** is one big-screen view (the overall one, a cohort, a country). A **site** is a group of teams
-inside a scoreboard. Each site has **its own reveal link**, and that is the link the site chief gets to run the
-local ceremony. The reveal is always per site: a scoreboard with no site has no link.
+Animeitor organizes everything in three levels:
+
+| Level | What it is | What shows up |
+|---|---|---|
+| **Event** | the whole MOJ contest: all submissions | — |
+| **Scoreboard** (in Animeitor, a *contest*) | a part of the teams (the overall one, official × guests, a country) | its own **scoreboard link**, with **its own** ranking |
+| **Site** | a subdivision of **one** scoreboard | the sites show up **together** on the scoreboard link, in the same ranking; and each site has **its own reveal link** |
+
+Each site chief gets their site's reveal link for the local ceremony. The reveal is always per site: a scoreboard
+with no site has no reveal link.
+
+**How to choose.** Do you want the groups of teams **together** on the big screen, in a single ranking, but with a
+separate reveal per group? **Sites in the same scoreboard** (the recipe "One room, with categories", below). Do you want **independent** rankings, each on its own link and never shown together with the others?
+**Separate scoreboards**: usually a cohort, or **+ manual scoreboard** with the teams' login regex; each scoreboard
+needs at least one site (+ site) to have a reveal link. When in doubt, use sites: it is the common case and MOJ
+builds it by itself.
 
 ### The two regexes: both are about the teams' LOGIN
 
@@ -127,10 +140,10 @@ The proposed sites come from **Event › Sites & schools** (the `sedes` module, 
 A site that came from there is the same site as in the rest of MOJ: the scoreboard filter, the badges and the
 **staff scope** (`region:<name>`). That is why its reveal link reaches that site's chief by itself.
 
-### One site only, but separate scoreboards (categories, classes, divisions)
+### One room, with categories (classes, divisions)
 
-In MOJ, **a site is a group of teams**; it does not have to be a place. To get a separate scoreboard per category
-on the big screen, register **each category as a site**. Everything else follows by itself:
+In MOJ, **a site is a group of teams**; it does not have to be a place. To split the categories on the big screen,
+register **each category as a site**. Everything else follows by itself:
 
 1. In **Event › Sites & schools**, **Simple** mode: one site per scoreboard you want. E.g.: "Beginner", with
    "logins that start with" `ini`, and "Advanced", with `avc`. If the logins follow no pattern, paste the list of
@@ -141,8 +154,10 @@ on the big screen, register **each category as a site**. Everything else follows
 3. On your desk, in "Scoreboards and sites": the proposal already brings the overall scoreboard with the
    "Beginner" and "Advanced" sites (and `Geral`, with everyone). If you had saved the scoreboards before, click
    **back to the proposal**. Then **save scoreboards** and **📡 publish to the big screen**.
-4. Each site has its own reveal link: **each one is a separate scoreboard** at the ceremony. When you **release
-   the links**, the chief gets both. Check first in the column **Gets it on release**.
+4. On the scoreboard link, the categories show up **together**, in a single ranking. At the ceremony, **each
+   category is revealed on its own**, through its site's reveal link. When you **release the links**, the chief
+   gets both. Check first in the column **Gets it on release**. If the idea is for each category to have its own
+   ranking, never shown with the other, the way is separate scoreboards (above, in "How to choose").
 
 What comes along, because it is the same site throughout MOJ: the live scoreboard filters by category, the staff
 queue and the badges split by category, the "first in the site" star on the balloon becomes the first in the

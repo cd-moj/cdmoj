@@ -811,9 +811,9 @@ Na CLI: `moj-contest -c <id> regions show|who|assign|set|map`.
 dele. As sedes que o MOJ propõe no telão (📡 Animeitor › Placares e sedes) saem daqui, e o link chega ao chefe
 pelo escopo `region:<nome>`. Cadastre as sedes **antes** de configurar o telão. Se o telão já foi configurado sem
 elas, o manual do `.animeitor` (seção "Placares e sedes: como configurar") mostra como refazer a proposta ou criar
-as sedes à mão só no telão. **Sede não precisa ser lugar**: numa prova de uma sala só que quer um placar por
-categoria no telão, cadastre cada categoria como uma sede (a receita está no mesmo manual, "Uma sede só, mas
-placares separados").
+as sedes à mão só no telão. **Sede não precisa ser lugar**: numa prova de uma sala só que quer separar as
+categorias no telão, cadastre cada categoria como uma sede (a receita está no mesmo manual, "Uma sala só, com
+categorias", junto com quando usar placares separados).
 
 ## 7½. Anomalias de máquina (Máquinas › Anomalias) e Sessões (Pessoas › Sessões)
 

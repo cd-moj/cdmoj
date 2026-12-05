@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:335b171eb597fcd0a6c1cd6abb6b4bc26a2fd237 -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:9de83f633a15b120a6af4f181c8aa35075845c5c -->
 # MOJ: Organizer manual (the contest .admin panel)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -864,9 +864,9 @@ of their site. The sites MOJ proposes for the big screen (📡 Animeitor › Sco
 and the link reaches the chief through the `region:<name>` scope. Register the sites **before** setting up the big
 screen. If the big screen was already set up without them, the `.animeitor` manual (section "Scoreboards and
 sites: how to set them up") shows how to rebuild the proposal or create the sites by hand on the big screen only.
-**A site does not have to be a place**: in a single-room contest that wants one scoreboard per category on the big
-screen, register each category as a site (the recipe is in the same manual, "One site only, but separate
-scoreboards").
+**A site does not have to be a place**: in a single-room contest that wants to split the categories on the big
+screen, register each category as a site (the recipe is in the same manual, "One room, with categories",
+along with when to use separate scoreboards).
 
 ## 7½. Machine anomalies (Machines › Anomalies) and Sessions (People › Sessions)
 

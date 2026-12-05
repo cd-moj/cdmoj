@@ -78,9 +78,23 @@ virada e segura o congelamento até a hora da revelação.
 
 ## 🏟️ Placares e sedes: como configurar
 
-**Placar** é uma tela do telão (o geral, uma coorte, um país). **Sede** é um grupo de times dentro de um
-placar. Cada sede tem o **seu link de revelação**, e é esse link que o chefe da sede recebe para fazer a
-cerimônia local. A revelação é sempre por sede: placar sem sede não tem link.
+O Animeitor organiza tudo em três níveis:
+
+| Nível | O que é | O que aparece |
+|---|---|---|
+| **Evento** | o contest do MOJ inteiro: todas as submissões | — |
+| **Placar** (no Animeitor, *contest*) | uma parte dos times (o geral, oficiais × convidados, um país) | um **link de placar** próprio, com a **sua** classificação |
+| **Sede** | uma subdivisão de **um** placar | as sedes aparecem **juntas** no link do placar, na mesma classificação; e cada sede tem o **seu link de revelação** |
+
+O chefe de cada sede recebe o link de revelação dela para a cerimônia local. A revelação é sempre por sede:
+placar sem sede não tem link de revelação.
+
+**Como escolher.** Quer os grupos de times **juntos** no telão, numa classificação só, mas com revelação separada
+por grupo? **Sedes no mesmo placar** (a receita "Uma sala só, com categorias", abaixo). Quer
+classificações **independentes**, cada uma no seu link e sem aparecer junto das outras? **Placares
+separados**: em geral uma coorte, ou **+ placar manual** com a regex de login dos times; cada placar precisa de
+pelo menos uma sede (+ sede) para ter link de revelação. Na dúvida, use sedes: é o caso comum e o MOJ monta
+sozinho.
 
 ### Os dois regex: os dois são sobre o LOGIN dos times
 
@@ -116,10 +130,10 @@ As sedes propostas vêm de **Evento › Sedes & escolas** (o módulo `sedes`, co
 A sede que veio de lá é a mesma sede do resto do MOJ: o filtro do placar, as etiquetas e o **escopo do staff**
 (`region:<nome>`). Por isso o link de revelação dela chega sozinho ao chefe daquela sede.
 
-### Uma sede só, mas placares separados (categorias, turmas, divisões)
+### Uma sala só, com categorias (turmas, divisões)
 
-No MOJ, **sede é um grupo de times**, não precisa ser um lugar. Para ter um placar separado por categoria no telão,
-cadastre **cada categoria como uma sede**. Tudo o mais sai sozinho:
+No MOJ, **sede é um grupo de times**, não precisa ser um lugar. Para separar as categorias no telão, cadastre
+**cada categoria como uma sede**. Tudo o mais sai sozinho:
 
 1. Em **Evento › Sedes & escolas**, modo **Simples**: uma sede por placar que você quer. Ex.: "Iniciante", com
    "logins que começam com" `ini`, e "Avançado", com `avc`. Se os logins não seguem um padrão, cole a lista de
@@ -130,8 +144,10 @@ cadastre **cada categoria como uma sede**. Tudo o mais sai sozinho:
 3. Na sua mesa, em "Placares e sedes": a proposta já traz o placar Geral com as sedes "Iniciante" e "Avançado"
    (e a "Geral", com todos). Se você já tinha salvo os placares antes, clique **voltar à proposta**. Depois,
    **salvar placares** e **📡 publicar no telão**.
-4. Cada sede tem o seu link de revelação: **cada um é um placar separado** na cerimônia. Ao **liberar os links**,
-   o chefe recebe os dois. Confira antes na coluna **Recebe quando liberar**.
+4. No link do placar, as categorias aparecem **juntas**, numa classificação só. Na cerimônia, **cada categoria é
+   revelada à parte**, pelo link de revelação da sede dela. Ao **liberar os links**, o chefe recebe os dois.
+   Confira antes na coluna **Recebe quando liberar**. Se a ideia é cada categoria ter a sua classificação, sem
+   aparecer junto da outra, o caminho é o de placares separados (acima, em "Como escolher").
 
 O que vem junto, porque é a mesma sede em todo o MOJ: o placar ao vivo filtra por categoria, a fila do staff e as
 etiquetas separam por categoria, a estrela de "primeiro da sede" no balão passa a ser o primeiro da categoria, e a

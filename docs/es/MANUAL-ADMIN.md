@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:335b171eb597fcd0a6c1cd6abb6b4bc26a2fd237 -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:9de83f633a15b120a6af4f181c8aa35075845c5c -->
 # MOJ: Manual del organizador (el panel .admin de la competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -833,9 +833,9 @@ enlace de la suya. Las sedes que el MOJ propone en la pantalla (📡 Animeitor �
 y el enlace llega al jefe por el alcance `region:<nombre>`. Registra las sedes **antes** de configurar la
 pantalla. Si la pantalla ya se configuró sin ellas, el manual del `.animeitor` (sección "Marcadores y sedes: cómo
 configurarlos") muestra cómo rehacer la propuesta o crear las sedes a mano solo en la pantalla. **Una sede no
-tiene que ser un lugar**: en una competencia de una sola sala que quiere un marcador por categoría en la pantalla,
-registra cada categoría como una sede (la receta está en el mismo manual, "Una sola sede, pero marcadores
-separados").
+tiene que ser un lugar**: en una competencia de una sola sala que quiere separar las categorías en la pantalla,
+registra cada categoría como una sede (la receta está en el mismo manual, "Una sola sala, con
+categorías", junto con cuándo usar marcadores separados).
 
 ## 7½. Anomalías de máquina (Máquinas › Anomalías) y Sesiones (Personas › Sesiones)
 
