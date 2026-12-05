@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:9de83f633a15b120a6af4f181c8aa35075845c5c -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:695cc58521becc3ad7948399e919b4067793b6ee -->
 # MOJ: Manual del organizador (el panel .admin de la competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -1065,11 +1065,15 @@ El asistente solo crea la competencia compartida después de **☐ Entendido**. 
 **📋 Traer las cuentas de una de mis competencias**: la misma clase entra en la competencia nueva sin
 credenciales nuevas. Vienen los equipos y las cuentas de rol (jueces, staff, otros `.admin`), cada
 una con la contraseña que ya tiene, y el alcance de sede de las cuentas de staff. El admin del paso
-4, si existe allí, también conserva la contraseña de allí (a menos que escribas otra). Nada de los
+4, si existe allí, también conserva la contraseña de allí: el asistente **salta el paso 4** (la barra
+muestra "4 · Admin ✓"; al hacer clic en él, "usar otro admin u otra contraseña" reabre el formulario). Nada de los
 resultados viene: ni envíos, ni marcador, ni fotos. Quedan fuera las cuentas desactivadas,
 descalificadas y sin contraseña propia, y la pantalla de conclusión dice cuáles. Quien también esté
-en la lista pegada se queda con lo que escribiste. Sirve empezando en blanco, desde una plantilla o
-al duplicar; la **copia fiel** tiene la misma casilla. Solo el dueño de la competencia de origen (o
+en la lista pegada se queda con lo que escribiste. Sirve empezando en blanco o desde una plantilla.
+**Al duplicar**, la tarjeta "🧬 Duplicar una de mis competencias" pregunta por las cuentas **antes** de
+los botones (traer las de esta competencia, usar las del Entrenamiento Libre o ninguna, el valor por
+defecto), y la elección vale para los dos: "Revisar paso a paso" llega al paso 3 con ella hecha, y
+"Crear copia fiel ahora" la aplica directamente. Solo el dueño de la competencia de origen (o
 un superadmin) trae sus cuentas. Las cuentas compartidas no se copian: usa otra vez las del
 Entrenamiento libre. En la CLI: `moj-contest create … --users-copy-from <cid>` o
 `moj-contest duplicate <cid> --copy-users`.

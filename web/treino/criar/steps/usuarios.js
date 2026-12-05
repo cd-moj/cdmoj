@@ -87,6 +87,7 @@ export function makeStepUsuarios(ctx) {
   (async () => {
     try {
       const r = await ctx.api.get('/treino/contest-create/mine');
+      ctx.mine = r.contests || ctx.mine;   // o passo 4 (admin vindo da cópia) lê daqui
       // contest de contas COMPARTILHADAS não entra (lá a conta é a do treino: o servidor recusa) nem o que não tem contas
       (r.contests || []).filter((c) => !c.users_from && (c.accounts || 0) > 0).forEach((c) => copySel.append(el('option', { value: c.id },
         c.id + ' — ' + (c.name || '') + ' (' + c.accounts + T(' contas)', ' accounts)', ' cuentas)'))));

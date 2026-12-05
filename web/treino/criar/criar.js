@@ -14,7 +14,7 @@ import { makeStepInicio } from './steps/inicio.js';
 import { makeStepDados } from './steps/dados.js';
 import { makeStepProblemas } from './steps/problemas.js';
 import { makeStepUsuarios } from './steps/usuarios.js';
-import { makeStepAdmin } from './steps/admin.js';
+import { makeStepAdmin, adminFromCopy } from './steps/admin.js';
 import { makeStepOpcoes } from './steps/opcoes.js';
 import { makeStepVisual } from './steps/visual.js';
 import { makeStepModulos } from './steps/modulos.js';
@@ -355,20 +355,25 @@ async function boot() {
   const wrap = el('div', {});
   const btns = {};
   let current = 0;
-  function goto(i) {
+  const stepIndex = (id) => STEPS.findIndex((s) => s.id === id);
+  // `dir` (±1) = veio do Continuar/Voltar: aí o passo do admin que VEM DA CÓPIA das contas é pulado (adminFromCopy,
+  // steps/admin.js); o clique direto na barra sempre abre o passo (com o resumo e o "usar outro admin")
+  function goto(i, dir) {
+    if (dir && i === stepIndex('admin') && adminFromCopy(ctx.draft, ctx.mine)) i += dir;
     if (i < 0 || i >= STEPS.length) return;
     current = i;
+    btns.admin.textContent = STEPS[stepIndex('admin')].label + (adminFromCopy(ctx.draft, ctx.mine) ? ' ✓' : '');
     STEPS.forEach((s, k) => btns[s.id].classList.toggle('active', k === i));
     wrap.innerHTML = '';
     const step = STEPS[i].make(ctx);
     wrap.append(step.el);
     wrap.append(el('div', { class: 'wiz-nav' },
-      i > 0 ? el('button', { class: 'btn ghost', onclick: () => goto(i - 1) }, T('← Voltar', '← Back', '← Volver')) : '',
-      i < STEPS.length - 1 ? el('button', { class: 'btn', onclick: () => goto(i + 1) }, T('Continuar →', 'Continue →', 'Continuar →')) : '',
+      i > 0 ? el('button', { class: 'btn ghost', onclick: () => goto(i - 1, -1) }, T('← Voltar', '← Back', '← Volver')) : '',
+      i < STEPS.length - 1 ? el('button', { class: 'btn', onclick: () => goto(i + 1, 1) }, T('Continuar →', 'Continue →', 'Continuar →')) : '',
       el('span', { class: 'small muted', style: 'margin-left:auto' }, T('origem: ', 'source: ', 'origen: ') + ctx.draft.origem)));
     window.scrollTo({ top: 0 });
   }
-  ctx.goto = goto;
+  ctx.goto = goto; ctx.stepIndex = stepIndex;
   STEPS.forEach((s, i) => { btns[s.id] = el('button', { onclick: () => goto(i) }, s.label); nav.append(btns[s.id]); });
 
   app.innerHTML = '';

@@ -1035,11 +1035,15 @@ O wizard só cria o contest compartilhado depois do **☐ Entendi**. A Central m
 **Levar as contas de um contest seu.** Com contas próprias, o passo 3 também oferece **📋 Levar as
 contas de um contest meu**: a mesma turma entra no contest novo sem credencial nova. Vão os times
 e as contas de papel (juízes, staff, outros `.admin`), cada uma com a senha que já tem, e o escopo
-de sede das contas de staff. O admin do passo 4, se existir lá, também fica com a senha de lá (a
-não ser que você digite outra). Nada do resultado vem junto: nem submissões, nem placar, nem
+de sede das contas de staff. O admin do passo 4, se existir lá, também fica com a senha de lá: o
+assistente **pula o passo 4** (a barra mostra "4 · Admin ✓"; clicando nele, "usar outro admin ou outra
+senha" reabre o formulário). Nada do resultado vem junto: nem submissões, nem placar, nem
 fotos. Ficam de fora as contas desabilitadas, desclassificadas e sem senha própria, e a tela de
 conclusão diz quais. Quem também estiver na lista colada fica com o que você digitou. Vale
-começando em branco, de um template ou duplicando; a **cópia fiel** tem a mesma caixa. Só o dono
+começando em branco ou de um template. **Duplicando**, o cartão "🧬 Duplicar um contest meu" pergunta as
+contas **antes** dos botões (levar as deste contest, usar as do Treino Livre ou nenhuma, o padrão), e a
+escolha vale para os dois: "Revisar passo a passo" chega ao passo 3 com ela feita, e "Criar cópia fiel
+agora" a aplica direto. Só o dono
 do contest de origem (ou um superadmin) leva as contas dele. Contas compartilhadas não se copiam:
 use de novo as do Treino Livre. Pela CLI: `moj-contest create … --users-copy-from <cid>` ou
 `moj-contest duplicate <cid> --copy-users`.

@@ -129,4 +129,12 @@ ck "duplicate sem o campo: o de sempre (só o admin)" '[[ "$(ls "$FIX/novo9/user
 # só o arquivo corrompido de propósito (e é bom que vá ao log: em produção é estado estragado de verdade)
 ck "o log do embrulho do jq: só a leitura do arquivo corrompido (duas criações)" '[[ "$(grep -v argv-convertido "$JQ_SAFE_LOG" | grep -c .)" == 2 && "$(grep -c _cc_copy_scan "$JQ_SAFE_LOG")" == 2 ]]'
 
+echo "== a lista do criador diz as contas .admin de cada contest (o assistente pula o passo do admin) =="
+get(){ OUT="$(PATH_INFO="$1" REQUEST_METHOD=GET HTTP_AUTHORIZATION="Bearer $2" CONTESTSDIR="$FIX" SESSIONDIR="$SESS" bash "$ROUTER" 2>&1)"
+  BODY="$(printf '%s' "$OUT" | awk 'f{print} /^\r?$/{f=1}')"; }
+get /treino/contest-create/mine prof
+ck "/mine: admin_logins da turma1 (as .admin de lá), contas e sem users_from" '[[ "$(jq -c "[.contests[] | select(.id == \"turma1\") | [.admin_logins, .users_from]][0]" <<<"$BODY")" == "[[\"co.admin\",\"prof.admin\"],null]" ]]'
+get /treino/admin/contests boss.admin
+ck "a lista do painel do treino NÃO expõe as contas .admin" '[[ "$(jq "[.contests[] | select(has(\"admin_logins\"))] | length" <<<"$BODY")" == 0 && "$(jq ".contests | length" <<<"$BODY")" -gt 0 ]]'
+
 echo ""; echo "RESULT: $pass passed, $fail failed"; exit $(( fail > 0 ? 1 : 0 ))

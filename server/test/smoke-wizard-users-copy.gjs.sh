@@ -4,8 +4,10 @@
 # conclusão (showResult do criar.js). Afirma:
 #   • o seletor do passo 3 só oferece contest com contas e NÃO compartilhado (o servidor recusaria), e escolher grava no
 #     rascunho; um valor já no rascunho que não está na lista continua escolhido;
-#   • na cópia fiel, "levar as contas" e "usar as contas do Treino Livre" se excluem, e o pedido leva users_copy_from = o
-#     contest copiado (sem users_from);
+#   • no cartão de duplicar (05/12/2026, relato do Daniel Saad) as contas se escolhem ANTES dos botões e valem para os
+#     DOIS: "nenhuma" é o padrão; origem compartilhada ou sem contas desliga o "levar"; "Revisar passo a passo" já leva
+#     a escolha ao rascunho (passo 3) e o "Entendi" do compartilhar; a cópia fiel manda users_copy_from = o contest;
+#   • o passo 4 com o admin VINDO DA CÓPIA (adminFromCopy): só o resumo e o "usar outro admin"; regra nos casos-limite;
 #   • a conclusão diz quantas vieram, de onde, quem ficou de fora e por quê, e que o admin ficou com a senha de lá — e
 #     não mostra senha nenhuma.
 set -u
@@ -34,7 +36,7 @@ function parseUsers(){ return []; } function downloadCsv(){}
 function contestLoginHref(c){ return '/contest/?c='+c; } function requiresText(){ return ''; }
 const app = new N('div');
 EOF
-  strip "$WEB/shared/dom.js"; strip "$WEB/treino/criar/steps/usuarios.js"; strip "$WEB/treino/criar/steps/inicio.js"
+  strip "$WEB/shared/dom.js"; strip "$WEB/treino/criar/steps/usuarios.js"; strip "$WEB/treino/criar/steps/inicio.js"; strip "$WEB/treino/criar/steps/admin.js"
   sed -n '/^function showResult(/,/^}/p' "$CJ"
   cat <<'EOF'
 let pass=0, fail=0; const ck=(m,ok,d)=>{ if (ok) { print('  ok: '+m); pass++; } else { print('  FAIL: '+m+' :: '+(d||'')); fail++; } };
@@ -43,7 +45,7 @@ const tick=async()=>{ for (let i=0;i<10;i++) await Promise.resolve(); };
 const MINE={contests:[
   {id:'compart', name:'Compartilhado', users_from:'treino', accounts:12},
   {id:'vazio', name:'Sem contas', users_from:null, accounts:0},
-  {id:'turma1', name:'Turma 1', users_from:null, accounts:29}]};
+  {id:'turma1', name:'Turma 1', users_from:null, accounts:29, admin_logins:['danielsaad.admin']}]};
 let POSTS=[];
 const api={ get: async (p)=> p.includes('/mine') ? MINE : (p.includes('/templates') ? {templates:[]} : {}),
             post: async (p,b)=>{ POSTS.push({p,b}); return {success:true, contest_id:'novo'}; } };
@@ -59,26 +61,45 @@ const api={ get: async (p)=> p.includes('/mine') ? MINE : (p.includes('/template
   const st2=makeStepUsuarios({ draft:d2, api, genPasswords: async()=>[] }); await tick();
   const sel2=st2.el.all().filter(n=>n.tagName==='select')[0];
   ck('…valor do rascunho fora da lista continua escolhido', sel2.value==='antigo' && sel2.options.some(o=>o.attrs.value==='antigo'));
-  // --- cópia fiel (passo 0) ---
-  let RES=null;
-  const ini=makeStepInicio({ api, perm:{ reserved_id_prefixes:['icpc'], is_superadmin:false }, goto(){}, applyExport(){}, applyTemplate(){}, showResult(r){ RES=r; } });
+  // --- cartão de duplicar (passo 0) ---
+  let RES=null, WENT=null; const D0={ userMode:'own', users:[], usersFrom:'treino', sharedAck:false, usersCopyFrom:'', adminOverride:true, admin:{login:'danielsaad.admin', password:''} };
+  const ictx={ api, draft:D0, perm:{ reserved_id_prefixes:['icpc'], is_superadmin:false }, goto(i){ WENT=i; }, applyExport(){}, applyTemplate(){}, showResult(r){ RES=r; } };
+  const ini=makeStepInicio(ictx);
   await tick();
   const card=ini.el.all().filter(n=>n.className==='start-card' && n.textContent.includes('Duplicar um contest meu'))[0];
-  const boxes=card.all().filter(n=>n.tagName==='input' && n.attrs.type==='checkbox');
-  const shared=boxes[0], copy=boxes[boxes.length-1];
-  const copyLabel=copy.parentNode.textContent;
-  ck('cópia fiel: a caixa "levar as contas deste contest"', copyLabel.includes('levar as contas deste contest') && copyLabel.includes('mesmas senhas'), copyLabel);
-  shared.checked=true; await shared.fire('change');
-  copy.checked=true; await copy.fire('change');
-  ck('…marcar "levar as contas" desmarca o compartilhar', copy.checked===true && shared.checked===false);
-  shared.checked=true; await shared.fire('change');
-  ck('…e marcar o compartilhar desmarca o "levar"', shared.checked===true && copy.checked===false);
-  shared.checked=false; await shared.fire('change'); copy.checked=true; await copy.fire('change');
-  const dsel=card.all().filter(n=>n.tagName==='select')[0]; dsel.value='turma1';
-  const go=card.all().filter(n=>n.tagName==='button' && n.textContent.includes('Cópia fiel agora'))[0];
-  await go.fire('click'); await tick();
+  const radios=card.all().filter(n=>n.tagName==='input' && n.attrs.type==='radio');
+  const [copy, shared, none]=radios;
+  const ack=card.all().filter(n=>n.tagName==='input' && n.attrs.type==='checkbox')[0];
+  const pick=async (r)=>{ radios.forEach(x=>{ x.checked=(x===r); }); await r.fire('change'); };
+  const dsel=card.all().filter(n=>n.tagName==='select')[0];
+  const btnOf=(t)=>card.all().filter(n=>n.tagName==='button' && n.textContent.includes(t))[0];
+  ck('as contas vêm ANTES dos botões, em rádio, com "nenhuma" marcada por padrão', radios.length===3 && none.checked===true && card.textContent.indexOf('Contas do contest novo')<card.textContent.indexOf('Revisar passo a passo'));
+  dsel.value='compart'; await dsel.fire('change');
+  ck('origem compartilhada: "levar as contas" desligado, com o motivo', copy.disabled===true && card.textContent.includes('usa as contas do Treino Livre'));
+  dsel.value='turma1'; await dsel.fire('change');
+  ck('origem com contas: "levar" ligado, com quantas', copy.disabled===false && card.textContent.includes('29 conta(s)'));
+  await pick(copy); await btnOf('Revisar passo a passo').fire('click'); await tick();
+  ck('"Revisar passo a passo" leva a escolha ao rascunho (o passo 3 chega pronto)', WENT===1 && D0.usersCopyFrom==='turma1' && D0.userMode==='own' && D0.adminOverride===false, J(D0));
+  await pick(shared); WENT=null; await btnOf('Revisar passo a passo').fire('click'); await tick();
+  ck('compartilhar sem o "Entendi": não segue', WENT===null);
+  ack.checked=true; await btnOf('Revisar passo a passo').fire('click'); await tick();
+  ck('…com o "Entendi": o rascunho vai compartilhado, com o aceite', WENT===1 && D0.userMode==='shared' && D0.sharedAck===true && D0.usersCopyFrom==='');
+  await pick(none); await btnOf('Revisar passo a passo').fire('click'); await tick();
+  ck('"nenhuma": contas próprias, nada a levar', D0.userMode==='own' && D0.usersCopyFrom==='');
+  await pick(copy); await btnOf('Criar cópia fiel agora').fire('click'); await tick();
   const dup=POSTS.filter(x=>x.p.includes('/duplicate'))[0];
-  ck('…o pedido leva users_copy_from = o contest copiado, sem users_from', dup && dup.b.from==='turma1' && dup.b.users_copy_from==='turma1' && !('users_from' in dup.b), dup && J(dup.b));
+  ck('a cópia fiel respeita a MESMA escolha: users_copy_from = o contest, sem users_from', dup && dup.b.from==='turma1' && dup.b.users_copy_from==='turma1' && !('users_from' in dup.b), dup && J(dup.b));
+  // --- passo 4: o admin que vem da cópia ---
+  const A=(o)=>Object.assign({ userMode:'own', usersCopyFrom:'turma1', adminOverride:false, admin:{login:'danielsaad.admin', password:''} }, o);
+  ck('adminFromCopy: o admin existe lá e a senha está vazia', J(adminFromCopy(A({}), MINE.contests))==='{"login":"danielsaad.admin","from":"turma1"}');
+  ck('…login sem o sufixo também conta', adminFromCopy(A({admin:{login:'danielsaad', password:''}}), MINE.contests)!==null);
+  ck('…senha digitada, outro admin, sem "levar", compartilhado ou "usar outro": null',
+    [A({admin:{login:'danielsaad.admin', password:'x'}}), A({admin:{login:'outro.admin', password:''}}), A({usersCopyFrom:''}), A({userMode:'shared'}), A({adminOverride:true})].every(d=>adminFromCopy(d, MINE.contests)===null));
+  let G4=null; const sctx={ draft:A({}), mine:MINE.contests, goto(i){ G4=i; }, stepIndex(id){ return id==='admin'?4:-1; }, genPasswords: async()=>[] };
+  const s4=makeStepAdmin(sctx);
+  ck('passo 4 com o admin da cópia: só o resumo, sem formulário', s4.el.textContent.includes('danielsaad.admin') && s4.el.textContent.includes('vem do contest "turma1" com a mesma senha') && s4.el.all().filter(n=>n.tagName==='input').length===0, s4.el.textContent);
+  await s4.el.all().filter(n=>n.tagName==='button' && n.textContent.includes('usar outro admin'))[0].fire('click');
+  ck('…"usar outro admin ou outra senha" reabre o formulário', sctx.draft.adminOverride===true && G4===4 && makeStepAdmin(sctx).el.all().filter(n=>n.tagName==='input').length>=3);
   // --- conclusão ---
   showResult({ contest_id:'novo', problems:3, admin_login:'prof.admin', admin_copied:true, admin_reused:false, admin_password:null,
     users_copy:{ from:'turma1', copied:29, roles:1, kept_passwords:true, skipped:[{login:'dis1',reason:'disabled'},{login:'dq1',reason:'disqualified'}] },

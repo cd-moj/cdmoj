@@ -4787,7 +4787,7 @@
         "summary": "Contests criados pelo login (owner + created-by)",
         "responses": {
           "200": {
-            "description": "{contests:[{id,name,mode,created_at,start,end,problems_count,users_from,accounts}],total} — users_from = a fonte compartilhada ou null; accounts = nº de contas locais"
+            "description": "{contests:[{id,name,mode,created_at,start,end,problems_count,users_from,accounts,admin_logins}],total} — users_from = a fonte compartilhada ou null; accounts = nº de contas locais; admin_logins = as contas .admin do contest (só nesta rota do próprio criador)"
           }
         }
       }

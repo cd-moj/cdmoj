@@ -4,6 +4,7 @@ import { el } from '/shared/ui.js';
 import { T, uiLocale } from '/shared/i18n.js';
 import { MODE_LABEL } from '../criar.js';
 import { MODULES } from '/contest/admin/modules.js';
+import { adminFromCopy } from './admin.js';
 import { autoTitle } from '/shared/problem-titles.js';
 
 const fmtDate = (e) => new Date((+e || 0) * 1000).toLocaleString(uiLocale());
@@ -53,7 +54,9 @@ export function makeStepRevisao(ctx) {
         p.letter + '·', el('i', {}, autoTitle(dp._titles, spec.locale, dp._title || p.bank_id || p.problem_id)));
     })) : '—'),
     row(T('Usuários', 'Users', 'Usuarios'), users),
-    row(T('Admin', 'Admin', 'Admin'), (spec.admin.login || '—') + (spec.admin.password ? T(' (senha definida)', ' (password set)', ' (contraseña definida)') : T(' (senha gerada)', ' (password generated)', ' (contraseña generada)'))),
+    row(T('Admin', 'Admin', 'Admin'), (spec.admin.login || '—') + (spec.admin.password ? T(' (senha definida)', ' (password set)', ' (contraseña definida)')
+      : adminFromCopy(d, ctx.mine) ? T(` (a mesma senha do contest "${d.usersCopyFrom}")`, ` (the same password as in the contest "${d.usersCopyFrom}")`, ` (la misma contraseña de la competencia "${d.usersCopyFrom}")`)
+        : T(' (senha gerada)', ' (password generated)', ' (contraseña generada)'))),
     row(T('Opções', 'Options', 'Opciones'), optsBits.length ? optsBits.join(' · ') : T('(padrões)', '(defaults)', '(predeterminados)')),
     row(T('Módulos', 'Modules', 'Módulos'), (() => {
       const ms = spec.modules || {};

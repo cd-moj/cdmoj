@@ -1500,15 +1500,19 @@ cc_list_created(){
       . "$cdir/conf" 2>/dev/null
       # contas locais (o glob já está com nullglob; sem processo) — o assistente oferece "levar as contas" daqui
       _ua=("$cdir"/users/*/)
+      # SÓ na lista do próprio criador (`mine`): as contas .admin do contest — com "levar as contas", o assistente pula o
+      # passo do admin quando ele já existe lá (vem com a senha de lá; 05/12/2026, relato do Daniel Saad)
+      _al=""; if [[ "$only" == mine ]]; then for _x in "$cdir"/users/*.admin/; do _x="${_x%/}"; _al+="${_x##*/}"$'\n'; done; fi
       [[ "${CONTEST_START:-0}" =~ ^[0-9]+$ ]] || CONTEST_START=0; [[ "${CONTEST_END:-0}" =~ ^[0-9]+$ ]] || CONTEST_END=0
       jq -cn --arg id "$cid" --arg nm "${CONTEST_NAME:-$cid}" --arg m "${CONTEST_TYPE:-${_m:-}}" \
          --arg o "${owner:-?}" --arg on "$oname" --argjson op "$ophoto" --argjson oa "$oadm" \
          --argjson at "$at" --argjson st "${CONTEST_START:-0}" --argjson en "${CONTEST_END:-0}" \
          --argjson np "$(( ${#PROBS[@]} / 5 ))" --arg pr "${CONTEST_PRIORITY:-}" \
-         --arg uf "${USERS_FROM:-}" --argjson na "${#_ua[@]}" \
+         --arg uf "${USERS_FROM:-}" --argjson na "${#_ua[@]}" --arg al "$_al" --arg mine "$only" \
          '{id:$id, name:$nm, mode:$m, owner:$o, owner_name:(if $on=="" then null else $on end), owner_has_photo:$op, owner_is_admin:$oa,
            created_at:$at, start:$st, end:$en, problems_count:$np, priority:(if $pr=="" then null else $pr end),
-           users_from:(if $uf=="" then null else $uf end), accounts:$na}'
+           users_from:(if $uf=="" then null else $uf end), accounts:$na}
+          + (if $mine == "mine" then {admin_logins: ($al | split("\n") | map(select(length > 0)))} else {} end)'
     )"
     [[ -n "$line" ]] && arr+=("$line")
   done

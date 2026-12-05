@@ -2,8 +2,36 @@
 import { el } from '/shared/ui.js';
 import { T } from '/shared/i18n.js';
 
+// adminFromCopy(draft, mine) -> {login, from} quando o admin do contest novo VEM DA CÓPIA das contas: contas próprias,
+// "levar as contas" de um contest que tem esse .admin (o `admin_logins` do /mine) e senha vazia (o servidor grava a de
+// lá: lib/contest-create.sh, caso [d]). Aí o passo 4 não tem o que fazer: a navegação o pula e ele só mostra o resumo
+// (05/12/2026, relato do Daniel Saad). `adminOverride` = a pessoa pediu para trocar o admin ou a senha. null = o de sempre.
+export function adminFromCopy(d, mine) {
+  if (!d || d.userMode === 'shared' || !d.usersCopyFrom || d.adminOverride) return null;
+  const a = d.admin || {};
+  if ((a.password || '').trim()) return null;
+  let login = (a.login || '').trim();
+  if (!login) return null;
+  if (!login.endsWith('.admin')) login += '.admin';
+  const c = (mine || []).find((x) => x.id === d.usersCopyFrom);
+  return c && (c.admin_logins || []).includes(login) ? { login, from: c.id } : null;
+}
+
 export function makeStepAdmin(ctx) {
   const a = ctx.draft.admin;
+  const fc = adminFromCopy(ctx.draft, ctx.mine);
+  if (fc) {
+    return { el: el('div', { class: 'section' },
+      el('h2', {}, T('4 · Admin do contest', '4 · Contest admin', '4 · Admin de la competencia')),
+      el('div', { class: 'notice' },
+        el('b', {}, '✓ '), el('code', {}, fc.login),
+        T(` vem do contest "${fc.from}" com a mesma senha, junto com as outras contas. Nada a fazer aqui.`,
+          ` comes from the contest "${fc.from}" with the same password, along with the other accounts. Nothing to do here.`,
+          ` viene de la competencia "${fc.from}" con la misma contraseña, junto con las demás cuentas. Nada que hacer aquí.`)),
+      el('div', { class: 'row', style: 'margin-top:.5rem' },
+        el('button', { class: 'btn ghost', onclick: () => { ctx.draft.adminOverride = true; ctx.goto(ctx.stepIndex('admin')); } },
+          T('usar outro admin ou outra senha', 'use another admin or another password', 'usar otro admin u otra contraseña')))) };
+  }
   const aLogin = el('input', { value: a.login || '', placeholder: T('login do admin (terá sufixo .admin)', 'admin login (will get the .admin suffix)', 'usuario del admin (llevará el sufijo .admin)') });
   aLogin.addEventListener('input', () => { a.login = aLogin.value; });
   // vazio + "levar as contas" (passo 3) com este login lá = a senha que ele já tem (lib/contest-create.sh, caso [d])
