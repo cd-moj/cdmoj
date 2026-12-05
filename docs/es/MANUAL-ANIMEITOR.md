@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:744d79f9c6562af5c843575489f8acf4361229a3 -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:459247fae2a01c675f5c63d5bc4b1e95d61456ad -->
 # MOJ: Manual de la pantalla (`.animeitor`)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -122,6 +122,29 @@ Las sedes propuestas vienen de **Evento › Sedes y escuelas** (el módulo `sede
 La sede que vino de allí es la misma sede del resto del MOJ: el filtro del marcador, las etiquetas y el **alcance
 del staff** (`region:<nombre>`). Por eso su enlace de revelación llega solo al jefe de esa sede.
 
+### Una sola sede, pero marcadores separados (categorías, cursos, divisiones)
+
+En el MOJ, **una sede es un grupo de equipos**; no tiene que ser un lugar. Para tener un marcador separado por
+categoría en la pantalla, registra **cada categoría como una sede**. Todo lo demás sale solo:
+
+1. En **Evento › Sedes y escuelas**, modo **Simple**: una sede por marcador que quieras. Ej.: "Inicial", con
+   "usuarios que empiezan con" `ini`, y "Avanzado", con `avc`. Si los usuarios no siguen un patrón, pega la lista
+   de usuarios y elige su sede.
+2. En **Operación › Staff › Alcance de las cuentas de rol**, quien conduzca la ceremonia recibe **una línea por
+   sede**: `region:Inicial` y, en la línea de abajo, `region:Avanzado`. Un alcance vacío o de grupo no entrega
+   ningún enlace: tiene que ser una línea por sede.
+3. En tu mesa, en "Marcadores y sedes": la propuesta ya trae el marcador general con las sedes "Inicial" y
+   "Avanzado" (y la `Geral`, con todos). Si ya habías guardado los marcadores, haz clic en **volver a la
+   propuesta**. Después, **guardar marcadores** y **📡 publicar en la pantalla**.
+4. Cada sede tiene su enlace de revelación: **cada uno es un marcador separado** en la ceremonia. Al **liberar los
+   enlaces**, el jefe recibe los dos. Revísalo antes en la columna **Lo recibe al liberar**.
+
+Lo que viene junto, porque es la misma sede en todo el MOJ: el marcador en vivo filtra por categoría, la cola del
+staff y las etiquetas se separan por categoría, la estrella de "primero de la sede" en el globo pasa a ser el
+primero de la categoría, y la estadística muestra cada una. Las **cohortes** también dan un marcador por cohorte,
+pero sirven para separar oficiales de invitados; en la pantalla el marcador de cohorte no trae sede y, sin sede,
+no tiene enlace de revelación. Para categorías, usa sedes.
+
 ### ¿Se olvidaron de registrar las sedes? Dos caminos
 
 **Camino 1 (recomendado): registrarlas en el MOJ.** Pídelo al admin (o hazlo, si eres el admin) en **Evento ›
@@ -132,8 +155,8 @@ coma). La vista previa muestra cuántos equipos tomó cada sede y quién quedó 
    Atención: esto descarta los ajustes que guardaste (nombres, medallas); rehazlos.
 2. **guardar marcadores** y **📡 publicar en la pantalla**.
 3. Revisa los jefes de sede: en **Operación › Staff › Alcance de las cuentas de rol**, cada jefe tiene que tener
-   `region:<nombre de la sede>`. En "mostrar los enlaces de la pantalla", la columna **Lo recibe al liberar**
-   muestra quién recibirá cada enlace.
+   `region:<nombre de la sede>`, una línea por sede (un alcance vacío o de grupo no entrega enlace). En "mostrar
+   los enlaces de la pantalla", la columna **Lo recibe al liberar** muestra quién recibirá cada enlace.
 
 Si no quieres perder los ajustes guardados, no uses "volver a la propuesta": agrega las sedes a mano por el
 camino 2, con **exactamente el nombre registrado** en Evento › Sedes y la misma regla de usuario. La diferencia es

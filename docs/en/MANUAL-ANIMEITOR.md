@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:744d79f9c6562af5c843575489f8acf4361229a3 -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:459247fae2a01c675f5c63d5bc4b1e95d61456ad -->
 # MOJ: Big-screen manual (`.animeitor`)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -127,6 +127,29 @@ The proposed sites come from **Event › Sites & schools** (the `sedes` module, 
 A site that came from there is the same site as in the rest of MOJ: the scoreboard filter, the badges and the
 **staff scope** (`region:<name>`). That is why its reveal link reaches that site's chief by itself.
 
+### One site only, but separate scoreboards (categories, classes, divisions)
+
+In MOJ, **a site is a group of teams**; it does not have to be a place. To get a separate scoreboard per category
+on the big screen, register **each category as a site**. Everything else follows by itself:
+
+1. In **Event › Sites & schools**, **Simple** mode: one site per scoreboard you want. E.g.: "Beginner", with
+   "logins that start with" `ini`, and "Advanced", with `avc`. If the logins follow no pattern, paste the list of
+   logins and pick their site.
+2. In **Operations › Staff › Scope of the role accounts**, whoever runs the ceremony gets **one line per site**:
+   `region:Beginner` and, on the next line, `region:Advanced`. An empty scope or a group scope delivers no link
+   at all: it has to be one line per site.
+3. On your desk, in "Scoreboards and sites": the proposal already brings the overall scoreboard with the
+   "Beginner" and "Advanced" sites (and `Geral`, with everyone). If you had saved the scoreboards before, click
+   **back to the proposal**. Then **save scoreboards** and **📡 publish to the big screen**.
+4. Each site has its own reveal link: **each one is a separate scoreboard** at the ceremony. When you **release
+   the links**, the chief gets both. Check first in the column **Gets it on release**.
+
+What comes along, because it is the same site throughout MOJ: the live scoreboard filters by category, the staff
+queue and the badges split by category, the "first in the site" star on the balloon becomes the first in the
+category, and the statistics show each one. **Cohorts** also give one scoreboard per cohort, but they are meant
+to separate official teams from guests; on the big screen a cohort scoreboard has no site and, without a site,
+no reveal link. For categories, use sites.
+
 ### Forgot to set up the sites? Two ways
 
 **Way 1 (recommended): register them in MOJ.** Ask the admin (or do it, if you are the admin) in **Event › Sites
@@ -137,8 +160,8 @@ preview shows how many teams each site got and who has no site. Then, on your de
    this discards the adjustments you saved (names, medals); redo them.
 2. **save scoreboards** and **📡 publish to the big screen**.
 3. Check the site chiefs: in **Operations › Staff › Scope of the role accounts**, each chief must have
-   `region:<site name>`. In "show the big-screen links", the column **Gets it on release** shows who will get
-   each link.
+   `region:<site name>`, one line per site (an empty or group scope delivers no link). In "show the big-screen
+   links", the column **Gets it on release** shows who will get each link.
 
 If you do not want to lose the saved adjustments, do not use "back to the proposal": add the sites by hand
 through way 2, with **exactly the name registered** in Event › Sites and the same login rule. The difference is

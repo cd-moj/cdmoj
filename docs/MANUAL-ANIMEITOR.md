@@ -116,6 +116,29 @@ As sedes propostas vêm de **Evento › Sedes & escolas** (o módulo `sedes`, co
 A sede que veio de lá é a mesma sede do resto do MOJ: o filtro do placar, as etiquetas e o **escopo do staff**
 (`region:<nome>`). Por isso o link de revelação dela chega sozinho ao chefe daquela sede.
 
+### Uma sede só, mas placares separados (categorias, turmas, divisões)
+
+No MOJ, **sede é um grupo de times**, não precisa ser um lugar. Para ter um placar separado por categoria no telão,
+cadastre **cada categoria como uma sede**. Tudo o mais sai sozinho:
+
+1. Em **Evento › Sedes & escolas**, modo **Simples**: uma sede por placar que você quer. Ex.: "Iniciante", com
+   "logins que começam com" `ini`, e "Avançado", com `avc`. Se os logins não seguem um padrão, cole a lista de
+   logins e escolha a sede deles.
+2. Em **Operação › Staff › Escopo das contas de papel**, quem vai conduzir a cerimônia ganha **uma linha por
+   sede**: `region:Iniciante` e, na linha de baixo, `region:Avançado`. Escopo vazio ou de grupo não entrega link
+   nenhum: tem de ser uma linha por sede.
+3. Na sua mesa, em "Placares e sedes": a proposta já traz o placar Geral com as sedes "Iniciante" e "Avançado"
+   (e a "Geral", com todos). Se você já tinha salvo os placares antes, clique **voltar à proposta**. Depois,
+   **salvar placares** e **📡 publicar no telão**.
+4. Cada sede tem o seu link de revelação: **cada um é um placar separado** na cerimônia. Ao **liberar os links**,
+   o chefe recebe os dois. Confira antes na coluna **Recebe quando liberar**.
+
+O que vem junto, porque é a mesma sede em todo o MOJ: o placar ao vivo filtra por categoria, a fila do staff e as
+etiquetas separam por categoria, a estrela de "primeiro da sede" no balão passa a ser o primeiro da categoria, e a
+estatística mostra cada uma. As **coortes** também dão um placar por coorte, mas são para separar oficiais de
+convidados; no telão o placar de coorte não traz sede e, sem sede, não tem link de revelação. Para categorias, use
+sedes.
+
 ### Esqueceram de cadastrar as sedes? Dois caminhos
 
 **Caminho 1 (recomendado): cadastrar no MOJ.** Peça ao admin (ou faça, se for o admin) em **Evento › Sedes &
@@ -126,8 +149,8 @@ mostra quantos times cada sede pegou e quem ficou sem sede. Depois, na sua mesa:
    descarta os ajustes que você salvou (nomes, medalhas); refaça-os.
 2. **salvar placares** e **📡 publicar no telão**.
 3. Confira os chefes de sede: em **Operação › Staff › Escopo das contas de papel**, cada chefe tem de ter
-   `region:<nome da sede>`. Em "mostrar os links do telão", a coluna **Recebe quando liberar** mostra quem vai
-   receber cada link.
+   `region:<nome da sede>`, uma linha por sede (escopo vazio ou de grupo não entrega link). Em "mostrar os links
+   do telão", a coluna **Recebe quando liberar** mostra quem vai receber cada link.
 
 Se não quiser perder os ajustes salvos, não use "voltar à proposta": acrescente as sedes à mão pelo caminho 2,
 com **exatamente o nome cadastrado** em Evento › Sedes e a mesma regra de login. A diferença é que a sede feita
