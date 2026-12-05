@@ -55,6 +55,7 @@ virada e segura o congelamento até a hora da revelação.
    **resultado geral** (sem sede não há link de revelação). Se ela sumiu de uma configuração salva, use
    **+ sede Geral (todos os times)** no placar. O link dela é só seu e do admin: nenhum chefe de sede o recebe.
    A Central do admin avisa quando o placar geral está sem ela ou quando uma sede ficou sem times.
+   Como configurar cada campo, e o que fazer se as sedes não foram cadastradas: seção seguinte.
 4. **📡 publicar no telão** e **▶ ligar o alimentador** (relógio a cada segundo e submissões a cada 2 s). O nome
    do evento é o id do contest; um nome que já é de outro contest do MOJ é recusado. Com a chave do MOJ,
    o evento novo começa com `moj-` (`moj-<contest>`): é uma regra do Animeitor para a chave compartilhada, e o
@@ -74,6 +75,87 @@ virada e segura o congelamento até a hora da revelação.
    O mesmo botão libera também a **Revelação** embutida do MOJ (`/contest/score/reveal.html`) para os chefes de
    sede: com o evento publicado no Animeitor, ela só abre para eles depois desta liberação (e do fim da prova
    para todas as sedes). **recolher os links das sedes** fecha as duas de novo.
+
+## 🏟️ Placares e sedes: como configurar
+
+**Placar** é uma tela do telão (o geral, uma coorte, um país). **Sede** é um grupo de times dentro de um
+placar. Cada sede tem o **seu link de revelação**, e é esse link que o chefe da sede recebe para fazer a
+cerimônia local. A revelação é sempre por sede: placar sem sede não tem link.
+
+### Os dois regex: os dois são sobre o LOGIN dos times
+
+Na tabela "Placares e sedes" há um campo de regex no **placar** (coluna "Times (regex de login)") e um em
+**cada sede** (dentro de "N sedes"). Não existe regex "do nome da sede": **os dois casam o login do time**.
+
+- O do **placar** diz quais times aparecem naquele placar.
+- O da **sede** diz quais times do placar pertencem àquela sede.
+- **Uma regex por linha.** O time entra se o login casa com **qualquer** linha.
+- Sem âncora, a regex casa em qualquer parte do login. Use `^` para "começa com": `^teamdf` pega
+  `teamdf01`, `teamdf02`…, mas não `teambrdf01`.
+- O Animeitor **diferencia maiúsculas**. Os logins do MOJ costumam ser minúsculos; escreva a regex assim.
+
+| Quero | Regex (uma por linha) |
+|---|---|
+| todos os times | `.*` |
+| logins que começam com `teamdf` | `^teamdf` |
+| duas faixas de login na mesma sede | `^teamdf` e, na linha de baixo, `^teamgo` |
+| times escolhidos um a um | `^(time-azul\|time-verde\|time-rosa)$` |
+
+### "Automático": o MOJ preenche
+
+Com **automático** marcado (o padrão), o campo fica escondido e o MOJ o preenche a cada publicação: a regex que
+já existe naquele recorte, ou a lista exata dos logins. Time novo entra sozinho na próxima publicação. Desmarque
+só para escrever à mão; ao desmarcar, a caixa já vem com o que o MOJ usaria.
+
+As sedes propostas vêm de **Evento › Sedes & escolas** (o módulo `sedes`, configurado pelo admin):
+
+- cada **sede** cadastrada lá vira uma sede do placar **Geral**;
+- cada **grupo/país** com sedes abaixo vira um placar próprio, com as sedes dele;
+- sem nenhuma sede cadastrada (prova de uma sede só), o Geral leva apenas a sede **"Geral"**, com todos os times.
+
+A sede que veio de lá é a mesma sede do resto do MOJ: o filtro do placar, as etiquetas e o **escopo do staff**
+(`region:<nome>`). Por isso o link de revelação dela chega sozinho ao chefe daquela sede.
+
+### Esqueceram de cadastrar as sedes? Dois caminhos
+
+**Caminho 1 (recomendado): cadastrar no MOJ.** Peça ao admin (ou faça, se for o admin) em **Evento › Sedes &
+escolas**. O modo **Simples** basta: o nome de cada sede e "logins que começam com" (vírgula separa). A prévia
+mostra quantos times cada sede pegou e quem ficou sem sede. Depois, na sua mesa:
+
+1. Em "Placares e sedes", clique **voltar à proposta**. A tabela é refeita com as sedes novas. Atenção: isso
+   descarta os ajustes que você salvou (nomes, medalhas); refaça-os.
+2. **salvar placares** e **📡 publicar no telão**.
+3. Confira os chefes de sede: em **Operação › Staff › Escopo das contas de papel**, cada chefe tem de ter
+   `region:<nome da sede>`. Em "mostrar os links do telão", a coluna **Recebe quando liberar** mostra quem vai
+   receber cada link.
+
+Se não quiser perder os ajustes salvos, não use "voltar à proposta": acrescente as sedes à mão pelo caminho 2,
+com **exatamente o nome cadastrado** em Evento › Sedes e a mesma regra de login. A diferença é que a sede feita
+à mão não acompanha a de lá: se a regra mudar depois, mude também aqui.
+
+**Caminho 2: só no telão (sem mexer nas sedes do MOJ).** Para quando não dá para cadastrar as sedes a tempo:
+
+1. Em "Placares e sedes", abra **N sedes** do placar (normalmente o "Geral").
+2. Clique **+ sede**. Dê o **nome** da sede.
+3. Na caixa da sede, escreva a regex de login dos times dela, uma por linha. Ex.: `^teamdf`.
+4. Repita para cada sede. Mantenha a sede **"Geral"** (todos os times): ela dá o resultado geral.
+5. **salvar placares** e **📡 publicar no telão**.
+6. Para o chefe receber o link: o escopo dele, em **Operação › Staff › Escopo das contas de papel**, tem de ser
+   `region:<o mesmo nome que você deu à sede>`, letra por letra (maiúsculas não importam). Sem isso, o link
+   da sede fica só com você e o admin, e é preciso entregá-lo à mão. Confira na coluna **Recebe quando liberar**.
+
+Limite do caminho 2: a sede existe **só no telão**. O placar do MOJ, as etiquetas, a estatística e o escopo por
+regex do staff não a conhecem. A sede manual também não acompanha time novo: se entrar um time depois, ele só
+aparece nela se a regex já o pegar.
+
+### Conferir antes da prova
+
+- **"mostrar os links do telão"** lista cada link, com **abrir** e a coluna **Recebe quando liberar**. Abra o de
+  cada sede e confira se estão os times certos.
+- A **Central** do admin avisa quando uma sede ficou sem times (regex que não casa ninguém) ou quando o placar
+  geral está sem a sede "Geral".
+- Time que nenhuma regex de sede pega continua no resultado geral (a sede "Geral" tem todos), mas não aparece
+  na revelação de sede nenhuma. Por isso confira sede a sede.
 
 ## 🎥 Chaves de streaming (legado)
 

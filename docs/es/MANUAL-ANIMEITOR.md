@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:49cd0f5e5f242eaade411140af7dfa496129fcf2 -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:744d79f9c6562af5c843575489f8acf4361229a3 -->
 # MOJ: Manual de la pantalla (`.animeitor`)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -58,6 +58,7 @@ remontada y mantiene el congelamiento hasta la hora de la revelación.
    **resultado general** (sin sede no hay enlace de revelación). Si desapareció de una configuración guardada, usa
    **+ sede General (todos los equipos)** en el marcador. Su enlace es solo tuyo y del admin: ningún jefe de sede lo recibe.
    La Central del admin avisa cuando el marcador general no la tiene o cuando una sede quedó sin equipos.
+   Cómo configurar cada campo, y qué hacer si las sedes no se registraron: sección siguiente.
 4. **📡 publicar en la pantalla** e **▶ iniciar el alimentador** (reloj cada segundo y envíos cada 2 s). El nombre
    del evento es el id de la competencia; un nombre que ya pertenece a otra competencia del MOJ se rechaza.
    Con la clave del MOJ, el evento nuevo empieza con `moj-` (`moj-<competencia>`): es una regla del Animeitor
@@ -77,6 +78,92 @@ remontada y mantiene el congelamiento hasta la hora de la revelación.
    El mismo botón libera también la **Revelación** integrada del MOJ (`/contest/score/reveal.html`) para los jefes
    de sede: con el evento publicado en el Animeitor, solo se abre para ellos después de esta liberación (y del fin
    de la competencia para todas las sedes). **recoger los enlaces de las sedes** cierra las dos de nuevo.
+
+## 🏟️ Marcadores y sedes: cómo configurarlos
+
+Un **marcador** es una vista de la pantalla (el general, una cohorte, un país). Una **sede** es un grupo de
+equipos dentro de un marcador. Cada sede tiene **su enlace de revelación**, y es ese enlace el que recibe el jefe
+de la sede para hacer la ceremonia local. La revelación es siempre por sede: un marcador sin sede no tiene enlace.
+
+### Las dos regex: las dos son sobre el USUARIO de los equipos
+
+En la tabla "Marcadores y sedes" hay un campo de regex en el **marcador** (columna "Equipos (regex de usuario)")
+y uno en **cada sede** (dentro de "N sedes"). No existe una regex "del nombre de la sede": **las dos casan el
+usuario (login) del equipo**.
+
+- La del **marcador** dice qué equipos aparecen en ese marcador.
+- La de la **sede** dice qué equipos del marcador pertenecen a esa sede.
+- **Una regex por línea.** El equipo entra si su usuario casa con **cualquier** línea.
+- Sin ancla, la regex casa en cualquier parte del usuario. Usa `^` para "empieza con": `^teamdf` toma
+  `teamdf01`, `teamdf02`…, pero no `teambrdf01`.
+- El Animeitor **distingue mayúsculas**. Los usuarios del MOJ suelen estar en minúsculas; escribe la regex así.
+
+| Quiero | Regex (una por línea) |
+|---|---|
+| todos los equipos | `.*` |
+| usuarios que empiezan con `teamdf` | `^teamdf` |
+| dos rangos de usuarios en la misma sede | `^teamdf` y, en la línea de abajo, `^teamgo` |
+| equipos elegidos uno por uno | `^(time-azul\|time-verde\|time-rosa)$` |
+
+### "Automático": el MOJ lo completa
+
+Con **automático** marcado (el valor por defecto), el campo queda oculto y el MOJ lo completa en cada
+publicación: la regex que ya existe en ese recorte, o la lista exacta de usuarios. Un equipo nuevo entra solo en
+la próxima publicación. Desmárcalo solo para escribir a mano; al desmarcarlo, la casilla ya trae lo que usaría el
+MOJ.
+
+Las sedes propuestas vienen de **Evento › Sedes y escuelas** (el módulo `sedes`, que configura el admin):
+
+- cada **sede** registrada allí se vuelve una sede del marcador **`Geral`** (general);
+- cada **grupo/país** con sedes debajo se vuelve un marcador propio, con sus sedes;
+- sin ninguna sede registrada (competencia de una sola sede), el general lleva solo la sede **`Geral`**, con
+  todos los equipos.
+
+La sede que vino de allí es la misma sede del resto del MOJ: el filtro del marcador, las etiquetas y el **alcance
+del staff** (`region:<nombre>`). Por eso su enlace de revelación llega solo al jefe de esa sede.
+
+### ¿Se olvidaron de registrar las sedes? Dos caminos
+
+**Camino 1 (recomendado): registrarlas en el MOJ.** Pídelo al admin (o hazlo, si eres el admin) en **Evento ›
+Sedes y escuelas**. El modo **Simple** basta: el nombre de cada sede y "usuarios que empiezan con" (separados por
+coma). La vista previa muestra cuántos equipos tomó cada sede y quién quedó sin sede. Después, en tu mesa:
+
+1. En "Marcadores y sedes", haz clic en **volver a la propuesta**. La tabla se rehace con las sedes nuevas.
+   Atención: esto descarta los ajustes que guardaste (nombres, medallas); rehazlos.
+2. **guardar marcadores** y **📡 publicar en la pantalla**.
+3. Revisa los jefes de sede: en **Operación › Staff › Alcance de las cuentas de rol**, cada jefe tiene que tener
+   `region:<nombre de la sede>`. En "mostrar los enlaces de la pantalla", la columna **Lo recibe al liberar**
+   muestra quién recibirá cada enlace.
+
+Si no quieres perder los ajustes guardados, no uses "volver a la propuesta": agrega las sedes a mano por el
+camino 2, con **exactamente el nombre registrado** en Evento › Sedes y la misma regla de usuario. La diferencia es
+que la sede hecha a mano no sigue a la de allá: si la regla cambia después, cámbiala aquí también.
+
+**Camino 2: solo en la pantalla (sin tocar las sedes del MOJ).** Para cuando no se pueden registrar las sedes a
+tiempo:
+
+1. En "Marcadores y sedes", abre **N sedes** del marcador (normalmente el general).
+2. Haz clic en **+ sede**. Dale un **nombre** a la sede.
+3. En la casilla de la sede, escribe la regex de usuario de sus equipos, una por línea. Ej.: `^teamdf`.
+4. Repite para cada sede. Mantén la sede **`Geral`** (todos los equipos): da el resultado general.
+5. **guardar marcadores** y **📡 publicar en la pantalla**.
+6. Para que el jefe reciba el enlace: su alcance, en **Operación › Staff › Alcance de las cuentas de rol**, tiene
+   que ser `region:<el mismo nombre que le diste a la sede>`, letra por letra (las mayúsculas no importan). Sin
+   eso, el enlace de la sede queda solo contigo y con el admin, y hay que entregarlo a mano. Revísalo en la
+   columna **Lo recibe al liberar**.
+
+El límite del camino 2: la sede existe **solo en la pantalla**. El marcador del MOJ, las etiquetas, la
+estadística y el alcance del staff por regex no la conocen. La sede manual tampoco sigue a los equipos nuevos: un
+equipo que entre después solo aparece en ella si la regex ya lo toma.
+
+### Revisar antes de la competencia
+
+- **"mostrar los enlaces de la pantalla"** lista cada enlace, con **abrir** y la columna **Lo recibe al
+  liberar**. Abre el de cada sede y revisa que estén los equipos correctos.
+- La **Central** del admin avisa cuando una sede quedó sin equipos (una regex que no casa a nadie) o cuando el
+  marcador general no tiene la sede `Geral`.
+- Un equipo que ninguna regex de sede toma sigue en el resultado general (la sede `Geral` tiene a todos), pero no
+  aparece en la revelación de ninguna sede. Por eso se revisa sede por sede.
 
 ## 🎥 Claves de streaming (legado)
 

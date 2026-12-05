@@ -807,6 +807,12 @@ A regex segue um subconjunto que casa igual no navegador e no servidor: `\d \w \
 
 Na CLI: `moj-contest -c <id> regions show|who|assign|set|map`.
 
+**O telão depende destas sedes.** No Animeitor, a revelação é por sede, e cada chefe de sede recebe o link da
+dele. As sedes que o MOJ propõe no telão (📡 Animeitor › Placares e sedes) saem daqui, e o link chega ao chefe
+pelo escopo `region:<nome>`. Cadastre as sedes **antes** de configurar o telão. Se o telão já foi configurado sem
+elas, o manual do `.animeitor` (seção "Placares e sedes: como configurar") mostra como refazer a proposta ou criar
+as sedes à mão só no telão.
+
 ## 7½. Anomalias de máquina (Máquinas › Anomalias) e Sessões (Pessoas › Sessões)
 
 Na Maratona 2026 só deu para responder "algum time usou duas máquinas?" depois da prova, cruzando

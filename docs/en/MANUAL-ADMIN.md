@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:811adaf06d2a648648061e28d5e01f7013129ccf -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:622bfebb4679a25b6ebb35fa6a5879dbf0b5bd77 -->
 # MOJ: Organizer manual (the contest .admin panel)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -858,6 +858,12 @@ are accepted; `\b`, `(?=`, `[[:class:]]`, lazy quantifiers, an ambiguous hyphen 
 letters are not (logins have no accents). The save tells you which site and why.
 
 In the CLI: `moj-contest -c <id> regions show|who|assign|set|map`.
+
+**The big screen depends on these sites.** On Animeitor, the reveal is per site, and each site chief gets the link
+of their site. The sites MOJ proposes for the big screen (📡 Animeitor › Scoreboards and sites) come from here,
+and the link reaches the chief through the `region:<name>` scope. Register the sites **before** setting up the big
+screen. If the big screen was already set up without them, the `.animeitor` manual (section "Scoreboards and
+sites: how to set them up") shows how to rebuild the proposal or create the sites by hand on the big screen only.
 
 ## 7½. Machine anomalies (Machines › Anomalies) and Sessions (People › Sessions)
 

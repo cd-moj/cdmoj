@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:811adaf06d2a648648061e28d5e01f7013129ccf -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:622bfebb4679a25b6ebb35fa6a5879dbf0b5bd77 -->
 # MOJ: Manual del organizador (el panel .admin de la competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -827,6 +827,12 @@ sirven; `\b`, `(?=`, `[[:clase:]]`, cuantificadores perezosos, un guion ambiguo 
 con acento no (el usuario no lleva acentos). El guardado dice qué sede y por qué.
 
 En la CLI: `moj-contest -c <id> regions show|who|assign|set|map`.
+
+**La pantalla depende de estas sedes.** En el Animeitor la revelación es por sede, y cada jefe de sede recibe el
+enlace de la suya. Las sedes que el MOJ propone en la pantalla (📡 Animeitor › Marcadores y sedes) salen de aquí,
+y el enlace llega al jefe por el alcance `region:<nombre>`. Registra las sedes **antes** de configurar la
+pantalla. Si la pantalla ya se configuró sin ellas, el manual del `.animeitor` (sección "Marcadores y sedes: cómo
+configurarlos") muestra cómo rehacer la propuesta o crear las sedes a mano solo en la pantalla.
 
 ## 7½. Anomalías de máquina (Máquinas › Anomalías) y Sesiones (Personas › Sesiones)
 
