@@ -144,6 +144,24 @@ Sem nada, a imagem sai no tamanho natural, sem passar da largura do texto (no si
 
 Vale no site e no PDF, e a altura acompanha (a proporção é mantida).
 
+### Peso: o MOJ reduz a imagem por você
+
+O aluno baixa o enunciado inteiro ao abrir o problema, imagens incluídas. Por isso, ao gerar o enunciado, o MOJ
+reduz cada imagem ao **dobro da largura em que ela aparece** (o dobro mantém a nitidez em tela de alta
+densidade e no PDF), com teto de 1600 px. A largura que conta é a que você deu (`{width=…px}` ou
+`<img … width="…">`); sem largura (ou em %), vale a largura do texto. A imagem nunca aumenta, PNG continua PNG e
+JPEG continua JPEG; GIF e SVG ficam como estão. Não precisa reduzir à mão: uma foto de 4000 px ou um print de
+1280 px exibido pequeno chegam ao aluno do tamanho certo.
+
+Dois avisos aparecem na validação (não bloqueiam nada):
+
+- **`enunciado-grande(<KB>KB)`**: mesmo depois da redução, o enunciado passa de 500 KB. Na rede de um
+  laboratório, um enunciado de 3 MB levou 12 s para abrir. Use menos imagens, ou imagens menores, ou troque o
+  GIF animado por uma imagem parada.
+- **`imagem-externa(<n>)`**: o enunciado cita imagem por **link** (`![](https://…)` ou `<img src="https://…">`).
+  Ela é baixada na hora de gerar o enunciado: se o site sair do ar, a próxima geração perde a imagem. Baixe a
+  imagem, ponha em `docs/` e cite pelo nome.
+
 ### Centralizar
 
 Por padrão a imagem (e a figura) fica à **esquerda**. Para centralizar, ponha dentro de um bloco

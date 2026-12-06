@@ -1,4 +1,4 @@
-<!-- i18n-source: ENUNCIADO.md blob:f877ebec7c6b33e5e5b334ea2815635324ceb276 -->
+<!-- i18n-source: ENUNCIADO.md blob:f7a455a7f12044ff6f8bd55daa7110263b2bbb8c -->
 # Writing the statement: Markdown and formulas
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -148,6 +148,23 @@ If you specify nothing, the image comes out at its natural size. It does not go 
 ```
 
 This applies on the site and in the PDF. The height follows (the aspect ratio stays the same).
+
+### Weight: MOJ shrinks the image for you
+
+The student downloads the whole statement when opening the problem, images included. So, when generating the
+statement, MOJ shrinks each image to **twice the width it is shown at** (twice keeps it sharp on high-density
+screens and in the PDF), capped at 1600 px. The width that counts is the one you gave (`{width=…px}` or
+`<img … width="…">`); with no width (or in %), the text width counts. An image is never enlarged, PNG stays PNG
+and JPEG stays JPEG; GIF and SVG are left as they are. You do not need to shrink it by hand: a 4000 px photo or a
+1280 px screenshot shown small reach the student at the right size.
+
+Two warnings show up in the validation (they block nothing):
+
+- **`enunciado-grande(<KB>KB)`**: even after the shrinking, the statement is over 500 KB. On a lab network, a
+  3 MB statement took 12 s to open. Use fewer images, or smaller ones, or swap the animated GIF for a still image.
+- **`imagem-externa(<n>)`**: the statement uses an image by **link** (`![](https://…)` or `<img src="https://…">`).
+  It is downloaded when the statement is generated: if the site goes down, the next generation loses the image.
+  Download the image, put it in `docs/` and use it by name.
 
 ### Center
 

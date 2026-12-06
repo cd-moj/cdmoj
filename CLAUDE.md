@@ -509,6 +509,14 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   semestre em `contests/treino/var/relatorio.json` (JSON, atômico, nunca *sourced*), cache do
   gerador em `var/relatorio-cache.json`; o envio automático mora no sweep do `GET /ops/alerts`
   (stamp `.relatorio-stamp`, throttle 1 h; quartis já vencidos na config entram pré-marcados).
+- **IMAGENS DO ENUNCIADO NO TAMANHO EM QUE APARECEM (06/12/2026; IX CFP UnB: PNG de 1280 px exibido com 202 px, 3,1 MB
+  por enunciado, até 12 s para abrir no laboratório)**: quem reduz é o renderizador único (mojtools
+  `statement-images.py`, chamado pelo `render-statement.sh`; 2× a largura exibida, teto 1600 px, fail-open), então
+  treino, contest, caderno, relatório e preview recebem o mesmo HTML. As CÓPIAS de enunciado que moram nos contests
+  (`contests/<c>/enunciados/*.html`, tiradas na criação) não passam pelo reindex: `server/bin/statement-images-optimize.sh
+  [--apply] [--only <regex>]` aplica a mesma redução nos contests que AINDA NÃO TERMINARAM (prévia por padrão; tmp+mv;
+  trilha `statement-images`; encerrado e treino intocados). Depois do deploy: reindex do acervo + esse script (com OK).
+  Teste: `smoke-statement-images-optimize.sh` (+ mojtools `make test-images`).
 - **Relatório offline (`server/score/report-gen.sh`)**: é o pacote do evento e usa a
   identidade do site — `web/shared/ui.css` INLINADO, topbar/logo e bandeiras (mesmo SVG do
   placar) como `data:` URI. Roda STANDALONE, então resolve `MOJ_HOME`/`MOJ_WEB`/

@@ -1,4 +1,4 @@
-<!-- i18n-source: ENUNCIADO.md blob:f877ebec7c6b33e5e5b334ea2815635324ceb276 -->
+<!-- i18n-source: ENUNCIADO.md blob:f7a455a7f12044ff6f8bd55daa7110263b2bbb8c -->
 # Escribir el enunciado: Markdown y fórmulas
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -148,6 +148,24 @@ de la página (en el PDF). Para elegirlo, da el ancho **en %** del ancho del tex
 ```
 
 Vale en el sitio y en el PDF, y la altura acompaña (se mantiene la proporción).
+
+### Peso: el MOJ reduce la imagen por ti
+
+El estudiante descarga el enunciado completo al abrir el problema, imágenes incluidas. Por eso, al generar el
+enunciado, el MOJ reduce cada imagen al **doble del ancho en que aparece** (el doble mantiene la nitidez en
+pantallas de alta densidad y en el PDF), con un tope de 1600 px. El ancho que cuenta es el que diste
+(`{width=…px}` o `<img … width="…">`); sin ancho (o en %), vale el ancho del texto. La imagen nunca se agranda, PNG
+sigue siendo PNG y JPEG sigue siendo JPEG; GIF y SVG quedan como están. No hace falta reducirla a mano: una foto de
+4000 px o una captura de 1280 px mostrada en pequeño llegan al estudiante con el tamaño correcto.
+
+Dos avisos aparecen en la validación (no bloquean nada):
+
+- **`enunciado-grande(<KB>KB)`**: incluso después de la reducción, el enunciado pasa de 500 KB. En la red de un
+  laboratorio, un enunciado de 3 MB tardó 12 s en abrir. Usa menos imágenes, o más pequeñas, o cambia el GIF
+  animado por una imagen fija.
+- **`imagem-externa(<n>)`**: el enunciado usa una imagen por **enlace** (`![](https://…)` o
+  `<img src="https://…">`). Se descarga al generar el enunciado: si el sitio se cae, la próxima generación pierde
+  la imagen. Descarga la imagen, ponla en `docs/` y cítala por el nombre.
 
 ### Centrar
 
