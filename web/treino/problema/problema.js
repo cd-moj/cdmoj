@@ -9,7 +9,7 @@ import { openReportAuthed as openReportFor } from '/shared/submission-links.js';
 import { T } from '/shared/i18n.js';
 import { tlParts, fmtTime } from '/shared/tl-chips.js';
 import { makeSubmitFlow, attachSubmitButton, lastSubKey } from '/shared/submit-ux.js';
-import { pickStmtLang, makeStmtLangChips, setChipsActive, rememberStmtLang, stmtHtmlLang } from '/shared/statement-langs.js';
+import { stmtWanted, treinoStatements, treinoStmtChips, stmtHtmlLang } from '/shared/statement-langs.js';
 import { decorateSamples, downloadSamplesZip, downloadableSamples } from '/shared/statement-samples.js';
 
 const CONTEST = 'treino';
@@ -77,8 +77,8 @@ async function loadProblem() {
   if (!ID) { document.getElementById('ptitle').textContent = T('Problema não informado', 'No problem specified', 'Problema no especificado'); return; }
   let p;
   // manda o Bearer quando existe: a rota segue pública, mas o log de atividade
-  // (problem-view) registra QUEM abriu em vez de "anon"
-  try { p = await apiGet('/treino/problem?id=' + encodeURIComponent(ID), { contest: CONTEST, auth: !!getToken(CONTEST) }); }
+  // (problem-view) registra QUEM abriu em vez de "anon". `lang` = o enunciado vem num idioma só (o pedido, ou o PT)
+  try { p = await apiGet('/treino/problem?id=' + encodeURIComponent(ID) + '&lang=' + stmtWanted(), { contest: CONTEST, auth: !!getToken(CONTEST) }); }
   catch { document.getElementById('ptitle').textContent = T('Problema não encontrado', 'Problem not found', 'Problema no encontrado'); return; }
 
   document.title = (p.title || ID) + ' — MOJ';
@@ -127,23 +127,23 @@ async function loadProblem() {
       el('a', { class: 'btn ghost', style: 'padding:.32rem .7rem;font-size:.85rem',
                 href: '/treino/problema/stats/?id=' + encodeURIComponent(ID) }, T('📊 Estatísticas deste problema', '📊 Statistics for this problem', '📊 Estadísticas de este problema'))));
 
-  // IDIOMA DO ENUNCIADO: `statement_langs` + `statements{<lang>}` (PT segue em statement_html_b64).
-  // Chips acima do enunciado só quando há mais de um; a troca é em lugar (título + corpo).
-  const langs = Array.isArray(p.statement_langs) && p.statement_langs.length ? p.statement_langs : ['pt'];
+  // IDIOMA DO ENUNCIADO: a resposta traz UM idioma (`statement`) e a troca busca o outro (`part=statement`, sem o
+  // Bearer: é público e a troca não é visita nova) — shared/statement-langs.js `treinoStatements`, que também entende a
+  // resposta completa do servidor antigo. Chips acima do enunciado só quando há mais de um; a troca é em lugar.
   const stmtEl = document.getElementById('statement');
-  const showStatement = (lang) => {
-    const tr = (lang !== 'pt' && p.statements && p.statements[lang]) || null;
-    const html = b64utf8((tr && tr.html_b64) || p.statement_html_b64 || '');
+  const st = treinoStatements(p, (l) => apiGet('/treino/problem?id=' + encodeURIComponent(ID) + '&lang=' + l + '&part=statement'));
+  const showStatement = (s) => {
+    const html = b64utf8(s.html_b64 || '');
     const doc = new DOMParser().parseFromString(html, 'text/html');
     stmtEl.innerHTML = doc.body ? doc.body.innerHTML : html;
     decorateSamples(stmtEl);   // botão "Copiar" em cada bloco de exemplo (idempotente; roda a cada idioma)
-    stmtEl.setAttribute('lang', stmtHtmlLang(tr ? lang : 'pt'));
-    const title = (tr && tr.title) || p.title || ID;
+    stmtEl.setAttribute('lang', stmtHtmlLang(s.lang));
+    const title = s.title || p.title || ID;
     document.getElementById('ptitle').textContent = title; document.title = title + ' — MOJ';
   };
-  let cur = pickStmtLang(langs, 'pt');
-  const chips = makeStmtLangChips(langs, cur, (l) => { cur = l; rememberStmtLang(l); setChipsActive(chips, l); showStatement(l); });
-  if (langs.length > 1) {
+  const first = await st.best();
+  const chips = treinoStmtChips(st, first.lang, showStatement);
+  if (st.langs.length > 1) {
     const bar = el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;margin:0 0 .5rem' },
       el('span', { class: 'small muted' }, T('Idioma do enunciado:', 'Statement language:', 'Idioma del enunciado:')), chips);
     stmtEl.before(bar);
@@ -158,7 +158,7 @@ async function loadProblem() {
       T(`⬇ Exemplos (${dlable.length})`, `⬇ Samples (${dlable.length})`, `⬇ Ejemplos (${dlable.length})`));
     stmtEl.before(el('div', { class: 'row', style: 'justify-content:flex-end;margin:0 0 .4rem' }, dl));
   }
-  showStatement(cur);
+  showStatement(first);
 }
 
 async function downloadAuthed(path, filename) {

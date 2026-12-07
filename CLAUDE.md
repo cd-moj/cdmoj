@@ -1321,6 +1321,15 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   título/editor/notas por idioma, **✂ Separar em seções por idioma** — `SEC_HEAD` escreve `## Input/Output/Notes`,
   `## Entrada/Salida/Observaciones`; `statementOf(l)` é a fonte única do texto —, Pré-visualizar por idioma e do
   editorial `kind:"editorial"`).
+  **TREINO: UM IDIOMA POR VEZ (07/12/2026)**: a página do problema e a virtual baixavam o enunciado em TODOS os idiomas
+  para mostrar um (1,1 GB dos 2,2 GB de enunciado servidos em novembro eram traduções não abertas). O `/treino/problem`
+  ganhou `lang=` (metadados + `titles` + `statement{lang,title,html_b64}` de um idioma, o pedido ou o PT),
+  `part=statement` (a troca de idioma; não registra `problem-view`) e `part=meta` (sem enunciado: `moj-comp samples`),
+  com ETag/304 (`private, no-cache`; portão e log ANTES do 304). ⚠ **Sem os parâmetros, a resposta COMPLETA fica para
+  sempre, byte a byte**: o `moj-comp` instalado nas máquinas dos alunos e as abas antigas a leem. Web: `treinoStatements`
+  + `treinoStmtChips` (`shared/statement-langs.js`, fonte única das duas páginas; entendem a resposta completa do servidor
+  antigo; o clique mais novo vence; falha mantém o texto e avisa). Testes: `smoke-treino-problem-lang.sh`,
+  `smoke-treino-statement.gjs.sh`, moj-cli `test/comp-statement.sh`.
   Teste: `smoke-statement-langs.sh` (69) + `smoke-statement-chips.gjs.sh` (os chips VOLTAM ao idioma de partida — o clique lê o ativo do DOM, nunca do parâmetro inicial). Regra: **idioma sem tradução cai no PT** em toda ponta;
   a CLI nunca adivinha idioma — só pede o que `statement_langs` listou.
 - **Rodadas do contest** (`lib/contest-rounds.sh` + `handlers/contest/{admin/rounds,rounds,round,

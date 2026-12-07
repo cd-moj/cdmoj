@@ -18,7 +18,7 @@ import { indexFeed, runsUpTo, boardAt, myRow, sliceVirtualPlaces, pickVirtuals }
 import { renderICPC } from '/contest/score/score-icpc.js';
 import * as F from '/contest/score/score-filters.js';   // a MESMA lógica de filtro do placar oficial
 import { flagName, flagNamesReady } from '/shared/flags.js';
-import { pickStmtLang, makeStmtLangChips, setChipsActive, rememberStmtLang, stmtHtmlLang } from '/shared/statement-langs.js';
+import { stmtWanted, treinoStatements, treinoStmtChips, stmtHtmlLang } from '/shared/statement-langs.js';
 import { decorateSamples } from '/shared/statement-samples.js';
 import { langById, DEFAULT_SUBMIT_LANGUAGES, extCanon } from '/shared/languages.js';
 import { makeSubmitFlow, attachSubmitButton, lastSubKey } from '/shared/submit-ux.js';
@@ -236,23 +236,20 @@ async function loadStatement(p, body) {
   body.append(el('div', { class: 'vr-cols' }, stmtCol, edCol));
   edCol.append(submitBox(p));
   let pj;
-  try { pj = await apiGet('/treino/problem?id=' + enc(p.id), A); } catch (e) { stmtCol.replaceChildren(el('p', { class: 'muted' }, e.message)); delete body.dataset.loaded; return; }
-  const langs = Array.isArray(pj.statement_langs) && pj.statement_langs.length ? pj.statement_langs : ['pt'];
+  // o enunciado num idioma só (`lang`); a troca busca o outro (shared/statement-langs.js — a mesma da página do problema)
+  try { pj = await apiGet('/treino/problem?id=' + enc(p.id) + '&lang=' + stmtWanted(), A); } catch (e) { stmtCol.replaceChildren(el('p', { class: 'muted' }, e.message)); delete body.dataset.loaded; return; }
+  const st = treinoStatements(pj, (l) => apiGet('/treino/problem?id=' + enc(p.id) + '&lang=' + l + '&part=statement'));
   const stmt = el('div', { class: 'statement-content' });
-  const show = (lang) => {
-    const tr = (lang !== 'pt' && pj.statements && pj.statements[lang]) || null;
-    const html = b64utf8((tr && tr.html_b64) || pj.statement_html_b64 || '');
+  const show = (s) => {
+    const html = b64utf8(s.html_b64 || '');
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    stmt.innerHTML = doc.body ? doc.body.innerHTML : html; stmt.lang = stmtHtmlLang(lang);
+    stmt.innerHTML = doc.body ? doc.body.innerHTML : html; stmt.lang = stmtHtmlLang(s.lang);
     decorateSamples(stmt);
   };
-  let cur = pickStmtLang(langs, 'pt');
+  const first = await st.best();
   stmtCol.replaceChildren();
-  if (langs.length > 1) {
-    const chips = makeStmtLangChips(langs, cur, (l) => { cur = l; rememberStmtLang(l); setChipsActive(chips, l); show(l); });
-    stmtCol.append(chips);
-  }
-  show(cur);
+  if (st.langs.length > 1) stmtCol.append(treinoStmtChips(st, first.lang, show));
+  show(first);
   stmtCol.append(stmt);
 }
 // ENVIO: editor embutido (como no contest e no treino) + arquivo. Vai ao /submit do treino com `virtual:<cid>` —

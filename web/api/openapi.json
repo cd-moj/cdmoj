@@ -431,7 +431,7 @@
         "tags": [
           "treino"
         ],
-        "summary": "Problema (enunciado b64, autor, time limits, tags, coleções, samples[{name,input,output}], statement_langs + statements{<lang>:{title,html_b64}} das traduções) Relógio do TL (05/11/2026; PACOTE.md \"Relógio do TL\"): tl_clock (wall|cpu, o TLCLOCK do conf) e wall_tl (o WALLTL, número ou null) — no cpu os tempos e o TL são de CPU (user+sys) e a parede é um teto maior. TL único (05/11/2026; PACOTE.md \"TL único\"): tl_unified (bool, o TLUNIFIED=y do conf) — o time_limits é o mesmo em toda linguagem, o máx das linguagens pelo método.",
+        "summary": "Problema (enunciado b64, autor, time limits, tags, coleções, samples[{name,input,output}], statement_langs + statements{<lang>:{title,html_b64}} das traduções). Por idioma (07/12/2026): lang=<pt|en|es> troca statement_html_b64 + statements por titles{<lang>} + statement{lang,title,html_b64} de UM idioma (o pedido, ou o PT); part=statement = só {id,statement_langs,titles,statement} (sem registrar visita); part=meta = sem enunciado. Sem lang/part = a resposta completa de sempre. ETag + 304 (private, no-cache). Relógio do TL (05/11/2026; PACOTE.md \"Relógio do TL\"): tl_clock (wall|cpu, o TLCLOCK do conf) e wall_tl (o WALLTL, número ou null) — no cpu os tempos e o TL são de CPU (user+sys) e a parede é um teto maior. TL único (05/11/2026; PACOTE.md \"TL único\"): tl_unified (bool, o TLUNIFIED=y do conf) — o time_limits é o mesmo em toda linguagem, o máx das linguagens pelo método.",
         "parameters": [
           {
             "name": "id",
@@ -440,14 +440,56 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pt",
+                "en",
+                "es"
+              ]
+            },
+            "description": "Idioma do enunciado a mandar (statement); o problema sem ele manda o PT e statement.lang diz o servido. Ausente (e sem part) = resposta completa."
+          },
+          {
+            "name": "part",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "statement",
+                "meta"
+              ]
+            },
+            "description": "statement = só o enunciado (troca de idioma; sem lang = pt; não registra problem-view); meta = os metadados sem enunciado."
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ETag de uma resposta anterior da MESMA forma (forte ou W/)."
           }
         ],
         "responses": {
           "200": {
-            "description": "{id,title,author,statement_html_b64,time_limits,tags,collections,languages,function_langs} (function_langs = FUNCTION_LANGS do conf do pacote: linguagens de submissao de FUNCAO, o editor do aluno abre vazio nelas, [] sem a linha; author = arquivo 'author' do pacote, verbatim; vários juntados por ', '; vazio se ausente; collections = coleções do .moj-meta.json; languages = ids de linguagem de submissão permitidos, [] = todas as PADRÃO — o front filtra o dropdown; exóticas/opt-in (pddl/grepe/sas/l/lpp/downward) só aparecem quando o problema as declara)"
+            "description": "Sem lang/part: {id,title,author,statement_html_b64,time_limits,tags,collections,languages,function_langs} (function_langs = FUNCTION_LANGS do conf do pacote: linguagens de submissao de FUNCAO, o editor do aluno abre vazio nelas, [] sem a linha; author = arquivo 'author' do pacote, verbatim; vários juntados por ', '; vazio se ausente; collections = coleções do .moj-meta.json; languages = ids de linguagem de submissão permitidos, [] = todas as PADRÃO — o front filtra o dropdown; exóticas/opt-in (pddl/grepe/sas/l/lpp/downward) só aparecem quando o problema as declara). Com lang: os mesmos metadados sem statement_html_b64/statements, mais titles{<lang>:título} e statement{lang,title,html_b64}. Cabeçalhos: ETag, Cache-Control: private, no-cache."
           },
           "404": {
             "description": "não encontrado"
+          },
+          "304": {
+            "description": "Não mudou (If-None-Match casa o ETag da mesma forma); o portão de público roda antes."
+          },
+          "400": {
+            "description": "lang_invalid / part_invalid / id_invalid"
           }
         }
       }

@@ -76,6 +76,17 @@ ck "data-sample/data-kind nos <pre> do HTML" 'grep -q "<pre data-sample=\"sample
 ck "nomes do json == data-sample do HTML"   '[[ "$(grep -o "data-sample=\"[^\"]*\" data-kind=\"input\"" <<<"$PT" | sed "s/.*=\"\([^\"]*\)\" data.*/\1/" | paste -sd,)" == "$(jq -r "[.samples[].name]|join(\",\")" "$J")" ]]'
 ck "jsons/ e jsons-private/ são o MESMO inode (hardlink)" '[[ "$(stat -c%i "$J")" == "$(stat -c%i "$FIX/treino/var/jsons-private/col#pa.json")" ]]'
 
+echo "== /treino/problem por idioma sobre o json GERADO (07/12/2026) =="
+call /treino/problem GET time01 "id=col%23pa&lang=en"
+ck "lang=en: o EN do json, sem statements nem statement_html_b64" '[[ "$(jq -r ".statement.lang, .statement.title, (has(\"statements\")), (has(\"statement_html_b64\"))" <<<"$BODY" | paste -sd,)" == "en,Echo,false,false" && "$(jq -r .statement.html_b64 <<<"$BODY")" == "$(jq -r .statements.en.html_b64 "$J")" ]]'
+ck "lang=en: titles {pt,en} e os samples seguem" '[[ "$(jq -c ".titles|keys" <<<"$BODY")" == "[\"en\",\"pt\"]" && "$(jq -c "[.samples[].name]" <<<"$BODY")" == "$(jq -c "[.samples[].name]" "$J")" ]]'
+call /treino/problem GET time01 "id=col%23pa&lang=es"
+ck "lang=es sem tradução: o PT"          '[[ "$(jq -r .statement.lang <<<"$BODY")" == pt && "$(jq -r .statement.html_b64 <<<"$BODY")" == "$(jq -r .statement_html_b64 "$J")" ]]'
+call /treino/problem GET time01 "id=col%23pa&lang=en&part=statement"
+ck "part=statement: só id/statement_langs/titles/statement" '[[ "$(jq -c "keys" <<<"$BODY")" == "[\"id\",\"statement\",\"statement_langs\",\"success\",\"titles\"]" && "$(jq -r .statement.lang <<<"$BODY")" == en ]]'
+call /treino/problem GET time01 "id=col%23pa"
+ck "sem parâmetro: o json inteiro, como sempre" '[[ "$(jq -cS "del(.success)" <<<"$BODY")" == "$(jq -cS . "$J")" ]]'
+
 echo "== validador: traduções são checks duros, nota sem tradução é aviso =="
 VALIDATE_RUN_SOLS=0 TREINO_JSONS="$FIX/treino/var/jsons" bash "$MOJTOOLS_DIR/validate-problem.sh" "$P" "col#pa" >/dev/null 2>&1
 V="$RUN/validation/col#pa.json"; BODY="$(cat "$V" 2>/dev/null | head -c 300)"
