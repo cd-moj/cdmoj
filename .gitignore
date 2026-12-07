@@ -42,8 +42,13 @@ mojinho-bot/mojinho-offset
 .DS_Store
 node_modules/
 
-# CLIs servidas na raiz web (origem: ../moj-cli via mkdist.sh — instaladas pelo setup.sh)
+# CLIs servidas na raiz web: artefatos POR CHECKOUT, gerados de ../moj-cli pelo `make cli-dist` (que o `make
+# deploy`/`make image` rodam) — nunca versionados. O moj-comp e o moj.build foram versionados de ago/2026 a 07/12/2026:
+# cada mudança da moj-cli pedia um commit de artefatos à mão, e o esquecido deixava a produção "-dirty" e travava o
+# `git pull` seguinte.
 /web/moj
 /web/moj-contest
 /web/moj-judges
+/web/moj-comp
+/web/moj.build
 __pycache__/

@@ -263,9 +263,14 @@ barra redireciona.
 
 `web/moj*` são **artefatos de distribuição** (1 arquivo, com a lib comum embutida) gerados
 de `moj-cli/` — **nunca** copie o script do repo direto (ele sourceia `lib/core.sh` e
-quebraria fora do repo). **A sincronização é AUTOMÁTICA no deploy**: `make image`/`make
+quebraria fora do repo). **Não são versionados** (`.gitignore`, os cinco): cada checkout os gera.
+**A sincronização é AUTOMÁTICA no deploy**: `make image`/`make
 deploy` roda o alvo `cli-dist`, que regenera via `../moj-cli/mkdist.sh` e copia p/ `web/`
-o que divergir (sem `../moj-cli` no checkout, avisa e segue). Para regenerar na mão (dev):
+o que divergir (sem `../moj-cli` no checkout, avisa e segue). **Deploy estático** (só `git pull`, sem imagem) com
+mudança na moj-cli: `git -C ../moj-cli pull --ff-only` e `make -s cli-dist` — sem mudança, o `cli-dist` não copia nada.
+Até 07/12/2026 o `moj-comp` e o `moj.build` eram versionados: cada mudança da moj-cli pedia um commit "artefatos" no
+cdmoj, e o esquecido deixava a produção com modificação local (versão "-dirty" no rodapé e o `git pull` seguinte
+recusado). Para regenerar na mão (dev), `make cli-dist`, ou:
 
 ```bash
 bash /home/ribas/moj/moj-cli/mkdist.sh

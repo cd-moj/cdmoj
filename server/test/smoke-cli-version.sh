@@ -4,9 +4,10 @@
 # (= web/moj.build); CLI ANTIGA (UA curl/* + Bearer, sem marcador) vira "legacy" e ganha a dica
 # "rode moj update" NA error.message (é o que ela imprime). Navegador e curl cru: nada.
 set -u
-cd "$(dirname "$0")"; ROUTER="$(pwd)/../api/v1/router.sh"; BUILDF="$(pwd)/../../web/moj.build"
+cd "$(dirname "$0")"; ROUTER="$(pwd)/../api/v1/router.sh"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; mkdir -p "$T/c" "$T/s"
-LATEST="$(head -1 "$BUILDF")"; [[ -n "$LATEST" ]] || { echo "FAIL: web/moj.build vazio"; exit 1; }
+# a referência do teste é PRÓPRIA: o web/moj.build é artefato por checkout (gerado pelo `make cli-dist`, fora do git)
+BUILDF="$T/moj.build"; LATEST="1a2b3c4-20261207"; printf '%s\n' "$LATEST" > "$BUILDF"
 call(){ OUT="$(PATH_INFO="$1" REQUEST_METHOD=GET QUERY_STRING="" HTTP_USER_AGENT="${2:-}" HTTP_AUTHORIZATION="${3:-}" HTTP_HOST=moj.test \
     MOJ_CLI_BUILD_FILE="${4:-$BUILDF}" CONTESTSDIR="$T/c" SESSIONDIR="$T/s" bash "$ROUTER" </dev/null 2>&1)"
   HDRS="$(printf '%s\n' "$OUT" | awk '/^\r?$/{exit} {print}')"; BODY="$(printf '%s\n' "$OUT" | awk 'f{print} /^\r?$/{f=1}')"; }
