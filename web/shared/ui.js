@@ -152,7 +152,10 @@ export function attachDropdown(trigger, panel, wrap, opts = {}) {
 }
 
 // área de autenticação no topbar: menu do usuário (avatar ▾) com perfil/admin/gestão/criar/sair,
-// ou o login inline. onChange() é chamado após login/logout p/ a página recarregar seu estado.
+// ou o login inline. onChange() é chamado após login/logout p/ a página recarregar seu estado — e ele TEM de
+// redesenhar o topo também (chamar o renderAuthArea de novo com o mesmo onChange, ou location.reload()): este módulo
+// não se redesenha sozinho, e sem isso o formulário ficava na tela depois de um login certo (07/12/2026: home, problema,
+// estatísticas do problema, perfil e inscrição).
 export async function renderAuthArea(mount, contest, onChange) {
   mount.innerHTML = '';
   const st = await status(contest);
@@ -189,19 +192,39 @@ export async function renderAuthArea(mount, contest, onChange) {
   const u = el('input', { placeholder: t('user'), autocomplete: 'username' });
   const p = el('input', { type: 'password', placeholder: t('password'), autocomplete: 'current-password' });
   const msg = el('span', { class: 'small' });
+  let forgot = null;   // treino: o link "Esqueceu?" embaixo do "Criar conta" (abaixo)
   const go = async () => {
-    msg.textContent = '';
+    msg.textContent = ''; msg.className = 'small';
+    if (forgot) forgot.hidden = false;
     try { await login(contest, u.value.trim(), p.value); onChange && onChange(); }
-    catch (e) { msg.textContent = ' ' + (e.message || t('wrong_login')); msg.className = 'small error-box'; }
+    catch (e) {
+      // bad_creds: a frase da interface (pt/en/es) — a do servidor é sempre em inglês
+      msg.textContent = ' ' + ((e.code === 'bad_creds' && t('wrong_login')) || e.message || t('wrong_login'));
+      msg.className = 'small error-box';
+      // treino + usuário OU senha errados (o bad_creds não diz qual): o caminho de quem esqueceu vai DENTRO da
+      // mensagem e o link avulso some enquanto ela está na tela. Outra falha (429, conta expirada, rede) não ganha o
+      // convite — a senha pode estar certa, e o /trocarsenha a trocaria à toa.
+      if (contest === 'treino' && e.code === 'bad_creds') {
+        msg.append(' ', el('a', { href: '/treino/recuperar/', class: 'auth-forgot-err' },
+          T('Esqueceu o login ou a senha?', 'Forgot your login or password?', '¿Olvidaste tu usuario o contraseña?')));
+        if (forgot) forgot.hidden = true;
+      }
+    }
   };
   p.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   const kids = [u, p, el('button', { class: 'btn', onclick: go }, t('login')), msg];
   // cadastro self-service existe só no treino (backend em handlers/treino/signup/*)
+  // e "esqueci a senha" (a página estática /treino/recuperar/, que manda ao /trocarsenha do mojinho) também: no
+  // contest a conta é da organização. Os dois links empilhados numa coluna estreita: no celular o topo não ganha linha.
   if (contest === 'treino') {
-    kids.push(el('a', {
+    forgot = el('a', {
+      class: 'small', href: '/treino/recuperar/',
+      title: T('Esqueci o login ou a senha', 'Forgot my login or password', 'Olvidé mi usuario o contraseña'),
+    }, T('Esqueceu?', 'Forgot?', '¿Olvidaste?'));   // curto: no celular a coluna tem a largura do "Criar conta"
+    kids.push(el('span', { class: 'auth-links' }, el('a', {
       class: 'small', href: '/treino/cadastro/',
       title: T('Criar uma conta no Treino Livre', 'Create a Free Training account', 'Crear una cuenta en el Entrenamiento libre'), style: 'font-weight:700',
-    }, t('create_account')));
+    }, t('create_account')), forgot));
   }
   mount.append(...kids);
   return st;

@@ -404,7 +404,11 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   gate do placar; `/contest/teams` = diretório que o placar mescla ANTES do teams-meta).
 - **Telegram (overlay só do treino) + alertas**: `lib/telegram.sh` (índice `var/telegram/{by-tgid,by-login}`,
   nonce em `run/telegram/`), cadastro web-first (`handlers/treino/signup/*` + página `web/treino/cadastro/`),
-  recuperação por vínculo, `link-start`/`unlink` (a UI é a seção **📨 Telegram** do perfil —
+  recuperação por vínculo (o `/trocarsenha` do bot devolve login + senha nova; **"esqueci a senha" na web = a página
+  ESTÁTICA `web/treino/recuperar/`** (07/12/2026), que ensina o comando e não consulta conta nenhuma — link "Esqueceu?"
+  do `renderAuthArea` só no treino, e o convite dentro do erro só no `bad_creds`; decisão do Ribas: conta SEM Telegram
+  vinculado não se recupera, cria outra — nada de atendimento por e-mail; o bot, sem vínculo, manda conferir o Telegram
+  do cadastro e aponta a página; teste `smoke-treino-recuperar.sh` + `mojinho-bot/test/recover.sh`), `link-start`/`unlink` (a UI é a seção **📨 Telegram** do perfil —
   `web/treino/perfil/`; o `GET /treino/profile` expõe `telegram:{linked,username,linked_at,
   changes_*}`). **Desvincular tem COTA anti conta-descartável**: usuário comum =
   `TELEGRAM_CHANGE_LIMIT` (1)/ano (histórico `telegram_changes` no account.json, 403

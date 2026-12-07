@@ -284,8 +284,9 @@ account.json; menor de 18 = perfil sempre privado (gate no `profile_is_public`) 
 bloqueado (`link-start` 403) — caem sozinhos aos 18; expiração opcional corta o login;
 senhas geradas mostradas UMA vez ao admin. O **treino** ganha um overlay de
 **Telegram** (`lib/telegram.sh`): cadastro **web-first** (`/treino/cadastro/`) confirmado por deep-link
-no bot, **1 Telegram = 1 conta** (anti-duplicata), recuperação de senha pelo vínculo, e senha entregue
-**só por DM**. O **mojinho-bot** virou transporte fino (bot-token `mojb_`, sem `.admin`/GODS) e entrega
+no bot, **1 Telegram = 1 conta** (anti-duplicata), recuperação de login e senha pelo vínculo (`/trocarsenha`;
+a página estática `/treino/recuperar/` ensina o caminho — conta sem Telegram vinculado não se recupera), e
+senha entregue **só por DM**. O **mojinho-bot** virou transporte fino (bot-token `mojb_`, sem `.admin`/GODS) e entrega
 **alertas** de incidente que a **API** decide (`lib/alerts.sh` + `GET /ops/alerts`: juiz offline+fila,
 fila grande, daemon caído, **job parado na fila com juiz online** — com o motivo provável —, com
 histerese/cooldown) aos `.admin` com Telegram vinculado + grupo.

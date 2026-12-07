@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-TREINO.md blob:80783a56b923fb8e300e827a05141d498ba8a4fb -->
+<!-- i18n-source: MANUAL-TREINO.md blob:edc4c88370bc1bc3253b1d4794070a6aa8f1efbd -->
 # MOJ: Manual del Entrenamiento libre (estudiante)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -125,18 +125,27 @@ para abrir un menú con accesos directos:
 
 ## 4. Olvidé mi contraseña
 
-No existe un formulario de "olvidé mi contraseña" en la web. La recuperación se hace por Telegram.
+No existe un formulario de "olvidé mi contraseña" en la web. La recuperación se hace por Telegram, y
+sirve también si olvidaste tu **usuario**. El enlace **¿Olvidaste?**, junto a **Crear cuenta** en la
+parte superior del sitio, abre la página `/treino/recuperar/` con estos mismos pasos.
 
 Si **vinculaste Telegram** a tu cuenta (lo que ocurre en el registro), haz lo siguiente:
 
-1. Abre la conversación con el bot **mojinho** en Telegram.
-2. Envía el comando `/trocarsenha`.
-3. Recibes una **nueva contraseña por mensaje privado** en el propio Telegram.
+1. Abre la conversación con el bot **mojinho** en Telegram, con la **misma cuenta de Telegram** del
+   registro.
+2. Envía el comando `/trocarsenha` en el chat privado (no en un grupo).
+3. Recibes tu **usuario** y una **nueva contraseña por mensaje privado** en el propio Telegram. La
+   contraseña anterior deja de valer.
 
-Después, vuelve a la pantalla de inicio de sesión e ingresa con la contraseña nueva.
+Después, vuelve a la pantalla de inicio de sesión e ingresa con la contraseña nueva. Si quieres,
+cámbiala en **Perfil**.
 
-Si tu cuenta **no tiene Telegram** (cuenta creada por un responsable; consulta la nota de la
-sección 2), el restablecimiento de la contraseña lo hace **el responsable que creó la cuenta**.
+Si mojinho responde que el Telegram **no está vinculado** a ninguna cuenta, revisa que sea la misma
+cuenta de Telegram del registro (otro número de teléfono es otra cuenta). Una cuenta **sin Telegram
+vinculado no se puede recuperar**, tampoco por e-mail: crea una cuenta nueva, con otro usuario.
+
+La excepción es la cuenta **creada por un responsable** (consulta la nota de la sección 2): el
+restablecimiento de la contraseña lo hace **el responsable que creó la cuenta**.
 
 ---
 

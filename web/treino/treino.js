@@ -692,7 +692,10 @@ function loadHist() {
 // ---- boot ---------------------------------------------------------------------------------
 async function boot() {
   const authArea = $('authArea');
-  await renderAuthArea(authArea, CONTEST, async () => { await loadSolve(); loadHist(); renderAll(); });
+  // login/logout: redesenha o TOPO (avatar ↔ formulário) além do progresso — sem isso o formulário ficava na tela
+  // depois de um login certo, até recarregar a página
+  const onAuth = async () => { await renderAuthArea(authArea, CONTEST, onAuth); await loadSolve(); loadHist(); renderAll(); };
+  await renderAuthArea(authArea, CONTEST, onAuth);
 
   try {
     const j = await apiGet('/treino/problems', { contest: CONTEST });

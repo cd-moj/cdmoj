@@ -112,7 +112,7 @@ set_text_html() { SUBMITJSON="$(jq -cn --arg t "$1" '{text:$t, parse_mode:"HTML"
 start() {
   local nonce="$1"
   if [[ -z "$nonce" ]]; then
-    set_text_html "Olá! Para criar sua conta no Treino Livre, comece pela página: $MOJ_WEB/treino/cadastro/"$'\n'"Ou envie <b>/participar</b> aqui mesmo."
+    set_text_html "Olá! Para criar sua conta no Treino Livre, comece pela página: $MOJ_WEB/treino/cadastro/"$'\n'"Ou envie <b>/participar</b> aqui mesmo."$'\n'"Já tem conta e esqueceu o login ou a senha? Envie <b>/trocarsenha</b>."
     return
   fi
   (( REPLYTO < 0 )) && { set_text "O cadastro não pode ser feito em um grupo. Me chame no privado."; return; }
@@ -168,7 +168,10 @@ trocarsenha() {
   if [[ "$status" == ok ]]; then
     set_text_html "Nova senha para <i>$MOJ_CONTEST</i>:"$'\n'"login: <b>$login</b>"$'\n'"senha: <b>$pass</b>"$'\n'"Acesse: $MOJ_WEB/treino/"
   elif [[ "$status" == not_linked ]]; then
-    set_text_html "Você ainda não tem conta vinculada a este Telegram. Crie em: $MOJ_WEB/treino/cadastro/ ou envie /participar."
+    # sem vínculo: PRIMEIRO conferir se é o Telegram do cadastro (criar outra conta daqui, com o número errado, duplica
+    # a de quem tem); conta sem Telegram não se recupera — cria outra (decisão do Ribas, 07/12/2026: sem atendimento por
+    # e-mail). A página /treino/recuperar/ diz o mesmo.
+    set_text_html "Este Telegram não está vinculado a nenhuma conta do Treino Livre."$'\n'"Se você se cadastrou com outra conta do Telegram (outro número), use aquela."$'\n'"Conta sem Telegram vinculado não tem como ser recuperada: crie uma nova em $MOJ_WEB/treino/cadastro/"$'\n'"Ajuda: $MOJ_WEB/treino/recuperar/"
   else
     set_text "Não consegui trocar a senha: $(err_msg "$resp")"
   fi
@@ -186,7 +189,7 @@ status() {
   set_text_html "Juízes online: <b>$jon</b>/$jt"$'\n'"Fila (pendentes): <b>$qp</b> (bandas: $bq)$warn"
 }
 
-help() { set_text_html "Comandos: <b>/participar</b> (criar conta), <b>/trocarsenha</b> (recuperar senha), <b>/status</b> (saúde do MOJ), <b>/relatorio</b> (painel de submissões — admins), <b>/cantar</b> 🎵."; }
+help() { set_text_html "Comandos: <b>/participar</b> (criar conta), <b>/trocarsenha</b> (login e senha nova), <b>/status</b> (saúde do MOJ), <b>/relatorio</b> (painel de submissões — admins), <b>/cantar</b> 🎵."; }
 
 # /relatorio [AAAA-MM-DD] | config <início> <fim> | aqui | refazer <k> | status — painel de
 # submissões (top-10 do período + treino + comparações). SEM guarda de grupo de propósito: o

@@ -353,7 +353,10 @@ async function renderSubmit() {
 }
 
 async function boot() {
-  await renderAuthArea(document.getElementById('authArea'), CONTEST, async () => { await renderSubmit(); await loadHistory(); });
+  // login/logout: redesenha o TOPO (avatar ↔ formulário) além do conteúdo — sem isso o formulário ficava na tela
+  // depois de um login certo, até recarregar a página
+  const onAuth = async () => { await renderAuthArea(document.getElementById('authArea'), CONTEST, onAuth); await renderSubmit(); await loadHistory(); };
+  await renderAuthArea(document.getElementById('authArea'), CONTEST, onAuth);
   await loadProblem();
   await renderSubmit();
   await loadHistory();

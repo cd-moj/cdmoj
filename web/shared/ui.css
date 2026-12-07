@@ -33,6 +33,11 @@ h1,h2,h3 { line-height:1.25; letter-spacing:-.01em; }
 .topbar .slogan { opacity:.8; font-weight:400; font-size:.82rem; }
 .topbar .spacer { flex:1; }
 .topbar a { color:#eaf2ff; opacity:.92; font-weight:500; } .topbar a:hover { opacity:1; color:#fff; }
+/* login do treino: "Criar conta" e "Esqueceu?" (renderAuthArea); no celular empilham numa coluna estreita ao lado do
+   Entrar (com os campos partindo de 70px, cabe em 360px nos três idiomas). O link dentro da caixa de erro leva a cor dela (o claro do topo some no rosa). */
+.topbar .auth-links { display:inline-flex; align-items:center; gap:.7rem; }
+.topbar .auth-links a[hidden] { display:none; }
+.topbar .error-box a.auth-forgot-err { color:var(--err); opacity:1; font-weight:700; text-decoration:underline; white-space:nowrap; }
 .topbar .navlinks a.active { opacity:1; color:#fff; font-weight:700; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
 .badge-beta { background:var(--accent); color:#fff; font-size:.62rem; padding:.12rem .42rem;
   border-radius:999px; font-weight:800; letter-spacing:.06em; vertical-align:middle;
@@ -404,8 +409,9 @@ table.moj tbody tr.sub-new td:first-child { box-shadow:inset 3px 0 0 var(--blue)
   .navlinks a{ white-space:nowrap; }
   /* login (deslogado) numa linha compacta; logado = só avatar (o nome some, .un) */
   .topbar .bar > #authArea{ order:4; flex-basis:100%; display:flex; flex-wrap:wrap; gap:.35rem; margin-left:0 !important; }
-  .topbar #authArea input{ flex:1 1 90px; min-width:70px; width:auto; padding:.35rem .5rem; font-size:.9rem; }
+  .topbar #authArea input{ flex:1 1 70px; min-width:70px; width:auto; padding:.35rem .5rem; font-size:.9rem; }
   .topbar #authArea .btn{ padding:.35rem .7rem; }
+  .topbar .auth-links{ flex-direction:column; align-items:flex-start; justify-content:center; gap:0; line-height:1.25; }
   .user-menu-btn .un{ display:none; }
   .quicknav{ top:0; position:static; }
   .quicknav .bar{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:1rem; padding:.5rem .7rem; }

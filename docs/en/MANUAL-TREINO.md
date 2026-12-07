@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-TREINO.md blob:80783a56b923fb8e300e827a05141d498ba8a4fb -->
+<!-- i18n-source: MANUAL-TREINO.md blob:edc4c88370bc1bc3253b1d4794070a6aa8f1efbd -->
 # MOJ: Free Training Manual (student)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -126,18 +126,27 @@ menu with shortcuts:
 
 ## 4. Forgot your password
 
-There is no "forgot password" form on the web. You recover the password through Telegram.
+There is no "forgot password" form on the web. You recover the password through Telegram. This also
+works if you forgot your **login**. The **Forgot?** link, next to **Create account** at the top of
+the site, opens the page `/treino/recuperar/` with these same steps.
 
 If you **linked Telegram** to your account (this occurs at sign-up), do these steps:
 
-1. Open the chat with the **mojinho** bot on Telegram.
-2. Send the command `/trocarsenha`.
-3. You get a **new password in a private message** on Telegram.
+1. Open the chat with the **mojinho** bot on Telegram. Use the **same Telegram account** that you
+   used at sign-up.
+2. Send the command `/trocarsenha` in the private chat (not in a group).
+3. You get your **login** and a **new password in a private message** on Telegram. The old password
+   stops working.
 
-Then go back to the login screen and log in with the new password.
+Then go back to the login screen and log in with the new password. You can change it in **Profile**.
 
-If your account **has no Telegram** (an account that a responsible person created; see the note in
-section 2), the **responsible person who created the account** resets the password.
+If mojinho replies that the Telegram account **is not linked** to an account, make sure that it is
+the same Telegram account that you used at sign-up (a different phone number is a different
+account). An account **without a linked Telegram cannot be recovered**, not by e-mail either: create
+a new account with a different login.
+
+The exception is an account that a **responsible person created** (see the note in section 2): the
+**responsible person who created the account** resets the password.
 
 ---
 

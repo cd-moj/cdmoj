@@ -43,7 +43,10 @@ function chartCard(title, node) {
   return el('div', { class: 'subcard' }, el('h3', { class: 'small', style: 'margin:.1rem 0 .6rem;color:var(--blue-dark)' }, title), node);
 }
 async function boot() {
-  await renderAuthArea(document.getElementById('authArea'), CONTEST, () => {});
+  // login/logout: redesenha o TOPO (avatar ↔ formulário) — sem isso o formulário ficava na tela
+  // depois de um login certo, até recarregar a página
+  const onAuth = () => renderAuthArea(document.getElementById('authArea'), CONTEST, onAuth);
+  await onAuth();
   const content = document.getElementById('content');
   if (!ID) { content.innerHTML = `<div class="notice">${T('Faltou informar ?id=&lt;problema&gt;.', 'Missing ?id=&lt;problem&gt;.', 'Falta indicar ?id=&lt;problema&gt;.')}</div>`; return; }
 

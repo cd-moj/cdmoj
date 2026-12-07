@@ -35,9 +35,9 @@ juízes, com token e GODS embutidos — está **gitignorado** e não é mais usa
 | Comando | Endpoint (bot-token, salvo `/status`) | O quê |
 |---|---|---|
 | `/start <nonce>` | `POST /treino/signup/verify` | confirma cadastro/vínculo iniciado na página (deep-link) |
-| `/start` (sem nonce) | — | boas-vindas + link do cadastro |
+| `/start` (sem nonce) | — | boas-vindas + link do cadastro + "esqueceu? /trocarsenha" |
 | `/participar` | `POST /treino/signup/telegram` | cria+vincula a conta no treino (bot-first, idempotente) |
-| `/trocarsenha` | `POST /treino/recover-password` | recupera a senha pelo vínculo Telegram |
+| `/trocarsenha` | `POST /treino/recover-password` | login + senha nova pelo vínculo Telegram; sem vínculo, aponta `/treino/recuperar/` (conta sem Telegram não se recupera) |
 | `/status` | `GET /index/status` (público) | saúde do MOJ (juízes/fila) |
 | `/relatorio [args]` | `POST /ops/relatorio` | painel de submissões p/ o grupo (**só admins**: o gate é da API, pelo `telegram_id` → conta `.admin` do treino vinculada). Funciona dentro do grupo — é o ritual |
 | `/help`, `/cantar` | — | locais |

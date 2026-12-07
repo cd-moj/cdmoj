@@ -360,7 +360,10 @@ async function load(quiet) {
 
 async function boot() {
   try { FLAGS = await flagManifest(); } catch (e) { FLAGS = null; }
-  await renderAuthArea(document.getElementById('authArea'), CONTEST, () => load());
+  // login/logout: redesenha o TOPO (avatar ↔ formulário) além do conteúdo — sem isso o formulário ficava na tela
+  // depois de um login certo, até recarregar a página
+  const onAuth = async () => { await renderAuthArea(document.getElementById('authArea'), CONTEST, onAuth); load(); };
+  await renderAuthArea(document.getElementById('authArea'), CONTEST, onAuth);
   load();
 }
 boot();

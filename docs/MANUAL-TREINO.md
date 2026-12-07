@@ -122,18 +122,25 @@ para abrir um menu com atalhos:
 
 ## 4. Esqueci a senha
 
-Não existe formulário de "esqueci a senha" na web. A recuperação é feita pelo Telegram.
+Não existe formulário de "esqueci a senha" na web. A recuperação é feita pelo Telegram, e serve
+também para quem esqueceu o **login**. O link **Esqueceu?**, ao lado de **Criar conta** no topo do
+site, abre a página `/treino/recuperar/` com este mesmo passo a passo.
 
 Se você **vinculou o Telegram** à sua conta (o que acontece no cadastro), faça assim:
 
-1. Abra a conversa com o bot **mojinho** no Telegram.
-2. Envie o comando `/trocarsenha`.
-3. Você recebe uma **nova senha por mensagem privada** no próprio Telegram.
+1. Abra a conversa com o bot **mojinho** no Telegram, com a **mesma conta do Telegram** do cadastro.
+2. Envie o comando `/trocarsenha` no privado (não num grupo).
+3. Você recebe o seu **login** e uma **nova senha por mensagem privada** no próprio Telegram. A senha
+   antiga deixa de valer.
 
-Depois, é só voltar à tela de login e entrar com a senha nova.
+Depois, é só voltar à tela de login e entrar com a senha nova. Se quiser, troque-a em **Perfil**.
 
-Se a sua conta **não tem Telegram** (conta criada por um responsável — ver a nota da
-seção 2), o reset de senha é feito **pelo responsável que criou a conta**.
+Se o mojinho responder que o Telegram **não está vinculado** a nenhuma conta, confira se é a mesma
+conta do Telegram do cadastro (outro número de telefone é outra conta). Uma conta **sem Telegram
+vinculado não tem como ser recuperada**, nem por e-mail: crie uma conta nova, com outro login.
+
+A exceção é a conta **criada por um responsável** (ver a nota da seção 2): o reset de senha dela é
+feito **pelo responsável que criou a conta**.
 
 ---
 

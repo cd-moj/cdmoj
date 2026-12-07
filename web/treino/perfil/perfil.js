@@ -10,7 +10,10 @@ const CONTEST = 'treino';
 const msgBox = () => el('div', { class: 'small', style: 'margin-top:.5rem' });
 function ok(box, t) { box.className = 'small v-ok'; box.style.cssText = 'margin-top:.5rem;padding:.3rem .55rem;border-radius:7px'; box.textContent = t; }
 function err(box, t) { box.className = 'small error-box'; box.style.cssText = 'margin-top:.5rem'; box.textContent = t; }
-const refreshTop = () => renderAuthArea(document.getElementById('authArea'), CONTEST, load);
+// o topo; o onChange (login/logout) redesenha o topo E recarrega o perfil — sem o redesenho o formulário ficava na tela
+// depois de um login certo, até recarregar a página
+const refreshTop = () => renderAuthArea(document.getElementById('authArea'), CONTEST, onAuth);
+async function onAuth() { await refreshTop(); load(); }
 
 // avatar: foto (se houver) ou círculo de iniciais com cor estável pelo login
 function colorFromName(s) {
@@ -274,7 +277,7 @@ async function load() {
 }
 
 async function boot() {
-  await renderAuthArea(document.getElementById('authArea'), CONTEST, load);
+  await refreshTop();
   load();
 }
 boot();
