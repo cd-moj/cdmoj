@@ -1325,7 +1325,8 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   para mostrar um (1,1 GB dos 2,2 GB de enunciado servidos em novembro eram traduções não abertas). O `/treino/problem`
   ganhou `lang=` (metadados + `titles` + `statement{lang,title,html_b64}` de um idioma, o pedido ou o PT),
   `part=statement` (a troca de idioma; não registra `problem-view`) e `part=meta` (sem enunciado: `moj-comp samples`),
-  com ETag/304 (`private, no-cache`; portão e log ANTES do 304). ⚠ **Sem os parâmetros, a resposta COMPLETA fica para
+  com ETag/304 (`private, no-cache`; portão e log ANTES do 304; atrás do microcache quem responde o 304 é o NGINX — o
+  `If-None-Match` não chega à API, que roda inteira quando o cache venceu). ⚠ **Sem os parâmetros, a resposta COMPLETA fica para
   sempre, byte a byte**: o `moj-comp` instalado nas máquinas dos alunos e as abas antigas a leem. Web: `treinoStatements`
   + `treinoStmtChips` (`shared/statement-langs.js`, fonte única das duas páginas; entendem a resposta completa do servidor
   antigo; o clique mais novo vence; falha mantém o texto e avisa). Testes: `smoke-treino-problem-lang.sh`,

@@ -8,7 +8,10 @@
 #   · `part=statement` = só `{id,statement_langs,titles,statement}` (a troca de idioma na página; `lang` ausente = pt);
 #     `part=meta` = os metadados + `titles`, sem enunciado nenhum (o `moj-comp samples`).
 # ETag (arquivo do problema + este handler + forma) e `private, no-cache`: quem reabre recebe 304. O portão de
-# público e o log de atividade rodam ANTES do 304 — despublicado é 404 mesmo com cache.
+# público e o log de atividade rodam ANTES do 304 — despublicado é 404 mesmo com cache. ⚠ Atrás do microcache do
+# nginx (`moj-cache-api.conf`) o `If-None-Match` do cliente NÃO chega aqui (o nginx o troca ao consultar com cache):
+# o 304 sai do PRÓPRIO nginx, comparando com o ETag desta resposta (forte ou o `W/` do gzip) — o navegador economiza
+# os bytes, mas esta rota roda inteira quando o cache venceu. O 304 daqui vale com o microcache desligado.
 id="$(param id)"
 [[ -n "$id" ]] || fail 400 "Missing problem id" "id_missing"
 valid_id "$id" || fail 400 "Invalid problem id" "id_invalid"
