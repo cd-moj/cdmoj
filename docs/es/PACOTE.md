@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:c316fc70bfaca58b078f6bd211ba462e7f7d2b16 -->
+<!-- i18n-source: PACOTE.md blob:a4288791844f3a218bdb1e4f1de8d1556e89a687 -->
 # MOJ: el paquete de problema (formato canónico)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -288,6 +288,23 @@ cuando faltaba `sample*` — en un problema de función mostraba el formato inte
 El nombre de las pruebas ocultas es libre. Las convenciones que aparecen en el acervo son `test-001`, `test-002`
 (estilo APC) y `<prob>_1_1`, `<prob>_1_2` (estilo OBI, que agrupa por subtarea; ver `tests/score`).
 
+#### Entrada en un directorio
+
+Cuando la entrada de una prueba oculta son **varios archivos**, puede ser un directorio:
+`tests/input/<nombre>/` (con los archivos adentro) y la salida esperada en `tests/output/<nombre>`, un
+archivo como siempre. El juez pasa la **ruta del directorio** al `run.sh` del paquete
+(`scripts/<lang>/run.sh`), que lee lo que necesita de él. Es el caso de los problemas de PDDL
+(`domain.pddl` + `problem.pddl`).
+
+- La validación acepta el par directorio × archivo, la calibración y el checksum del paquete incluyen el
+  contenido del directorio, y el índice cuenta el directorio como una prueba.
+- El editor web y la CLI **no** editan esta prueba. El editor avisa que existe, y **Guardar** y
+  `moj push` la conservan. Para cambiarla, cambia el paquete y vuelve a subirlo (`moj upload`).
+- `moj clone` **no** trae esta prueba. Sube con `moj upload` solo una copia del paquete que la tenga:
+  la subida reemplaza el paquete entero, y un clon subido así borra la prueba.
+- Un ejemplo (`sample*`) es siempre un archivo. Con un ejemplo en un directorio, el editor no puede
+  guardar los ejemplos (el servidor lo rechaza con `sample_is_dir`).
+
 ### `tests/score`
 
 Opcional. Activa la **puntuación por grupos** (subtareas). Sin este archivo, la nota del problema es el
@@ -441,7 +458,7 @@ Todas las claves que entiende `build-and-test.sh`:
 
 | Clave | Default | Qué hace | Uso hoy |
 |---|---|---|---|
-| `TLMOD[calibrafactor]` | `1.35` | multiplicador aplicado al tiempo de la solución `good` para obtener el tiempo límite, en el método MOJ. Subirlo le da holgura al estudiante | 453 |
+| `TLMOD[calibrafactor]` | `1.35` | multiplicador aplicado al tiempo de la solución `good` para obtener el tiempo límite, en el método MOJ. Subirlo le da holgura al estudiante. La forma `A+B` suma una holgura fija: TL = A + B × el peor tiempo + 0,02 s. Con espacios, entre comillas: `TLMOD[calibrafactor]=".05 + 1"` | 453 |
 | `TLMETHOD` | `moj` | el **método del tiempo límite** (sección 10, "Métodos de TL"): `moj` = `calibrafactor` × peor tiempo + 0,02 s; `kattis` = el método de la spec de Kattis (2025-09). Los dos son por lenguaje. La calibración mide los dos siempre: cambiarlo **no pide recalibración** (la línea queda fuera de los dos sellos del tl-checksum). En la web: pestaña Límites; en la CLI: `moj edit` → 8 → 11, y las `KATTIS_*` en → 12 | 0 |
 | `TLCLOCK` | `wall` | el **reloj del tiempo límite** (sección 10, "Reloj del TL"): `wall` = tiempo de reloj de pared, como siempre; `cpu` = tiempo de CPU (user+sys), con el reloj de pared solo como techo mayor, que atrapa a quien queda bloqueado o duerme. Para problemas estilo ICPC; **no** para problemas paralelos (`CPUNEEDED` > 1 reprueba el paquete). **Cambiarlo recalibra**. En la web: pestaña Límites; en la CLI: `moj edit` → 8 → 13 | 0 |
 | `WALLTL` | — | solo con `TLCLOCK=cpu`: el **mínimo** del techo de reloj de pared, en segundos (de 1 a 60). El techo es el mayor entre 3 × el tiempo límite, el techo de CPU + 1 s y esto. **Cambiarlo recalibra**. En la CLI: `moj edit` → 8 → 14 | 0 |

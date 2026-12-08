@@ -34,6 +34,13 @@ ck('SAMENUMA ausente aparece desligado', $('cf_samenuma').checked === false);
 ck('CPUNEEDED ausente = campo vazio', $('cf_cpuneeded').value === '');
 let out = save();
 ck('salvar sem mexer não espalha =y/=n (era o bug)', out === 'TLMOD[calibrafactor]=1.35\nULIMITS[-u]=10000');
+// fator "A + B" (08/12/2026): salvar sem mexer devolve o conf BYTE A BYTE — aspas trocadas mudavam o tl-checksum
+for (const f of ['TLMOD[calibrafactor]=.05+1', "TLMOD[calibrafactor]='2 + 0.1'", 'TLMOD[calibrafactor]=".05 + 1"']) {
+  load(f + '\nCALIBRATIONTL=5'); out = save();
+  ck('fator sem mexer fica igual: ' + f, out === f + '\nCALIBRATIONTL=5');
+}
+load('TLMOD[calibrafactor]=.05+1'); $('cf_calibrafactor').value = '2 + 0.5'; out = save();
+ck('fator MUDADO com espaço sai entre aspas', out === 'TLMOD[calibrafactor]="2 + 0.5"');
 
 // ---- desmarcar o que é ligado por default GRAVA =n; marcar o que é desligado GRAVA =y
 $('cf_allowparallel').checked = false; out = save();

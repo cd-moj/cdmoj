@@ -734,6 +734,31 @@ _pkg_canon_modes(){
   return 0
 }
 
+# pkg_dir_clash <pkgdir> <body-json-FILE> — TESTE EM DIRETÓRIO (tests/input/<nome>/, lido pelo run.sh próprio do pacote;
+# 08/12/2026, compiladores#analisador-*-pddl): o editor e a CLI não o representam, então a troca de `tests`/`examples` do
+# apply_problem_fields só mexe em ARQUIVO e o preserva (com a saída esperada). Este teste, chamado ANTES de qualquer
+# escrita, recusa o que o atropelaria: conteúdo (sem keep) com o nome de um teste em diretório, ou `examples` num pacote
+# com exemplo em diretório (os exemplos são renumerados sample1..N). Ecoa "<código>\t<nome>" e sai 1; nada a recusar = 0.
+# A normalização do nome é a MESMA do laço de testes do apply_problem_fields (mexeu num, mexa no outro).
+pkg_dir_clash(){
+  local pkg="$1" bodyf="$2" d nm keep i=0
+  set +o noglob
+  if jq -e 'has("examples")' "$bodyf" >/dev/null 2>&1; then
+    for d in "$pkg/tests/input"/sample*; do
+      [[ -d "$d" ]] && { set -o noglob; printf 'sample_is_dir\t%s\n' "${d##*/}"; return 1; }
+    done
+  fi
+  set -o noglob
+  jq -e 'has("tests")' "$bodyf" >/dev/null 2>&1 || return 0
+  while IFS=$'\t' read -r nm keep; do
+    i=$((i+1)); [[ "$keep" == 1 ]] && continue
+    nm="${nm//[^A-Za-z0-9._-]/}"; [[ -n "$nm" ]] || nm="$i"
+    [[ "$nm" == sample* ]] && nm="t$nm"
+    [[ -d "$pkg/tests/input/$nm" ]] && { printf 'test_is_dir\t%s\n' "$nm"; return 1; }
+  done < <(jq -r '.tests[]? | [(.name // "" | tostring | gsub("[\t\n]"; "")), (if .keep == true then "1" else "0" end)] | @tsv' "$bodyf" 2>/dev/null)
+  return 0
+}
+
 # apply_problem_fields <pkgdir> <body-json-FILE> — materializa no pacote os campos presentes no body.
 #
 # O corpo vem em ARQUIVO, não em variável (read_body_file): um pacote de 84 MB vira ~100 MB de JSON, e
@@ -823,8 +848,12 @@ apply_problem_fields(){  # <pkgdir> <body-json-FILE>
 
   # ---------- exemplos ----------
   if (( HAS_EXAMPLES )); then
-    find "$pkg/tests/input"  -name 'sample*' -delete 2>/dev/null
-    find "$pkg/tests/output" -name 'sample*' -delete 2>/dev/null
+    # só ARQUIVO: exemplo em diretório é recusado antes (pkg_dir_clash); aqui a rede de segurança — o `find -name
+    # sample*` de antes apagava a saída esperada de um exemplo em diretório e deixava a entrada órfã
+    find "$pkg/tests/input" -maxdepth 1 -type f -name 'sample*' -delete 2>/dev/null
+    set +o noglob; local _so
+    for _so in "$pkg/tests/output"/sample*; do [[ -f "$_so" && ! -d "$pkg/tests/input/${_so##*/}" ]] && rm -f "$_so"; done
+    set -o noglob
     jq --raw-output0 "$JQNL"'.examples[]? | (.input // "" | nl1), (.output // "" | nl1)' \
       < "$bodyf" > "$_t/ex.nul" 2>/dev/null
     local i=0 inp='' outp=''
@@ -952,7 +981,11 @@ apply_problem_fields(){  # <pkgdir> <body-json-FILE>
     # é restaurado daqui. Sem isso, salvar pela web zeraria todo teste não carregado.
     mkdir -p "$_t/oldin" "$_t/oldout"
     set +o noglob; shopt -s nullglob
+    # teste em DIRETÓRIO (entrada com vários arquivos, lida pelo run.sh do pacote) nunca sai do lugar, nem a saída
+    # esperada dele: o editor e a CLI não o representam, e o staging só restaura ARQUIVO — um Salvar no editor apagava
+    # todos (08/12/2026). Só muda pelo envio do pacote (upload). Ver pkg_dir_clash.
     for inp0 in "$pkg/tests/input"/*; do nm0="${inp0##*/}"; [[ "$nm0" == sample* ]] && continue
+      [[ -d "$inp0" ]] && continue
       mv -f "$inp0" "$_t/oldin/$nm0" 2>/dev/null
       [[ -f "$pkg/tests/output/$nm0" ]] && mv -f "$pkg/tests/output/$nm0" "$_t/oldout/$nm0" 2>/dev/null
     done
@@ -964,6 +997,9 @@ apply_problem_fields(){  # <pkgdir> <body-json-FILE>
       i=$((i+1))
       nm="${nm//[^A-Za-z0-9._-]/}"; [[ -n "$nm" ]] || nm="$i"
       [[ "$nm" == sample* ]] && nm="t$nm"   # nomes sample* são reservados aos exemplos
+      # teste em diretório: fica como está (keep:true com o nome dele é o caso legítimo; conteúdo com o nome dele já foi
+      # recusado pelo pkg_dir_clash). Sem isto o keep caía na gravação e TRUNCAVA a saída esperada dele.
+      [[ -d "$pkg/tests/input/$nm" ]] && continue
       # keep: restaura o teste que o cliente não carregou (nome preservado, sem renomear por grupo)
       if [[ "$tkeep" == 1 && -f "$_t/oldin/$nm" ]]; then
         mv -f "$_t/oldin/$nm" "$pkg/tests/input/$nm"
@@ -1233,12 +1269,18 @@ read_problem_source(){
       base64 -w0 "$_f" > "$d/.b64"
       jq -nc --arg n "${_f##*/}" --rawfile b "$d/.b64" '{name:$n, content_b64:$b}'
     done ) >> "$d/docsf"
+  # testes com entrada em DIRETÓRIO (tests/input/<nome>/): não viram texto, então ficam fora de `tests`; o nome sai em
+  # `tests_dirs` p/ o editor avisar que eles existem e são preservados (só mudam pelo envio do pacote). Ver pkg_dir_clash.
+  ( set +o noglob; shopt -s nullglob
+    for _f in "$pkg/tests/input"/*; do [[ -d "$_f" && "${_f##*/}" != sample* ]] && printf '%s\n' "${_f##*/}"; done ) \
+    | LC_ALL=C sort | jq -Rn '[inputs | select(length > 0)]' > "$d/tdirs"
+  [[ -s "$d/tdirs" ]] || echo '[]' > "$d/tdirs"
   jq -n --rawfile enun "$te" --rawfile author "$ta" --rawfile conf "$tc" --rawfile editorial "$ted" \
         --rawfile scr "$tscr" --rawfile scoretxt "$tsct" \
         --argjson tags "$tags" --argjson meta "$meta" --argjson score "$score" --arg fmt "$fmt" \
         --arg dtitle "$dtitle" \
         --slurpfile exs "$d/exs" --slurpfile tss "$d/tss" --slurpfile scf "$d/scf" \
-        --slurpfile dfl "$d/docsf" --slurpfile trs "$d/trans" \
+        --slurpfile dfl "$d/docsf" --slurpfile trs "$d/trans" --slurpfile tdirs "$d/tdirs" \
         --slurpfile sg "$d/sg" --slurpfile ss "$d/ss" --slurpfile sw "$d/sw" --slurpfile sp "$d/sp" --slurpfile su "$d/su" '
     { format:$fmt, enunciado_md:$enun, author:($author|rtrimstr("\n")), conf_text:$conf,
       tags:$tags, public:($meta.public // false), collections:($meta.collections // []),
@@ -1246,7 +1288,7 @@ read_problem_source(){
       title:$dtitle, titles:($meta.titles // {}),
       statement_langs:(["pt"] + ($trs | map(.key))), translations:($trs | from_entries),
       examples:$exs, tests:$tss, score:$score,
-      tests_omitted:($tss | any(.omitted == true)),
+      tests_omitted:($tss | any(.omitted == true)), tests_dirs:$tdirs[0],
       score_text:$scoretxt,
       scripts:($scr | split("\n") | map(select(. != ""))),
       scripts_files:$scf, docs_files:$dfl,

@@ -53,4 +53,22 @@ ck "juiz sumido há 8 dias não conta: sem juiz não se afirma memória/CPU (sob
 judge j1 "$NOW" disabled; get; DBG="$(jq -c '[.counts.not_judgeable, .judge_capacity.judges]' <<<"$BODY")"
 ck "juiz desabilitado também não"                 '[[ "$DBG" == "[1,0]" ]]'
 
+echo "== linguagem que o PACOTE traz (scripts/<lang>/ = script_langs do json servível; 08/12/2026) =="
+judge j1 "$NOW"; mkdir -p "$T/var/jsons" "$T/var/jsons-private"
+mkp mepa ''; mkp mepa2 ''; mkp mix ''; mkp py ''
+jq -c '.problems += ([{id:"col#mepa", languages:["mepa"]}, {id:"col#mepa2", languages:["mepa"]}, {id:"col#mix", languages:["mepa","pddl"]},
+        {id:"col#py", languages:["py3"]}] | map(. + {owner:"autor", repo:"col", prob:(.id|split("#")[1]), title:(.id|split("#")[1]),
+        public:false, collaborators:[], collections:[]}))' "$T/var/problem-owners.json" > "$T/po.tmp" && mv "$T/po.tmp" "$T/var/problem-owners.json"
+echo '{"id":"col#mepa","script_langs":["mepa"]}'  > "$T/var/jsons-private/col#mepa.json"     # privado: o json mora em jsons-private
+echo '{"id":"col#mepa2","script_langs":[]}'       > "$T/var/jsons/col#mepa2.json"            # índice diz: o pacote NÃO traz
+echo '{"id":"col#mix","script_langs":["mepa"]}'   > "$T/var/jsons/col#mix.json"              # traz uma das declaradas
+echo '{"id":"col#pddl","title":"sem o campo"}'    > "$T/var/jsons/col#pddl.json"             # índice antigo: desconhecido
+get
+DBG="$(row mepa)";  ck "só-mepa com scripts/mepa no pacote: julgável"      '[[ "$(jq -c .pending <<<"$DBG")" != *not_judgeable* ]]'
+DBG="$(row mepa2)"; ck "só-mepa e o índice diz que o pacote não traz: langs" '[[ "$(jq -r ".pending[0]" <<<"$DBG")" == "not_judgeable:langs,mepa," ]]'
+DBG="$(row mix)";   ck "mepa+pddl, o pacote traz o mepa: julgável"         '[[ "$(jq -c .pending <<<"$DBG")" != *not_judgeable* ]]'
+DBG="$(row pddl)";  ck "json sem script_langs = desconhecido = a regra de sempre (langs)" '[[ "$(jq -r ".pending[0]" <<<"$DBG")" == "not_judgeable:langs,pddl," ]]'
+DBG="$(row py)";    ck "py3 declarado com juiz py3: julgável (nem abre json)" '[[ "$(jq -c .pending <<<"$DBG")" != *not_judgeable* ]]'
+DBG="$(jq -c .counts.not_judgeable <<<"$BODY")"; ck "contagem: huge, wide, numa, pddl, mepa2 = 5" '[[ "$DBG" == 5 ]]'
+
 echo; echo "RESULT: $pass passed, $fail failed"; exit $(( fail > 0 ? 1 : 0 ))

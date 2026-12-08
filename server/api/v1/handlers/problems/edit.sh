@@ -57,6 +57,15 @@ langs=""; (( H_HASLANGS )) && langs="$H_LANGS"
 exec {_lkfd}>"$(problem_lockfile "$pdir")"; flock "$_lkfd"; export _PC_LOCK_HELD=1
 [[ "${H_BASEREV:-}" =~ ^[0-9a-f]{0,40}$ ]] || fail 400 "base_rev inválido" "bad_rev"
 pkg_rev_guard "$pdir" "${H_BASEREV:-}" "${H_FORCE:-0}"
+# teste/exemplo com entrada em DIRETÓRIO: recusa ANTES de escrever o que o atropelaria (pkg_dir_clash, lib/problems.sh)
+if _clash="$(pkg_dir_clash "$pdir" "$bodyf")"; then :; else
+  # o nome vai também em `error.name`: o editor monta a frase nos três idiomas (a `message` é a da CLI, em PT)
+  FAIL_EXTRA="$(jq -cn --arg n "${_clash#*$'\t'}" '{name:$n}')"
+  case "${_clash%%$'\t'*}" in
+    sample_is_dir) fail 409 "O exemplo '${_clash#*$'\t'}' tem a entrada em DIRETÓRIO: os exemplos deste problema só mudam pelo envio do pacote (moj upload)" "sample_is_dir";;
+    *)             fail 409 "O teste '${_clash#*$'\t'}' tem a entrada em DIRETÓRIO no pacote: ele só muda pelo envio do pacote (moj upload)" "test_is_dir";;
+  esac
+fi
 apply_problem_fields "$pdir" "$bodyf" || fail 400 "Corpo do problema ilegível" "bad_body"
 write_meta "$pdir" "$owner" "$org" "" "$colls" "$title" "$langs"
 bash "$MOJTOOLS_DIR/kattis/sidecar.sh" "$pdir" "$id" "$org" >/dev/null 2>&1 || true  # Kattis-aware

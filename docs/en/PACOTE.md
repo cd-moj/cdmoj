@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:c316fc70bfaca58b078f6bd211ba462e7f7d2b16 -->
+<!-- i18n-source: PACOTE.md blob:a4288791844f3a218bdb1e4f1de8d1556e89a687 -->
 # MOJ: the problem package (canonical format)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -294,6 +294,22 @@ internal format of the driver.
 The names of hidden tests are free. The conventions in the archive are `test-001`, `test-002` (APC
 style) and `<prob>_1_1`, `<prob>_1_2` (OBI style, which groups by subtask; see `tests/score`).
 
+#### Input as a directory
+
+When the input of a hidden test is **several files**, it can be a directory: `tests/input/<name>/`
+(with the files inside) and the expected output in `tests/output/<name>`, a file as usual. The judge
+passes the **path of the directory** to the package's `run.sh` (`scripts/<lang>/run.sh`), which reads
+what it needs from it. This is the case of the PDDL problems (`domain.pddl` + `problem.pddl`).
+
+- Validation accepts the directory × file pair, calibration and the package checksum include the
+  contents of the directory, and the index counts the directory as one test.
+- The web editor and the CLI do **not** edit this test. The editor tells you it exists, and **Save**
+  and `moj push` keep it. To change it, change the package and upload it again (`moj upload`).
+- `moj clone` does **not** bring this test. Upload with `moj upload` only a copy of the package that
+  has it: the upload replaces the whole package, and a clone uploaded this way deletes the test.
+- A sample (`sample*`) is always a file. With a sample that is a directory, the editor cannot save the
+  samples (the server refuses with `sample_is_dir`).
+
 ### `tests/score`
 
 Optional. It turns on **scoring by groups** (subtasks). Without this file, the score of the problem is
@@ -450,7 +466,7 @@ All the keys that `build-and-test.sh` understands:
 
 | Key | Default | What it does | Use today |
 |---|---|---|---|
-| `TLMOD[calibrafactor]` | `1.35` | multiplier applied to the time of the `good` solution to get the time limit, in the MOJ method. A higher value gives the student more margin | 453 |
+| `TLMOD[calibrafactor]` | `1.35` | multiplier applied to the time of the `good` solution to get the time limit, in the MOJ method. A higher value gives the student more margin. The form `A+B` adds a fixed margin: TL = A + B × the worst time + 0.02 s. With spaces, use quotes: `TLMOD[calibrafactor]=".05 + 1"` | 453 |
 | `TLMETHOD` | `moj` | the **time-limit method** (section 10, "Time-limit methods"): `moj` = `calibrafactor` × worst time + 0.02 s; `kattis` = the method of the Kattis spec (2025-09). Both are per language. Calibration measures both every time: a change **does not require recalibration** (the line is outside the two tl-checksum stamps). On the web: Limits tab; in the CLI: `moj edit` → 8 → 11, and the `KATTIS_*` keys in → 12 | 0 |
 | `TLCLOCK` | `wall` | the **time-limit clock** (section 10, "Time-limit clock"): `wall` = wall-clock time, as always; `cpu` = CPU time (user+sys), with the wall clock only as a larger ceiling that catches whoever is blocked or sleeps. For ICPC-style problems; **not** for parallel problems (`CPUNEEDED` > 1 fails the package). **Changing it recalibrates**. On the web: Limits tab; in the CLI: `moj edit` → 8 → 13 | 0 |
 | `WALLTL` | — | only with `TLCLOCK=cpu`: the **minimum** wall-clock ceiling, in seconds (from 1 to 60). The ceiling is the largest of 3 × the time limit, the CPU ceiling + 1 s and this. **Changing it recalibrates**. In the CLI: `moj edit` → 8 → 14 | 0 |

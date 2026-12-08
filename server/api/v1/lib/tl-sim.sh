@@ -31,13 +31,22 @@
 
 # tl_conf_cf <pkgdir> -> {"cf":1.35,"off":0} do TLMOD[calibrafactor] do conf (a última linha vence; sem source).
 # "A+B" = {off:A, cf:B}; valor que o bc do calibreitor não entenderia como número = o padrão, com `raw`.
+# Entre aspas o valor pode ter ESPAÇOS (`".05 + 1"`, `"2 + 0.5"`): o juiz faz `source` do conf e o calibreitor passa o
+# texto inteiro ao bc (`$TLMULT * W + 0.02` = A + B×W). A regex antiga parava no 1º espaço e lia ".05 + 1" como cf 0,05
+# (08/12/2026: moj-problems#fso-butters-modulo, TL servido 0,45 s e a simulação dizendo 0,039 com a good reprovada).
+_TLCF_DQ='^[[:space:]]*TLMOD\[calibrafactor\]="([^"]*)"'
+_TLCF_SQ="^[[:space:]]*TLMOD\\[calibrafactor\\]='([^']*)'"
+_TLCF_NQ='^[[:space:]]*TLMOD\[calibrafactor\]=([^"'"'"'[:space:]#]*)'
 tl_conf_cf(){
   local conf="$1/conf" _c="" _l v=""
   [[ -n "$1" && -f "$conf" ]] && _c="$(<"$conf")" 2>/dev/null
   if [[ "$_c" == *calibrafactor* ]]; then
     while IFS= read -r _l; do
-      [[ "$_l" =~ ^[[:space:]]*TLMOD\[calibrafactor\]=[\"\']?([^\"\'[:space:]#]*) ]] && v="${BASH_REMATCH[1]}"
+      if   [[ "$_l" =~ $_TLCF_DQ ]]; then v="${BASH_REMATCH[1]}"
+      elif [[ "$_l" =~ $_TLCF_SQ ]]; then v="${BASH_REMATCH[1]}"
+      elif [[ "$_l" =~ $_TLCF_NQ ]]; then v="${BASH_REMATCH[1]}"; fi
     done <<<"$_c"
+    v="${v//[[:space:]]/}"
   fi
   jq -cn --arg v "$v" '
     def n: if test("^([0-9]+\\.?[0-9]*|\\.[0-9]+)$") then (if startswith(".") then "0" + . else . end | tonumber) else null end;

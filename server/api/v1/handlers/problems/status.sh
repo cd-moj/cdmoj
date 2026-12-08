@@ -61,6 +61,22 @@ njmap="$(mktemp)"; trap 'rm -f "$njmap"' EXIT
                    | {key:.[0], value:{code:.[1], need:(.[2]|tonumber? // .[2]), max:(.[3]|tonumber? // .[3])}} ]
                  | from_entries' > "$njmap" 2>/dev/null
 [[ -s "$njmap" ]] || echo '{}' > "$njmap"
+# 2c) LINGUAGEM QUE O PACOTE TRAZ (`scripts/<lang>/`, o `script_langs` do json servível — o mesmo dado do `lang_runnable`
+#     do /submit): o "nenhuma linguagem declarada roda em juiz" (langs, no jq abaixo) não vale para a que o próprio pacote
+#     compila e roda (08/12/2026: moj-problems#pascal-compileitor1..5 só-mepa, com scripts/mepa, saíam "não julgável" e o
+#     envio passava). Só os CANDIDATOS (todas as declaradas fora dos juízes: 5 de 1.944 na produção em 08/12/2026) abrem o
+#     json, um a um — um jq só sobre vários arquivos para no 1º json corrompido e perde os seguintes. json sem o
+#     campo ou ausente = desconhecido = a regra de sempre (marca): aqui o aviso é o lado barato, no /submit é o aceite.
+slmap="$(mktemp)"; trap 'rm -f "$njmap" "$slmap"' EXIT
+{ while IFS= read -r pid; do
+    [[ "$pid" =~ ^[A-Za-z0-9._-]+#[A-Za-z0-9._-]+$ ]] || continue
+    pjf="$CONTESTSDIR/treino/var/jsons/$pid.json"; [[ -f "$pjf" ]] || pjf="$CONTESTSDIR/treino/var/jsons-private/$pid.json"
+    [[ -f "$pjf" ]] && jq -c --arg id "$pid" 'select((.script_langs | type) == "array") | {key:$id, value:.script_langs}' "$pjf" 2>/dev/null
+  done < <(jq -r --argjson SUP "$sup" '($SUP | map(if . == "py2" or . == "py3" then "py" else . end)) as $supn
+             | .problems[] | ((.languages // []) | map(if . == "py2" or . == "py3" then "py" else . end)) as $pl
+             | select(($pl | length) > 0 and ($supn | length) > 0 and ($pl | all(. as $l | ($supn | index($l)) == null)))
+             | .id // empty' <<<"$vis" 2>/dev/null); } | jq -sc 'from_entries' > "$slmap" 2>/dev/null
+[[ -s "$slmap" ]] || echo '{}' > "$slmap"
 
 # 3+4) SUMÁRIOS agregados de TL e validação (run/{tl,validation}-summary.json) — mantidos
 # POR EVENTO pelos escritores (tl_store_record / judge/update-report); rebuild só a frio.
@@ -78,7 +94,7 @@ pi_summary_ensure; issmap="$PI_SUMMARY"; [[ -s "$issmap" ]] || issmap=/dev/null
 # quebrado era um board VAZIO (o antigo `|| jq -cn '{total:0,…}'`) — silencioso e indistinguível de
 # "você não tem problema nenhum". Agora falha vira 500 COM a mensagem do jq.
 out="$(jq -c --slurpfile TL "$tlmap" --slurpfile VAL "$valmap" --slurpfile CX "$calmap" --slurpfile ISS "$issmap" \
-          --slurpfile NJ "$njmap" --argjson CAL "$calib" --argjson SUP "$sup" --argjson CAPJ "$capj" "$_TL_EFF_DEF"'
+          --slurpfile NJ "$njmap" --slurpfile SL "$slmap" --argjson CAL "$calib" --argjson SUP "$sup" --argjson CAPJ "$capj" "$_TL_EFF_DEF"'
   ($TL[0] // {}) as $tl | ($VAL[0] // {}) as $val | ($CX[0] // {}) as $cx | ($ISS[0] // {}) as $iss
   | ($NJ[0] // {}) as $njm
   | ($SUP | map(if . == "py2" or . == "py3" then "py" else . end)) as $supn
@@ -126,7 +142,9 @@ out="$(jq -c --slurpfile TL "$tlmap" --slurpfile VAL "$valmap" --slurpfile CX "$
       # NÃO JULGÁVEL com os juízes de hoje: a largura/memória (2b, a regra do escalonador) ou NENHUMA das
       # linguagens declaradas roda em juiz algum (o problema "só-X" com X fora dos juízes)
       | ((.languages // []) | map(if . == "py2" or . == "py3" then "py" else . end)) as $pl
-      | (($pl | length) > 0 and ($supn | length) > 0 and ($pl | all(. as $l | ($supn | index($l)) == null))) as $langbad
+      | (($SL[0][$id] // []) | map(if . == "py2" or . == "py3" then "py" else . end)) as $pkl
+      | (($pl | length) > 0 and ($supn | length) > 0
+         and ($pl | all(. as $l | ($supn | index($l)) == null and ($pkl | index($l)) == null))) as $langbad
       | (if $njm[$id] != null then $njm[$id]
          elif $langbad then {code:"langs", need:($pl | join(" ")), max:""} else null end) as $nj
       | (if $nj != null then ("not_judgeable:" + ([$nj.code, ($nj.need | tostring), (($nj.max // "") | tostring)] | join(",")))

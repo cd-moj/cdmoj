@@ -125,5 +125,29 @@ source "$ROOT/judge-gw/sched-lib.sh"; sched_init_dirs; mkdir -p "$UPDATESDIR/pen
 get pa
 ck "calibração em voo: não calcula (os dados estão pela metade; o editor consulta a cada 4 s)" '[[ "$(jq -r .being_calibrated <<<"$BODY")" == true && "$(jq -c "[.tl_sim, .tl_sim_state]" <<<"$BODY")" == "[null,\"calibrating\"]" ]]'
 
+echo "== TLMOD[calibrafactor] com espaço (\".05 + 1\") = a conta do bc do calibreitor (08/12/2026) =="
+# oráculo: o que o JUIZ faz — `source` do conf e `echo "$TLMULT * W + 0.02" | bc -l` (mojtools/calibreitor.sh)
+source "$ROOT/api/v1/lib/tl-sim.sh"
+bcref(){ ( declare -A TLMOD; source "$1/conf" 2>/dev/null; TLMULT=1.35; [[ -n "${TLMOD[calibrafactor]:-}" ]] && TLMULT=${TLMOD[calibrafactor]}
+           echo "$TLMULT * $2 + 0.02" | bc -l ) }
+ours(){ tl_conf_cf "$1" | jq -r --argjson w "$2" '(.off + .cf * $w + 0.02)'; }
+CF="$(mktemp -d)"; W0=0.39
+for c in 'TLMOD[calibrafactor]=1.35' 'TLMOD[calibrafactor]=".05 + 1"' 'TLMOD[calibrafactor]="2 + 0.5"' "TLMOD[calibrafactor]='2 + 0.1'" \
+         'TLMOD[calibrafactor]=.05+1' 'TLMOD[calibrafactor]="1.5" # comentário' 'TLMOD[calibrafactor]=2  # c' '  TLMOD[calibrafactor]="3"' \
+         $'TLMOD[calibrafactor]=9\nTLMOD[calibrafactor]=" 0.5 +2 "' 'CALIBRATIONTL=5'; do
+  printf '%s\n' "$c" > "$CF/conf"; r="$(bcref "$CF" "$W0")"; o="$(ours "$CF" "$W0")"
+  DBG="conf=[$c] bc=$r nosso=$o ($(tl_conf_cf "$CF"))"
+  ck "TL igual ao do bc: ${c//$'\n'/ ⏎ }" 'awk -v a="$r" -v b="$o" "BEGIN{d=a-b; if(d<0)d=-d; exit !(a != \"\" && b != \"\" && d < 1e-9)}"'
+done
+printf 'TLMOD[calibrafactor]="x + y"\n' > "$CF/conf"
+ck "valor que não é número = o padrão, com raw" '[[ "$(tl_conf_cf "$CF")" == "{\"cf\":1.35,\"off\":0,\"raw\":\"x+y\"}" ]]'
+rm -rf "$CF"
+mk pf 'CALIBRATIONTL=5\nTLMOD[calibrafactor]=".05 + 1"\n'
+host pf j1 "$(sol good a.c c Accepted,100p 7.2 AC:0.10 AC:0.39)"
+get pf
+DBG="$(jq -c '.tl_sim.moj | {cf, off, cur:[.rows[] | select(.current) | {cf, tl, ok}]}' <<<"$BODY")"
+ck "/problems/calib: cf 1 + off 0,05; a linha atual tem o TL do juiz (0,46) e a good passa" \
+   '[[ "$(jq -c ".tl_sim.moj | [.cf, .off, ([.rows[] | select(.current) | [.tl.c, .ok]][0])]" <<<"$BODY")" == "[1,0.05,[0.46,true]]" ]]'
+
 echo; echo "RESULT: $pass passed, $fail failed"
 (( fail == 0 ))

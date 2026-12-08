@@ -283,6 +283,22 @@ quando faltava `sample*` — em problema de função ele exibia o formato intern
 O nome dos testes ocultos é livre. As convenções que aparecem no acervo são `test-001`, `test-002`
 (estilo APC) e `<prob>_1_1`, `<prob>_1_2` (estilo OBI, que agrupa por subtarefa; ver `tests/score`).
 
+#### Entrada em diretório
+
+Quando a entrada de um teste oculto são **vários arquivos**, ela pode ser um diretório:
+`tests/input/<nome>/` (com os arquivos dentro) e a saída esperada em `tests/output/<nome>`, um arquivo
+como sempre. O juiz passa o **caminho do diretório** ao `run.sh` do pacote (`scripts/<lang>/run.sh`),
+que lê o que precisa dele. É o caso dos problemas de PDDL (`domain.pddl` + `problem.pddl`).
+
+- A validação aceita o par diretório × arquivo, a calibração e o carimbo do pacote incluem o conteúdo
+  do diretório, e o índice conta o diretório como um teste.
+- O editor web e a CLI **não** editam esse teste. O editor avisa que ele existe, e **Salvar** e
+  `moj push` o preservam. Para mudá-lo, mude o pacote e envie de novo (`moj upload`).
+- O `moj clone` **não** traz esse teste. Envie com `moj upload` só uma cópia do pacote que o tenha:
+  o envio troca o pacote inteiro, e um clone enviado assim apaga o teste.
+- Exemplo (`sample*`) é sempre arquivo. Com um exemplo em diretório, o editor não consegue salvar os
+  exemplos (o servidor recusa com `sample_is_dir`).
+
 ### `tests/score`
 
 Opcional. Liga a **pontuação por grupos** (subtarefas). Sem este arquivo, a nota do problema é a
@@ -432,7 +448,7 @@ Todas as chaves que o `build-and-test.sh` entende:
 
 | Chave | Default | O que faz | Uso hoje |
 |---|---|---|---|
-| `TLMOD[calibrafactor]` | `1.35` | multiplicador aplicado ao tempo da solução `good` para virar o tempo-limite, no método MOJ. Subir dá folga ao aluno | 453 |
+| `TLMOD[calibrafactor]` | `1.35` | multiplicador aplicado ao tempo da solução `good` para virar o tempo-limite, no método MOJ. Subir dá folga ao aluno. A forma `A+B` soma uma folga fixa: TL = A + B × o pior tempo + 0,02 s. Com espaço, entre aspas: `TLMOD[calibrafactor]=".05 + 1"` | 453 |
 | `TLMETHOD` | `moj` | o **método do tempo-limite** (seção 10, "Métodos de TL"): `moj` = `calibrafactor` × pior tempo + 0,02 s; `kattis` = o método da spec do Kattis (2025-09). Os dois são por linguagem. A calibração mede os dois sempre: trocar **não pede recalibração** (a linha fica fora dos dois carimbos do tl-checksum). Na web: aba Limites; na CLI: `moj edit` → 8 → 11, e os `KATTIS_*` em → 12 | 0 |
 | `TLCLOCK` | `wall` | o **relógio do tempo-limite** (seção 10, "Relógio do TL"): `wall` = tempo de parede, como sempre; `cpu` = tempo de CPU (user+sys), com a parede só como teto maior, que pega quem fica bloqueado ou dorme. Para problema estilo ICPC; **não** para problema paralelo (`CPUNEEDED` > 1 reprova o pacote). **Mudar recalibra**. Na web: aba Limites; na CLI: `moj edit` → 8 → 13 | 0 |
 | `WALLTL` | — | só com `TLCLOCK=cpu`: o **mínimo** do teto de parede, em segundos (de 1 a 60). O teto é o maior entre 3 × o tempo-limite, o teto de CPU + 1 s e isto. **Mudar recalibra**. Na CLI: `moj edit` → 8 → 14 | 0 |

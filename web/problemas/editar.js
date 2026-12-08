@@ -26,6 +26,7 @@ let stmtModeOf = {};                                          // lang -> 'single
 let modEds = {};                                              // lang -> {descricao, entrada, saida, observacoes} (CodeMirror)
 let modBoxes = {};                                            // lang -> contêiner das 4 seções (pt = #enunModular)
 let transSingle = {};                                         // lang -> mount do editor único da tradução
+let TESTS_DIRS = [];                                         // nomes dos testes com entrada em diretório (renderTestsDirs)
 let PENDING_EDITORIAL = '';                                  // editorial carregado, aplicado quando a aba Resolução abre
 // TRADUÇÕES do enunciado/editorial (docs/enunciado.<lang>.md, docs/solucao.<lang>.md, docs/notes/<sample>.<lang>.md,
 // titles{<lang>} no meta): TRANS[lang] = {title, enunciado_md, editorial_md, notes:{sampleN: md}}; a nota
@@ -99,6 +100,9 @@ function confUpsert(text, key, value, top) {
   const lines = (text || '').split('\n'), e = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), re = new RegExp('^\\s*' + e + '\\s*=');
   const idx = lines.findIndex(l => re.test(l));
   if (value === null || value === '') { if (idx >= 0) lines.splice(idx, 1); }
+  // valor IGUAL ao da linha (aspas à parte) = a linha fica como está: `.05+1` virava `".05+1"` e `'2 + 0.1'` virava
+  // `"2 + 0.1"` — outros bytes no conf = outro tl-checksum = recalibração a cada Salvar sem ter mexido (08/12/2026)
+  else if (idx >= 0 && (confVal(lines[idx], key) || '').trim() === value) { /* intocada */ }
   else { const v = /[\s+]/.test(value) ? `"${value}"` : value, line = key + '=' + v; if (idx >= 0) lines[idx] = line; else if (top) lines.unshift(line); else lines.push(line); }
   return lines.join('\n').replace(/\n{3,}/g, '\n\n');
 }
@@ -470,7 +474,7 @@ const scoreSum = () => SCORE.groups.reduce((s, g) => s + (g.weight || 0), 0);
 function readyItems() {
   const hasEnun = !!currentStatement().trim();
   const nEx = $('examples').querySelectorAll('.ex').length;
-  const nTs = $('tests').querySelectorAll('.ex').length;
+  const nTs = $('tests').querySelectorAll('.ex').length + TESTS_DIRS.length;
   const nGood = (solEditors.good || []).length;
   const limOK = !!($('cf_memlimit').value.trim() || $('cf_calibrafactor').value.trim());
   const items = [
@@ -548,7 +552,7 @@ function updateReady() {
   readyItems().forEach(it => box.append(el('span', { class: 'rdy ' + it.s, title: it.title || T('ir para a aba', 'go to the tab', 'ir a la pestaña'), onclick: () => showTab(it.tab) },
     el('span', { class: 'dot' }), el('span', {}, it.label))));
   const seal = readySeal(); if (seal) { seal.onclick = () => showTab('pub'); box.append(seal); }
-  const nEx = $('examples').querySelectorAll('.ex').length, nTs = $('tests').querySelectorAll('.ex').length;
+  const nEx = $('examples').querySelectorAll('.ex').length, nTs = $('tests').querySelectorAll('.ex').length + TESTS_DIRS.length;
   $('tabTestsMini').textContent = (nEx + nTs) ? `(${nEx}+${nTs})` : '';
   const ns = SOL_CATS.reduce((a, [c]) => a + (solEditors[c] || []).length, 0);
   $('tabSolsMini').textContent = ns ? `(${ns})` : '';
@@ -691,6 +695,16 @@ function omittedTestRow(t) {
   });
   return row;
 }
+// testes com a entrada em DIRETÓRIO (`tests_dirs` do source; tests/input/<nome>/ lido pelo run.sh do pacote): não viram
+// texto, então não entram na lista — o servidor os preserva a cada Salvar e eles só mudam pelo envio do pacote (08/12/2026)
+const renderTestsDirs = () => {
+  const box = $('testsDirs'); if (!box) return;
+  const n = TESTS_DIRS.length, names = TESTS_DIRS.join(', ');
+  box.hidden = !n;
+  box.textContent = n ? T(`${n} teste(s) com a entrada em DIRETÓRIO (${names}): o editor não os mostra nem os altera — são preservados ao salvar e só mudam pelo envio do pacote (moj upload).`,
+    `${n} test(s) whose input is a DIRECTORY (${names}): the editor does not show or change them — they are kept when you save and only change by uploading the package (moj upload).`,
+    `${n} prueba(s) con la entrada en un DIRECTORIO (${names}): el editor no las muestra ni las cambia — se conservan al guardar y solo cambian al subir el paquete (moj upload).`) : '';
+};
 const renderTests = (tests) => {
   $('tests').innerHTML = '';
   (tests || []).forEach(t => $('tests').append(t && t.omitted ? omittedTestRow(t) : testRow(t.name, t.input, t.output, t.group || '')));
@@ -962,7 +976,7 @@ function buildTree() {
 }
 function updatePkgInfo() {
   if (!$('pkgInfo')) return;
-  const ex = $('examples').querySelectorAll('.ex').length, ts = $('tests').querySelectorAll('.ex').length;
+  const ex = $('examples').querySelectorAll('.ex').length, ts = $('tests').querySelectorAll('.ex').length + TESTS_DIRS.length;
   const sc = SOL_CATS.map(([c]) => `${c}:${(solEditors[c] || []).length}`).join(' · ');
   $('pkgInfo').textContent = `${ex} ${T('exemplo(s)', 'sample(s)', 'ejemplo(s)')} · ${ts} ${T('teste(s) oculto(s)', 'hidden test(s)', 'prueba(s) oculta(s)')} · ${T('soluções', 'solutions', 'soluciones')} ${sc}` + (SCORE.enabled ? ` · ${T('pontuação:', 'scoring:', 'puntuación:')} ${SCORE.groups.length} ${T('grupo(s)', 'group(s)', 'grupo(s)')}/${scoreSum()}p` : '');
   if ($('pkgTree')) { $('pkgTree').innerHTML = ''; $('pkgTree').append(buildTree()); }
@@ -1031,6 +1045,7 @@ async function renderForm(d) {
   (sc.groups || []).forEach(g => addGroupRow(g));
   $('scoreEnabled').checked = !!sc.enabled;
   renderTests(d.tests || []);
+  TESTS_DIRS = Array.isArray(d.tests_dirs) ? d.tests_dirs : []; renderTestsDirs();
   await renderSols(d.sols || { good: [{ filename: 'sol.py', code: '' }] });
   $('confRaw').value = d.conf_text || ''; confToFields($('confRaw').value);
   loadedPublic = !!d.public; renderPubState();
@@ -1833,7 +1848,17 @@ async function save(opts = {}) {
     // recarregar a página. E uma edição que muda a versão do pacote num problema já calibrado RECALIBRA sozinha.
     if (ID) loadValidation().then((cal) => recalibIfOutdated(prev, cal, T('Salvo ✓', 'Saved ✓', 'Guardado ✓'))).then(ensurePolling, () => {});
   } catch (e) {
-    if (e instanceof ApiError && e.code === 'stale_rev') { setMsg(T('Não salvo: o problema mudou desde que você o abriu.', 'Not saved: the problem changed since you opened it.', 'No guardado: el problema cambió desde que lo abriste.'), 'error'); showConflict(e, () => save({ force: true })); }
+    if (e instanceof ApiError && (e.code === 'test_is_dir' || e.code === 'sample_is_dir')) {
+      // testes com a entrada em DIRETÓRIO (aviso #testsDirs): o servidor recusa ANTES de gravar — nada foi salvo
+      const n = (e.data && e.data.name) || '';
+      setMsg(e.code === 'test_is_dir'
+        ? T(`Não salvo: o teste "${n}" tem a entrada em diretório no pacote e só muda pelo envio do pacote (moj upload). Use outro nome.`,
+            `Not saved: test "${n}" has its input as a directory in the package and only changes by uploading the package (moj upload). Use another name.`,
+            `No guardado: la prueba "${n}" tiene la entrada en un directorio del paquete y solo cambia al subir el paquete (moj upload). Usa otro nombre.`)
+        : T(`Não salvo: o exemplo "${n}" tem a entrada em diretório no pacote; os exemplos deste problema só mudam pelo envio do pacote (moj upload).`,
+            `Not saved: sample "${n}" has its input as a directory in the package; the samples of this problem only change by uploading the package (moj upload).`,
+            `No guardado: el ejemplo "${n}" tiene la entrada en un directorio del paquete; los ejemplos de este problema solo cambian al subir el paquete (moj upload).`), 'error');
+    } else if (e instanceof ApiError && e.code === 'stale_rev') { setMsg(T('Não salvo: o problema mudou desde que você o abriu.', 'Not saved: the problem changed since you opened it.', 'No guardado: el problema cambió desde que lo abriste.'), 'error'); showConflict(e, () => save({ force: true })); }
     else setMsg((e instanceof ApiError ? e.message : T('Falha ao salvar', 'Failed to save', 'Error al guardar')) + (e.code ? ` (${e.code})` : ''), 'error');
   }
   finally { $('save').disabled = false; }

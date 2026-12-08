@@ -124,7 +124,9 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   extensão". E o juiz tem de RODÁ-LA (20/11/2026, `lang_runnable`): linguagem da lista fora da plataforma só passa se o
   PACOTE a traz (`script_langs` do json servível, mojtools gen-problem-json) — senão 400 `lang_unavailable` (a lista
   lfa_regex só tinha `grepe` e quatro problemas não o traziam); teste a mais depois do `lang_allowed`, nunca dentro do
-  `effective_problem_langs` (lá `[]` = todas); índice sem o campo = aceita. Teste: `smoke-submit-pipeline.sh`. —
+  `effective_problem_langs` (lá `[]` = todas); índice sem o campo = aceita. Teste: `smoke-submit-pipeline.sh`. O
+  `not_judgeable:langs` do `/problems/status` usa o MESMO dado (08/12/2026: os só-`mepa` com `scripts/mepa` saíam não
+  julgáveis), mas índice sem o campo = a regra só pelos juízes (lá o aviso é o lado barato); `smoke-problem-judgeable.sh`. —
   pares do jplag, times, clarifications, fila de impressão, fila de revisão, backups. Use o
   helper **`ok_json_slurp <filtro> <nome> <json> [args…]`** (`lib/common.sh`; no filtro o
   valor vira `$<nome>[0]`). Sintoma do estouro, antes da blindagem: **200 com corpo vazio** e
@@ -750,7 +752,8 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   contadas com `find` — a API não tem glob) e carimbam `par_max`/`par_cap`/`slots = G × k_slots`; o calibreitor
   roda uma solução por grupo (mojtools); `smoke-calib-lanes.sh`. **SIMULAÇÃO E SUGESTÃO DO TL (26/10/2026)**:
   `lib/tl-sim.sh` (`TLSIM_JQ`, composto DEPOIS de `CALX_JQ` e `_TL_EFF_DEF` no MESMO jq do `/problems/calib`;
-  `tl_conf_cf` lê o fator, inclusive `"A+B"` = off+cf, a conta do bc do calibreitor) dá `tl_sim` (W servido, linhas
+  `tl_conf_cf` lê o fator, inclusive `"A+B"` = off+cf, a conta do bc do calibreitor — e entre aspas com ESPAÇO,
+  `".05 + 1"`: até 08/12/2026 a regex parava no espaço e lia cf 0,05; o `smoke-tl-sim.sh` usa o bc como oráculo) dá `tl_sim` (W servido, linhas
   por cf do MOJ e por r do Kattis com o TL EFETIVO e as soluções que sairiam erradas/não medidas, o intervalo de cf)
   e `tl_suggest` (códigos); com calibração em voo não calcula (`tl_sim_state: calibrating`; ~160 ms no fixture de
   10 juízes × 30 soluções × 100 testes). A web (`renderTlSim`, aba Limites, "aplicar" só preenche os campos) e o
@@ -2312,6 +2315,18 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   exemplos, prontidão "Sem exemplos"). A linha NÃO entra no tl-checksum (não recalibra). Pacotes antigos:
   `server/bin/sample-flag-migrate.sh [--apply]` (dry-run; põe a linha no COMEÇO do conf, tira o `samples`,
   commita como `moj` e reindexa). Teste: `smoke-sample-flag.sh` + seção SAMPLE=no do `smoke-statement-langs.sh`.
+- **TESTE COM ENTRADA EM DIRETÓRIO** (`tests/input/<nome>/` + `tests/output/<nome>`, lido pelo `run.sh` do pacote;
+  08/12/2026, PDDL/SAS de compiladores#*; formato no `docs/PACOTE.md`): o juiz sempre julgou; o EDIT apagava. O
+  `apply_problem_fields` movia todo `tests/input/*` p/ o staging e só restaurava ARQUIVO — um Salvar do editor (que
+  manda `tests` sempre) apagava os testes do problema. Hoje: só arquivo é substituído (o diretório e a saída dele
+  atravessam `tests`/`examples`, inclusive `tests:[]` e `keep:true`), conteúdo com o nome de um = 409 `test_is_dir`
+  e `examples` com exemplo em diretório = 409 `sample_is_dir`, os dois pelo `pkg_dir_clash` ANTES de escrever; o
+  source os diz em `tests_dirs` (fora de `tests`), e o editor avisa (`#testsDirs`) e os conta no checklist.
+  O `moj push` os pula e avisa (moj-cli `_pairs`; o `--rawfile` num diretório matava o push), e o 409 chega ao editor
+  com `error.name` (frase nos três idiomas). ⚠ `moj clone` não os traz, e `moj upload` de um clone os APAGA (troca o
+  pacote inteiro) — aberto. Mojtools:
+  `validate-problem.sh` pareia com `-e`, `gen-problem-json.sh` conta o diretório. Testes: `smoke-problem-dir-tests.sh`,
+  mojtools `make test-dir-tests`.
 - **SUBMISSÃO DE FUNÇÃO DECLARADA = `FUNCTION_LANGS=c,py` no `conf` do pacote** (2026-09-30, decisão do Ribas: chave
   explícita, nada inferido). Ter `scripts/<lang>/compile.sh` NÃO é o sinal — o slot COMPILE também é ban e OpenMP/MPI,
   em que o aluno escreve o programa inteiro. O `mojtools/gen-problem-json.sh` a serve como `function_langs` (ids
@@ -2397,7 +2412,8 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   no conf = o default do juiz (`ALLOWPARALLELTEST`/`TLERERUN` ausentes = ligados; `STOPWHEN_*`/`SAMENUMA`
   ausentes = desligados); o checkbox mostra o EFETIVO e salvar só escreve a chave quando difere do default
   ou já existia. Antes um `ALLOWPARALLELTEST` ausente aparecia desmarcado e qualquer clique gravava todos
-  os checkboxes como `=y/=n`. Card **🧩 Problemas paralelos** (`CPUNEEDED`, `SAMENUMA`). Teste:
+  os checkboxes como `=y/=n`. Linha com o MESMO valor (aspas à parte) fica byte a byte (`confUpsert`, 08/12/2026:
+  `.05+1` virava `".05+1"` — outro tl-checksum, recalibração a cada Salvar sem ter mexido). Card **🧩 Problemas paralelos** (`CPUNEEDED`, `SAMENUMA`). Teste:
   `smoke-limits-tab.gjs.sh`. **Máquinas** (treino/admin): linha da política global de testes em paralelo
   (`host:"*"`), `P≤` = `parallel_max` por juiz, largura/SMT/nó/hold na célula de slots.
 - **i18n pt/en/es (mecanismo ÚNICO, `shared/i18n.js`; doc + GLOSSÁRIO do espanhol em
