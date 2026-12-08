@@ -759,6 +759,20 @@ pkg_dir_clash(){
   return 0
 }
 
+# pkg_dir_tests_gone <pkgdir> <novo-pacote> — o ENVIO do pacote (/problems/upload) troca tudo: teste com a entrada em
+# DIRETÓRIO que o pacote atual tem e o novo não traz COMO DIRETÓRIO seria apagado. O `moj clone` não traz esses testes
+# (o editor e a CLI não os representam), então um clone enviado de volta os apagaria todos sem ninguém pedir (08/12/2026,
+# compiladores#*-pddl). Ecoa um nome por linha (ordenado); nada a perder = saída vazia. Quem decide é o upload.sh.
+pkg_dir_tests_gone(){
+  local pkg="$1" new="$2" d _ng=0
+  [[ $- == *f* ]] && _ng=1; set +o noglob
+  for d in "$pkg/tests/input"/*; do
+    [[ -d "$d" && ! -L "$d" && ! -d "$new/tests/input/${d##*/}" ]] && printf '%s\n' "${d##*/}"
+  done | LC_ALL=C sort
+  (( _ng )) && set -o noglob
+  return 0
+}
+
 # apply_problem_fields <pkgdir> <body-json-FILE> — materializa no pacote os campos presentes no body.
 #
 # O corpo vem em ARQUIVO, não em variável (read_body_file): um pacote de 84 MB vira ~100 MB de JSON, e

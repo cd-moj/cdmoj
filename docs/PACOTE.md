@@ -294,8 +294,11 @@ que lê o que precisa dele. É o caso dos problemas de PDDL (`domain.pddl` + `pr
   do diretório, e o índice conta o diretório como um teste.
 - O editor web e a CLI **não** editam esse teste. O editor avisa que ele existe, e **Salvar** e
   `moj push` o preservam. Para mudá-lo, mude o pacote e envie de novo (`moj upload`).
-- O `moj clone` **não** traz esse teste. Envie com `moj upload` só uma cópia do pacote que o tenha:
-  o envio troca o pacote inteiro, e um clone enviado assim apaga o teste.
+- O `moj clone` **não** traz esse teste (ele avisa quais ficaram de fora). O envio do pacote
+  (`moj upload`, "⬆ Enviar pacote" no editor) troca o pacote inteiro: um pacote sem esse teste é
+  **recusado** (`dir_tests_dropped`, com os nomes), para um clone não apagá-lo sem ninguém pedir. Envie
+  uma cópia do pacote que o tenha. Para apagar de propósito, confirme: `moj upload --force`, ou
+  "enviar mesmo assim" no editor.
 - Exemplo (`sample*`) é sempre arquivo. Com um exemplo em diretório, o editor não consegue salvar os
   exemplos (o servidor recusa com `sample_is_dir`).
 

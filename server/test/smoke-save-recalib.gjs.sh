@@ -20,7 +20,11 @@ sv="$(ex 'async function save(' 'async function act(')"; up="$(ex 'async functio
 svok=0; grep -q 'const prev = (MODE === .edit.) ? calibSnapshot() : null;' <<<"$sv" \
   && grep -q 'loadValidation().then((cal) => recalibIfOutdated(prev, cal' <<<"$sv" && svok=1
 upok=0; grep -q 'const prev = ID ? calibSnapshot() : null;' <<<"$up" \
-  && grep -q 'recalibIfOutdated(prev, cal, done)' <<<"$up" && [[ "$(grep -o 'after();' <<<"$up" | wc -l)" -eq 2 ]] && upok=1
+  && grep -q 'recalibIfOutdated(prev, cal, done)' <<<"$up" && [[ "$(grep -o 'after();' <<<"$up" | wc -l)" -eq 1 ]] \
+  && grep -qF 'showConflict(e, () => sendUpload({ ...b, force: true }, done, after))' <<<"$up" \
+  && grep -qF 'return sendUpload({ ...b, drop_dir_tests: true }, done, after)' <<<"$up" && upok=1
+# (08/12/2026) o envio é UM caminho: o sendUpload chama o after() no sucesso, e os reenvios (por cima, apagar os testes
+# em diretório) passam por ele — cada reenvio recalibra igual ao envio normal
 { cat <<'JS'
 let ID = 'org#p', CONTEST = 'treino', RUNNING = '', CALIB_LIVE = [], LASTCALIB = null, JUDGES = [];
 const calibRunning = () => CALIB_LIVE.length > 0;

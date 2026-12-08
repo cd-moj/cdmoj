@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:a4288791844f3a218bdb1e4f1de8d1556e89a687 -->
+<!-- i18n-source: PACOTE.md blob:775512e83ee4ac4303e26568c7add4b3a692b74f -->
 # MOJ: the problem package (canonical format)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -305,8 +305,11 @@ what it needs from it. This is the case of the PDDL problems (`domain.pddl` + `p
   contents of the directory, and the index counts the directory as one test.
 - The web editor and the CLI do **not** edit this test. The editor tells you it exists, and **Save**
   and `moj push` keep it. To change it, change the package and upload it again (`moj upload`).
-- `moj clone` does **not** bring this test. Upload with `moj upload` only a copy of the package that
-  has it: the upload replaces the whole package, and a clone uploaded this way deletes the test.
+- `moj clone` does **not** bring this test (it tells you which ones were left out). Uploading the
+  package (`moj upload`, "⬆ Upload package" in the editor) replaces the whole package: a package
+  without this test is **refused** (`dir_tests_dropped`, with the names), so a clone cannot delete it
+  without anyone asking. Upload a copy of the package that has it. To delete it on purpose, confirm:
+  `moj upload --force`, or "upload anyway" in the editor.
 - A sample (`sample*`) is always a file. With a sample that is a directory, the editor cannot save the
   samples (the server refuses with `sample_is_dir`).
 

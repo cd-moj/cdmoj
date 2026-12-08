@@ -8,11 +8,13 @@
 #   · `tests: []` troca os testes-arquivo e preserva os diretórios (e a saída esperada deles);
 #   · keep:true com o nome de um diretório não trunca a saída esperada dele;
 #   · conteúdo com o nome de um diretório = 409 `test_is_dir` ANTES de qualquer escrita (o pacote fica intacto);
-#   · `examples` num pacote com exemplo em diretório = 409 `sample_is_dir`, também sem escrita.
+#   · `examples` num pacote com exemplo em diretório = 409 `sample_is_dir`, também sem escrita;
+#   · o ENVIO do pacote (/problems/upload) que não os traz como diretório (o `moj clone` enviado de volta) = 409
+#     `dir_tests_dropped` sem escrita — nem o `force` da trava de revisão passa; `drop_dir_tests:true` confirma e apaga.
 set -u
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; ROUTER="$ROOT/api/v1/router.sh"
-FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; RUN="$(mktemp -d)"; PROBS="$(mktemp -d)"
-trap 'rm -rf "$FIX" "$SESS" "$RUN" "$PROBS"' EXIT
+FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; RUN="$(mktemp -d)"; PROBS="$(mktemp -d)"; W="$(mktemp -d)"
+trap 'rm -rf "$FIX" "$SESS" "$RUN" "$PROBS" "$W"' EXIT
 source "$(dirname "$(readlink -f "$0")")/fixture.sh"
 export CONTESTSDIR="$FIX" SESSIONDIR="$SESS" RUNDIR="$RUN" MOJ_PROBLEMS_DIR="$PROBS" MOJ_JOBS_SYNC=1
 mkdir -p "$FIX/treino/var"
@@ -93,6 +95,34 @@ ck "409 sample_is_dir (error.name = o exemplo)"             '[[ "$OUT" == *"Stat
 ck "pacote intacto"                                         '[[ "$(psig)" == "$S1" ]]'
 call /problems/edit POST '{"id":"col#pd","conf_text":"SAMPLE=yes\nCALIBRATIONTL=6\n"}'
 ck "edit SEM examples/tests segue passando"                 '[[ "$OUT" == *"Status: 200"* ]] && grep -q CALIBRATIONTL=6 "$P/conf"'
+
+echo "== envio do pacote (upload) =="
+mkpkg; D0="$(dsig)"
+# o que o `moj clone` traz: tudo menos os testes em diretório (e sem .git/.moj-meta.json, que são do servidor)
+clone(){ rm -rf "$W/pd"; cp -a "$P" "$W/pd"; rm -rf "$W/pd/.git" "$W/pd/.moj-meta.json"; }
+tarb(){ (cd "$W" && tar -cf - pd) | base64 -w0; }
+up(){ call /problems/upload POST "$(jq -cn --rawfile t <(tarb) --argjson x "${1:-{\}}" '{id:"col#pd", tar_b64:($t|rtrimstr("\n"))} + $x')"; }
+clone; rm -rf "$W/pd/tests/input/fga" "$W/pd/tests/input/mprime" "$W/pd/tests/output/fga" "$W/pd/tests/output/mprime"
+printf 'Leia de novo.\n\n## Entrada\n\nx\n\n## Saída\n\ny\n' > "$W/pd/docs/enunciado.md"
+S2="$(psig)"; H2="$(git -C "$P" rev-parse HEAD)"
+up
+ck "clone sem os testes em diretório: 409 dir_tests_dropped com os nomes" '[[ "$OUT" == *"Status: 409"* && "$(J .error.code)" == "\"dir_tests_dropped\"" && "$(J .error.dropped)" == "[\"fga\",\"mprime\"]" && "$(J .error.count)" == 2 && "$(J .error.message)" == *mprime* ]]'
+ck "NADA foi escrito (nem o enunciado) nem commitado"       '[[ "$(psig)" == "$S2" && "$(git -C "$P" rev-parse HEAD)" == "$H2" ]]'
+up '{"force":true}'
+ck "o force da trava de revisão NÃO apaga os testes"        '[[ "$OUT" == *"Status: 409"* && "$(J .error.code)" == "\"dir_tests_dropped\"" && "$(psig)" == "$S2" ]]'
+clone; rm -rf "$W/pd/tests/input/fga"; printf 'agora arquivo\n' > "$W/pd/tests/input/fga"
+up
+ck "diretório trocado por arquivo de mesmo nome também conta" '[[ "$OUT" == *"Status: 409"* && "$(J .error.dropped)" == "[\"fga\"]" ]]'
+clone; printf 'Leia de novo.\n\n## Entrada\n\nx\n\n## Saída\n\ny\n' > "$W/pd/docs/enunciado.md"
+up
+ck "pacote COMPLETO (com os diretórios): 200"               '[[ "$OUT" == *"Status: 200"* ]]'
+ck "o envio gravou e os testes em diretório seguem inteiros" '[[ "$(head -1 "$P/docs/enunciado.md")" == "Leia de novo." && "$(dsig)" == "$D0" ]]'
+clone; rm -rf "$W/pd/tests/input/fga" "$W/pd/tests/output/fga"
+up '{"drop_dir_tests":true}'
+ck "drop_dir_tests:true confirma: 200"                       '[[ "$OUT" == *"Status: 200"* ]]'
+ck "fga saiu (entrada e saída), mprime ficou"               '[[ ! -e "$P/tests/input/fga" && ! -e "$P/tests/output/fga" && -f "$P/tests/input/mprime/domain.pddl" && -f "$P/tests/output/mprime" ]]'
+call /problems/upload POST "$(jq -cn --rawfile t <( (cd "$W" && tar -cf - pd) | base64 -w0) '{repo:"col", prob:"novo", tar_b64:($t|rtrimstr("\n"))}')"
+ck "problema NOVO por upload: sem o que perder, 200"        '[[ "$OUT" == *"Status: 200"* && -d "$PROBS/col/novo/tests/input/mprime" ]]'
 
 echo "RESULT: $pass passed, $fail failed"
 (( fail == 0 ))

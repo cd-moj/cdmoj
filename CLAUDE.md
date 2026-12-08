@@ -2323,8 +2323,10 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   e `examples` com exemplo em diretório = 409 `sample_is_dir`, os dois pelo `pkg_dir_clash` ANTES de escrever; o
   source os diz em `tests_dirs` (fora de `tests`), e o editor avisa (`#testsDirs`) e os conta no checklist.
   O `moj push` os pula e avisa (moj-cli `_pairs`; o `--rawfile` num diretório matava o push), e o 409 chega ao editor
-  com `error.name` (frase nos três idiomas). ⚠ `moj clone` não os traz, e `moj upload` de um clone os APAGA (troca o
-  pacote inteiro) — aberto. Mojtools:
+  com `error.name` (frase nos três idiomas). O `moj clone` não os traz (e avisa quais); o ENVIO do pacote
+  (`/problems/upload`) que não os traz como diretório = 409 `dir_tests_dropped` (`error.dropped`/`count`;
+  `pkg_dir_tests_gone`), depois da trava de revisão e antes de gravar — o `force` dela NÃO passa; só
+  `drop_dir_tests:true` (`moj upload --force`, o "enviar mesmo assim" do editor, `sendUpload`). Mojtools:
   `validate-problem.sh` pareia com `-e`, `gen-problem-json.sh` conta o diretório. Testes: `smoke-problem-dir-tests.sh`,
   mojtools `make test-dir-tests`.
 - **SUBMISSÃO DE FUNÇÃO DECLARADA = `FUNCTION_LANGS=c,py` no `conf` do pacote** (2026-09-30, decisão do Ribas: chave

@@ -1653,16 +1653,34 @@ async function uploadTar(file) {
   const prev = ID ? calibSnapshot() : null;
   const done = T('Pacote enviado e recarregado ✓', 'Package uploaded and reloaded ✓', 'Paquete subido y recargado ✓');
   const after = () => loadValidation().then((cal) => recalibIfOutdated(prev, cal, done)).then(ensurePolling, () => {});
+  try { body.tar_b64 = await fileToBase64(file); }
+  catch (e) { setMsg(T('Falha ao ler o arquivo', 'Failed to read the file', 'Error al leer el archivo'), 'error'); return; }
+  await sendUpload(body, done, after);
+}
+// sendUpload — o POST do envio e os dois 409 que pedem uma decisão de quem envia: `stale_rev` (alguém mudou o problema
+// depois que você o abriu → "enviar por cima" = force) e `dir_tests_dropped` (o pacote não traz testes com a entrada em
+// DIRETÓRIO que o problema tem — o clone da CLI não os traz — e o envio os APAGARIA → confirmar = drop_dir_tests)
+async function sendUpload(b, done, after) {
   try {
-    body.tar_b64 = await fileToBase64(file);
-    const j = await apiPost('/problems/upload', body, { contest: CONTEST, auth: true });
+    const j = await apiPost('/problems/upload', b, { contest: CONTEST, auth: true });
     ID = j.id; MODE = 'edit'; history.replaceState({}, '', '?id=' + encodeURIComponent(ID));
     $('prob').disabled = true; $('title').textContent = T('Editar: ', 'Edit: ', 'Editar: ') + ID;
     await loadSource(ID); HIST_LOADED = false; setMsg(done, 'v-ok'); after();
   } catch (e) {
-    if (e instanceof ApiError && e.code === 'stale_rev') {
+    if (e instanceof ApiError && e.code === 'dir_tests_dropped' && !b.drop_dir_tests) {
+      const names = Array.isArray(e.data && e.data.dropped) ? e.data.dropped : [];
+      const n = (e.data && e.data.count) || names.length;
+      const list = names.slice(0, 8).join(', ') + (n > 8 ? ', …' : '');
+      if (confirm(T(`O pacote enviado não traz ${n} teste(s) com a entrada em diretório que o problema tem:\n\n${list}\n\nEnviar assim APAGA esses testes. Enviar mesmo assim?`,
+                    `The uploaded package lacks ${n} test(s) whose input is a directory in this problem:\n\n${list}\n\nUploading it DELETES those tests. Upload anyway?`,
+                    `El paquete subido no trae ${n} prueba(s) con la entrada en un directorio que el problema tiene:\n\n${list}\n\nSubirlo así BORRA esas pruebas. ¿Subir de todos modos?`)))
+        return sendUpload({ ...b, drop_dir_tests: true }, done, after);
+      setMsg(T(`Não enviado: o pacote não traz ${n} teste(s) com a entrada em diretório (${list}). Envie um pacote que os tenha.`,
+               `Not uploaded: the package lacks ${n} test(s) whose input is a directory (${list}). Upload a package that has them.`,
+               `No subido: el paquete no trae ${n} prueba(s) con la entrada en un directorio (${list}). Sube un paquete que las tenga.`), 'error');
+    } else if (e instanceof ApiError && e.code === 'stale_rev' && !b.force) {
       setMsg(T('Não enviado: o problema mudou desde que você o abriu.', 'Not uploaded: the problem changed since you opened it.', 'No subido: el problema cambió desde que lo abriste.'), 'error');
-      showConflict(e, async () => { try { await apiPost('/problems/upload', { ...body, force: true }, { contest: CONTEST, auth: true }); await loadSource(ID); HIST_LOADED = false; setMsg(done, 'v-ok'); after(); } catch (x) { setMsg(x.message || String(x), 'error'); } });
+      showConflict(e, () => sendUpload({ ...b, force: true }, done, after));
     } else setMsg((e instanceof ApiError ? e.message : T('Falha no upload', 'Upload failed', 'Error al subir')) + (e.code ? ` (${e.code})` : ''), 'error');
   }
 }

@@ -1,5 +1,6 @@
-# POST /problems/upload   (Bearer)   body: {id? | repo(=org),prob, tar_b64, base_rev?, force?}
+# POST /problems/upload   (Bearer)   body: {id? | repo(=org),prob, tar_b64, base_rev?, force?, drop_dir_tests?}
 # `base_rev`/`force`: a trava de edição concorrente (ver edit.sh e pkg_rev_guard em lib/problems.sh).
+# `drop_dir_tests`: confirma apagar os testes com entrada em diretório que o pacote enviado não traz (409 dir_tests_dropped).
 # Sobe um .tar(.gz)/.zip do pacote e ATUALIZA TUDO (substitui o conteúdo do problema). Commit LOCAL
 # autorado pelo login (sem Gitea). Novo problema exige permissão de criação. Acesso = membro da org.
 require_method POST
@@ -54,6 +55,17 @@ mkdir -p "$pdir"
 exec {_lkfd}>"$(problem_lockfile "$pdir")"; flock "$_lkfd"; export _PC_LOCK_HELD=1
 _brev="$(jq -r '(.base_rev // "") | tostring' <<<"$body")"; [[ "$_brev" =~ ^[0-9a-f]{0,40}$ ]] || fail 400 "base_rev inválido" "bad_rev"
 pkg_rev_guard "$pdir" "$_brev" "$(jq -r 'if .force == true then 1 else 0 end' <<<"$body")"
+# teste com a entrada em DIRETÓRIO que sumiria (pkg_dir_tests_gone): recusa, a menos que o envio confirme a remoção
+# (`drop_dir_tests:true` = `moj upload --force` / o "enviar mesmo assim" do editor). O `force` da trava de revisão NÃO
+# serve: ele diz "por cima de quem mexeu", não "apague estes testes".
+if [[ "$(jq -r 'if .drop_dir_tests == true then 1 else 0 end' <<<"$body")" != 1 ]]; then
+  _gone="$(pkg_dir_tests_gone "$pdir" "$src")"
+  if [[ -n "$_gone" ]]; then
+    _gn="$(grep -c . <<<"$_gone")"; _gl="$(head -n 5 <<<"$_gone" | paste -sd, - | sed 's/,/, /g')"; (( _gn > 5 )) && _gl+=", …"
+    FAIL_EXTRA="$(jq -Rn '[inputs | select(length > 0)] | {dropped: ., count: length}' <<<"$_gone")" \
+      fail 409 "O pacote enviado não traz $_gn teste(s) com a entrada em diretório que o problema tem ($_gl): o envio os apagaria. Envie um pacote que os tenha, ou confirme a remoção (moj upload --force; numa CLI antiga o --force não confirma: rode moj update antes)" "dir_tests_dropped"
+  fi
+fi
 # O `.moj-meta.json` é ARQUIVO DO SERVIDOR — o cliente não manda nem apaga:
 #  - o `public` só o /problems/set-public escreve (é o único que checa a trava da org). Se viesse do
 #    tar, bastava baixar um problema público, adaptá-lo p/ uma prova numa org privada e dar `moj

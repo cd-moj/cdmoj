@@ -8705,6 +8705,10 @@
                   "force": {
                     "type": "boolean",
                     "description": "Grava por cima mesmo com o rev mudado (moj upload --overwrite)."
+                  },
+                  "drop_dir_tests": {
+                    "type": "boolean",
+                    "description": "Confirma APAGAR os testes com a entrada em diretório (tests/input/<nome>/) que o problema tem e o pacote enviado não traz (moj upload --force). Sem ele => 409 dir_tests_dropped."
                   }
                 },
                 "required": [
@@ -8719,7 +8723,7 @@
             "description": "{id,sha,rev}"
           },
           "409": {
-            "description": "stale_rev: o problema mudou depois do base_rev — {error:{code:\"stale_rev\",message,current_rev,changed_by,changed_at}}; nada gravado"
+            "description": "stale_rev: o problema mudou depois do base_rev — {error:{code:\"stale_rev\",message,current_rev,changed_by,changed_at}}; nada gravado · dir_tests_dropped: o pacote não traz testes com a entrada em diretório que o problema tem — {error:{code,message,dropped:[nomes],count}}; nada gravado; o force não passa, só drop_dir_tests:true"
           }
         }
       }

@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:a4288791844f3a218bdb1e4f1de8d1556e89a687 -->
+<!-- i18n-source: PACOTE.md blob:775512e83ee4ac4303e26568c7add4b3a692b74f -->
 # MOJ: el paquete de problema (formato canónico)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -300,8 +300,11 @@ archivo como siempre. El juez pasa la **ruta del directorio** al `run.sh` del pa
   contenido del directorio, y el índice cuenta el directorio como una prueba.
 - El editor web y la CLI **no** editan esta prueba. El editor avisa que existe, y **Guardar** y
   `moj push` la conservan. Para cambiarla, cambia el paquete y vuelve a subirlo (`moj upload`).
-- `moj clone` **no** trae esta prueba. Sube con `moj upload` solo una copia del paquete que la tenga:
-  la subida reemplaza el paquete entero, y un clon subido así borra la prueba.
+- `moj clone` **no** trae esta prueba (avisa cuáles quedaron fuera). Subir el paquete (`moj upload`,
+  "⬆ Subir paquete" en el editor) reemplaza el paquete entero: un paquete sin esta prueba se
+  **rechaza** (`dir_tests_dropped`, con los nombres), para que un clon no la borre sin que nadie lo
+  pida. Sube una copia del paquete que la tenga. Para borrarla a propósito, confirma:
+  `moj upload --force`, o "subir de todos modos" en el editor.
 - Un ejemplo (`sample*`) es siempre un archivo. Con un ejemplo en un directorio, el editor no puede
   guardar los ejemplos (el servidor lo rechaza con `sample_is_dir`).
 
