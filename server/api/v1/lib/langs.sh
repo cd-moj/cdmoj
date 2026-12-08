@@ -99,6 +99,15 @@ lang_runnable(){
   [[ -z "$sl" || "$sl" == '"?"' ]] && return 0
   jq -e --arg c "$c" 'index($c) != null' >/dev/null 2>&1 <<<"$sl"
 }
+# pkg_script_langs_json <pkgdir> — as linguagens que o PACOTE roda: `scripts/<lang>/` com `compile.sh` (py3/py2 → py).
+# É a regra do build-and-test ("Language not availale") e a MESMA do `script_langs` do mojtools gen-problem-json — mexeu
+# numa, mexa na outra. Lê o PACOTE: é para a autoria (o /problems/test-run), onde o autor testa antes de reindexar; o
+# /submit lê o índice (lang_runnable) — contest e treino nunca abrem o pacote. `-L`: o glob do gen-problem-json segue
+# diretório que é symlink. Saída: array JSON compacto ([] sem nenhuma).
+pkg_script_langs_json(){
+  find -L "$1/scripts" -mindepth 2 -maxdepth 2 -name compile.sh -type f -printf '%h\n' 2>/dev/null \
+    | sed 's#.*/##; s/^py[23]$/py/' | LC_ALL=C sort -u | jq -Rcs 'split("\n") | map(select(length > 0))'
+}
 # lang_unrunnable_fail <ext> — a recusa de quem não passou no lang_runnable (o /submit; a web traduz pelo código)
 lang_unrunnable_fail(){
   FAIL_EXTRA="$(jq -cn --arg l "${1,,}" '{lang:$l}')" \

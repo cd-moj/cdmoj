@@ -8108,7 +8108,7 @@
           "problems"
         ],
         "summary": "Roda UMA solução avulsa NO JUIZ (autoria; fora do history)",
-        "description": "Job real na fila (banda lista-privada, contest sentinela _testrun): mesma jaula e mesmo TL da submissão de aluno, sem tocar history/placar de ninguém. Gate: membro da org (require_problem_edit; 404). Teto SUBMIT_MAX_KB (413 source_too_large); linguagens = PLATAFORMA ∪ languages do pacote (400 lang_not_allowed); máx 3 runs queued por login (429 testrun_busy). Auditado (test-run). Registro em run/testrun/ com TTL de 7 dias.",
+        "description": "Job real na fila (banda lista-privada, contest sentinela _testrun): mesma jaula e mesmo TL da submissão de aluno, sem tocar history/placar de ninguém. Gate: membro da org (require_problem_edit; 404). Teto SUBMIT_MAX_KB (413 source_too_large); linguagens = PLATAFORMA ∪ languages do pacote ∪ as que o pacote roda (scripts/<lang>/compile.sh) (400 lang_not_allowed); máx 3 runs queued por login (429 testrun_busy). Auditado (test-run). Registro em run/testrun/ com TTL de 7 dias.",
         "security": [
           {
             "bearerAuth": []

@@ -15,13 +15,15 @@ mkdir -p "$RUN/tl" "$RUN/secrets" "$SPOOLDIR" "$SPOOLDONEDIR" "$FIX/treino/var"
 printf 'mojw_smoketest' > "$RUN/secrets/worker.token"
 
 NOW="$EPOCHSECONDS"
-echo '{"col":{"members":["autor"],"admins":[],"public_allowed":true,"title":"Col"}}' > "$FIX/treino/var/orgs.json"
+echo '{"col":{"members":["autor","autor2"],"admins":[],"public_allowed":true,"title":"Col"}}' > "$FIX/treino/var/orgs.json"
 P="$PROBS/col/pa"; mkdir -p "$P/sols/good"
 printf 'CALIBRATIONTL=5\n' > "$P/conf"
 printf '{"owner":"autor","public":true,"display_title":"PA"}\n' > "$P/.moj-meta.json"
 printf 'int main(){return 0;}\n' > "$P/sols/good/sol.c"
 fx_user "$FIX/treino" autor s "Autor"
 fx_user "$FIX/treino" outro s "Outro"
+fx_user "$FIX/treino" autor2 s "Autor2"
+printf 'CONTEST=%q\nLOGIN=%q\nUSERFULLNAME=%q\nLOGINAT=%q\n' treino autor2 Autor2 "$NOW" > "$SESS/au2"
 printf 'CONTEST=%q\nLOGIN=%q\nUSERFULLNAME=%q\nLOGINAT=%q\n' treino autor Autor "$NOW" > "$SESS/aut"
 printf 'CONTEST=%q\nLOGIN=%q\nUSERFULLNAME=%q\nLOGINAT=%q\n' treino outro Outro "$NOW" > "$SESS/out"
 
@@ -40,6 +42,43 @@ call /problems/test-run POST aut "" "{\"id\":\"col#pa\",\"filename\":\"a.exe\",\
 ck ".exe recusado (plataforma)"     'grep -q "lang_not_allowed" <<<"$BODY"'
 call /problems/test-run POST aut "" "{\"id\":\"col#pa\",\"filename\":\"a.cc\",\"code_b64\":\"$B64\"}"
 ck ".cc aceito (C++ canônico)"      '! grep -q "lang_not_allowed" <<<"$BODY"'
+
+echo "== linguagem que o PACOTE roda (scripts/<lang>/compile.sh), fora da plataforma e dos languages =="
+# 08/12/2026: o .sas dos compiladores#*-sas era recusado ("não roda na plataforma") com o pacote trazendo scripts/sas.
+# Outro login (autor2): o teto de 3 na fila é por login e a seção do rate abaixo conta os do autor.
+Q="$PROBS/col/pb"; mkdir -p "$Q/sols/good" "$Q/scripts/sas" "$Q/scripts/py3" "$Q/scripts/mepa"
+printf 'CALIBRATIONTL=5\n' > "$Q/conf"
+printf '{"owner":"autor2","public":false,"display_title":"PB"}\n' > "$Q/.moj-meta.json"
+printf '#!/bin/bash\n' > "$Q/scripts/sas/compile.sh"; printf '#!/bin/bash\n' > "$Q/scripts/py3/compile.sh"
+: > "$Q/scripts/mepa/run.sh"                       # sem compile.sh: o build-and-test não roda
+ln -s sas "$Q/scripts/sas2"                        # diretório symlink conta (o glob do gen-problem-json o segue)
+SAS64="$(printf 'begin_version\n3\nend_version\n' | base64 -w0)"
+call /problems/test-run POST au2 "" "{\"id\":\"col#pb\",\"filename\":\"x.sas\",\"code_b64\":\"$SAS64\"}"
+ck ".sas aceito quando o pacote traz scripts/sas/compile.sh" '[[ "$(jq -r .status <<<"$BODY")" == queued ]]'
+R2="$(jq -r '.run // empty' <<<"$BODY")"; J2="$(ls "$RUN"/queue/040-lista-privada/*_"$R2".json 2>/dev/null | head -1)"
+ck "o job leva a linguagem SAS"     '[[ -n "$J2" && "$(jq -r .lang "$J2")" == SAS ]]'
+call /problems/test-run POST au2 "" "{\"id\":\"col#pb\",\"filename\":\"x.sas2\",\"code_b64\":\"$SAS64\"}"
+ck "diretório symlink com compile.sh conta" '[[ "$(jq -r .status <<<"$BODY")" == queued ]]'
+call /problems/test-run POST au2 "" "{\"id\":\"col#pb\",\"filename\":\"x.mepa\",\"code_b64\":\"$SAS64\"}"
+ck "scripts/<lang> sem compile.sh não conta" 'grep -q "lang_not_allowed" <<<"$BODY"'
+ck "a recusa lista o sas e o sas2 entre as aceitas" '[[ "$(jq -r .error.message <<<"$BODY")" == *"sas, sas2"* ]]'
+call /problems/test-run POST aut "" "{\"id\":\"col#pa\",\"filename\":\"x.sas\",\"code_b64\":\"$SAS64\"}"
+ck "pacote sem scripts/sas: .sas recusado" 'grep -q "lang_not_allowed" <<<"$BODY"'
+source "$ROOT/api/v1/lib/langs.sh"
+ck "py3/py2 viram py; sem scripts/ = []" '[[ "$(pkg_script_langs_json "$Q")" == '"'"'["py","sas","sas2"]'"'"' && "$(pkg_script_langs_json "$P")" == "[]" ]]'
+# a MESMA regra do `script_langs` do mojtools gen-problem-json (o trecho dele, rodado sobre o mesmo pacote)
+: "${MOJTOOLS_DIR:=$(cd "$ROOT/../../mojtools" 2>/dev/null && pwd)}"
+GPJ="${MOJTOOLS_DIR:+$MOJTOOLS_DIR/gen-problem-json.sh}"
+if [[ -n "$GPJ" && -f "$GPJ" ]]; then
+  SNIP="$(sed -n '/^script_langs="\$(for _d in/,/^\[\[ -n "\$script_langs" \]\]/p' "$GPJ")"
+  BODY="$SNIP"
+  ck "o trecho do gen-problem-json foi achado" '[[ "$(grep -c . <<<"$SNIP")" -ge 4 ]]'
+  for pk in "$Q" "$P"; do
+    G="$(PKG="$pk" bash -c "$SNIP"'
+printf %s "$script_langs"')"; BODY="gen=$G nosso=$(pkg_script_langs_json "$pk")"
+    ck "mesma lista que o gen-problem-json (${pk##*/})" '[[ "$G" == "$(pkg_script_langs_json "$pk")" ]]'
+  done
+else echo "  (sem o mojtools ao lado: paridade com o gen-problem-json pulada)"; fi
 
 echo "== POST: registro + job na banda lista-privada com sentinela _testrun =="
 call /problems/test-run POST aut "" "{\"id\":\"col#pa\",\"filename\":\"a.c\",\"code_b64\":\"$B64\"}"

@@ -126,7 +126,9 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   lfa_regex só tinha `grepe` e quatro problemas não o traziam); teste a mais depois do `lang_allowed`, nunca dentro do
   `effective_problem_langs` (lá `[]` = todas); índice sem o campo = aceita. Teste: `smoke-submit-pipeline.sh`. O
   `not_judgeable:langs` do `/problems/status` usa o MESMO dado (08/12/2026: os só-`mepa` com `scripts/mepa` saíam não
-  julgáveis), mas índice sem o campo = a regra só pelos juízes (lá o aviso é o lado barato); `smoke-problem-judgeable.sh`. —
+  julgáveis), mas índice sem o campo = a regra só pelos juízes (lá o aviso é o lado barato); `smoke-problem-judgeable.sh`. O
+  `/problems/test-run` (autoria) aceita também o que o PACOTE roda, lido do próprio pacote (`pkg_script_langs_json`, cópia
+  da regra do gen-problem-json; 08/12/2026: recusava o `.sas` dos compiladores#*-sas); `smoke-testrun.sh` confere a paridade. —
   pares do jplag, times, clarifications, fila de impressão, fila de revisão, backups. Use o
   helper **`ok_json_slurp <filtro> <nome> <json> [args…]`** (`lib/common.sh`; no filtro o
   valor vira `$<nome>[0]`). Sintoma do estouro, antes da blindagem: **200 com corpo vazio** e

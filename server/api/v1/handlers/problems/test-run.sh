@@ -47,16 +47,18 @@ if [[ "${REQUEST_METHOD:-GET}" == POST ]]; then
     fail 413 "Fonte muito grande (máx ${SUBMIT_MAX_KB} KB)" "source_too_large"
   fi
 
-  # linguagem: extensão canonicalizada; aceitas = PLATAFORMA ∪ declaradas do PACOTE
-  # (autoria: o dono testa qualquer linguagem que a plataforma rode + as exóticas do pacote,
-  # independente da whitelist de submissão do problema)
+  # linguagem: extensão canonicalizada; aceitas = PLATAFORMA ∪ `languages` do pacote ∪ as que o PACOTE RODA
+  # (`scripts/<lang>/compile.sh`, pkg_script_langs_json — 08/12/2026: o `.sas` dos compiladores#*-sas era recusado com
+  # o pacote trazendo scripts/sas). Autoria: o dono testa qualquer linguagem que rode, independente da whitelist de
+  # submissão do problema
   source "$_DIR/lib/langs.sh"
   ext="${filename##*.}"
   if [[ "$ext" == "$filename" || -z "$ext" ]]; then FILETYPE="TXT"
   else FILETYPE="$(lang_canon_ext "$ext" | tr '[:lower:]' '[:upper:]')"; fi   # .cc/.cxx/.c++ -> CPP
   pkg_langs="$(jq -c '.languages // []' "$pkg/.moj-meta.json" 2>/dev/null)"
   [[ -n "$pkg_langs" ]] || pkg_langs='[]'
-  allowed="$(jq -cn --argjson a "$(platform_langs_json)" --argjson b "$pkg_langs" '($a + $b) | unique')"
+  pkg_slangs="$(pkg_script_langs_json "$pkg")"; [[ -n "$pkg_slangs" ]] || pkg_slangs='[]'
+  allowed="$(jq -cn --argjson a "$(platform_langs_json)" --argjson b "$pkg_langs" --argjson c "$pkg_slangs" '($a + $b + $c) | unique')"
   if ! lang_allowed "$allowed" "$FILETYPE"; then
     fail 400 "Linguagem .${ext,,} não roda na plataforma (aceitas: $(jq -r 'join(", ")' <<<"$allowed"))" "lang_not_allowed"
   fi
