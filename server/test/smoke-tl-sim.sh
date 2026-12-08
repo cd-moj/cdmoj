@@ -131,11 +131,14 @@ source "$ROOT/api/v1/lib/tl-sim.sh"
 bcref(){ ( declare -A TLMOD; source "$1/conf" 2>/dev/null; TLMULT=1.35; [[ -n "${TLMOD[calibrafactor]:-}" ]] && TLMULT=${TLMOD[calibrafactor]}
            echo "$TLMULT * $2 + 0.02" | bc -l ) }
 ours(){ tl_conf_cf "$1" | jq -r --argjson w "$2" '(.off + .cf * $w + 0.02)'; }
-CF="$(mktemp -d)"; W0=0.39
+# a IMAGEM do servidor não tem `bc` (ele mora na jaula dos juízes): lá vale a tabela que o bc deu, na ordem dos casos
+BCFIX=(.5465 .46 2.215 2.059 .46 .605 .80 1.19 1.30 .5465); command -v bc >/dev/null || echo "  (sem bc: os valores do bc vêm da tabela)"
+CF="$(mktemp -d)"; W0=0.39; k=0
 for c in 'TLMOD[calibrafactor]=1.35' 'TLMOD[calibrafactor]=".05 + 1"' 'TLMOD[calibrafactor]="2 + 0.5"' "TLMOD[calibrafactor]='2 + 0.1'" \
          'TLMOD[calibrafactor]=.05+1' 'TLMOD[calibrafactor]="1.5" # comentário' 'TLMOD[calibrafactor]=2  # c' '  TLMOD[calibrafactor]="3"' \
          $'TLMOD[calibrafactor]=9\nTLMOD[calibrafactor]=" 0.5 +2 "' 'CALIBRATIONTL=5'; do
-  printf '%s\n' "$c" > "$CF/conf"; r="$(bcref "$CF" "$W0")"; o="$(ours "$CF" "$W0")"
+  printf '%s\n' "$c" > "$CF/conf"; o="$(ours "$CF" "$W0")"
+  if command -v bc >/dev/null; then r="$(bcref "$CF" "$W0")"; else r="${BCFIX[k]}"; fi; k=$((k+1))
   DBG="conf=[$c] bc=$r nosso=$o ($(tl_conf_cf "$CF"))"
   ck "TL igual ao do bc: ${c//$'\n'/ ⏎ }" 'awk -v a="$r" -v b="$o" "BEGIN{d=a-b; if(d<0)d=-d; exit !(a != \"\" && b != \"\" && d < 1e-9)}"'
 done
