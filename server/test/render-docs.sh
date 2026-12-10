@@ -32,6 +32,8 @@ done
 
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 export CONTESTSDIR="$FIX" _DIR="$ROOT/api/v1" SESSION_LOGIN=render.admin
+# run/ isolado: nunca o do checkout nem o da imagem (roda copiado sozinho, sem o test/fixture.sh ao lado)
+export RUNDIR="$FIX/run"
 NOW="$EPOCHSECONDS"
 C="$FIX/rd"; mkdir -p "$C/docs" "$C/enunciados" "$C/var"
 { printf 'CONTEST_ID=rd\nCONTEST_NAME=Prova\\ de\\ Renderização\nCONTEST_TYPE=icpc\n'

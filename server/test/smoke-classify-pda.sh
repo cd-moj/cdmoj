@@ -8,6 +8,7 @@
 #   regra geral · reserva · lista de espera com e sem a regra geral · preassigned/exclude · recusa por código ·
 #   --check · exatidão inteira (--geo) · e o handler (estágio pda + chip, promote_next, reserva cheia).
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; trap 'rm -rf "$FIX" "$SESS"' EXIT
 export CONTESTSDIR="$FIX"

@@ -6,6 +6,7 @@
 #   3. sem o flag (ou removido), volta a contar nos dois;
 #   4. desabilitado (senha !) SEM o flag continua no placar (disable ≠ DSQ).
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 export CONTESTSDIR="$FIX"

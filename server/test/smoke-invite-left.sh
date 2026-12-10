@@ -4,6 +4,7 @@
 # ~168 h". Agora, de 24 h para cima, vêm os dias ("~1 dia e 6 h", "~7 dias"), no idioma de cada parte da DM — e a
 # parte em espanhol não recebe mais o texto feito p/ o inglês.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 export CONTESTSDIR="$FIX"

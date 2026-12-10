@@ -4,6 +4,16 @@
 # smoke-warm-auto.sh o liga (com run/ isolado).
 # o log do embrulho do jq (lib/jq-safe.sh) de teste nunca vai ao run/ de verdade do checkout
 : "${JQ_SAFE_LOG:=${TMPDIR:-/tmp}/moj-test-jq-errors.log}"; export JQ_SAFE_LOG
+# O run/ também não (08/12/2026): o common.conf aponta o RUNDIR para o run/ do checkout, e o smoke que chama o router
+# sem exportar o seu gravava lá — um alerta de grupo no outbox a cada smoke-admin, run/team-host/, run/tl/col#p*.cks.
+# Sem RUNDIR no ambiente, cada processo ganha um run/ vazio só seu; quem exporta o próprio (antes ou depois de
+# sourcear isto) continua mandando. A limpeza é da próxima execução (o `trap EXIT` é do smoke, que o sobrescreve).
+if [[ -z "${RUNDIR:-}" ]]; then
+  _fx_rb="${TMPDIR:-/tmp}/moj-test-run"; mkdir -p "$_fx_rb" 2>/dev/null
+  find "$_fx_rb" -mindepth 1 -maxdepth 1 -mmin +720 -exec rm -rf {} + 2>/dev/null
+  RUNDIR="$(mktemp -d "$_fx_rb/run.XXXXXX")" || { echo "fixture.sh: sem diretório temporário p/ o RUNDIR" >&2; exit 1; }
+  export RUNDIR; unset _fx_rb
+fi
 export AUTO_WARM_JUDGES="${AUTO_WARM_JUDGES:-0}"
 # TIME SÓ PELO SUBDOMÍNIO (lib/team-host.sh) DESLIGADO nos testes: eles chamam o router sem CONTEST_HOST. Só o
 # smoke-team-host.sh (e o caso do porteiro) o liga.

@@ -10,6 +10,7 @@ set -u
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 export CONTESTSDIR="$FIX"
+export RUNDIR="$FIX/run"   # nunca o run/ do checkout (o login de time grava o carimbo do run/team-host/)
 C="$FIX/cb"; mkdir -p "$C/var" "$C/enunciados"
 NOW=$(date +%s); T0=$(( NOW - 7200 ))
 { printf 'CONTEST_ID=cb\nCONTEST_MODULES=sedes,maquinas,baloes,coortes,inscricoes\nCONTEST_TYPE=icpc\nCONTEST_NAME=Classify\n'

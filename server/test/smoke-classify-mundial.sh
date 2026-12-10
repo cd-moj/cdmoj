@@ -4,6 +4,7 @@
 # vira vaga do geral (ou não, com region_slot_unfilled:none), prêmios informativos com empate que estica a medalha,
 # exclude/preassigned, N_WF ausente, --check e o estágio no handler (chip "Mundial").
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; trap 'rm -rf "$FIX" "$SESS"' EXIT
 export CONTESTSDIR="$FIX"

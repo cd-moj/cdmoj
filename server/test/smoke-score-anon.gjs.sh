@@ -4,6 +4,7 @@
 # da organização). Monta um placar de verdade pelo build.sh, compara os dois e renderiza o agregado do servidor com o
 # `renderAnon` (DOM falso). Sem gjs: pula (rc 0).
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 command -v gjs >/dev/null 2>&1 || { echo "score-anon: gjs ausente — pulando"; exit 0; }
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; WEB="$ROOT/../web"
 F="$(mktemp -d)"; trap 'rm -rf "$F"' EXIT

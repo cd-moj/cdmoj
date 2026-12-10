@@ -4,6 +4,7 @@
 # nesse motor, recusa passar de `slots` (409 slots_full), o desfazer libera a vaga, o "atualizar placar" (re-apply)
 # mantém as promoções, e a próxima fase (nome/chip) chega ao placar público.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; trap 'rm -rf "$FIX" "$SESS"' EXIT
 export CONTESTSDIR="$FIX"

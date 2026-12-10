@@ -9,6 +9,7 @@
 #   • rg_site_of / rg_members / rg_nodes;
 #   • builds concorrentes com o temporário em outro sistema de arquivos não colidem (o 500 de 21/11/2026).
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 TD="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"; ROOT="$TD/.."
 command -v gawk >/dev/null 2>&1 || { echo "regions-lib: gawk ausente — FALHA"; exit 1; }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT

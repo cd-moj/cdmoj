@@ -6,6 +6,7 @@
 # by_regex, override por sede, captura no login, fallback/legado e mode:off — e que o resolvedor
 # em LOTE (usado pelo painel de Máquinas) concorda com o individual (usado no login).
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 export CONTESTSDIR="$TMP/contests"

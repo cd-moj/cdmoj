@@ -5,6 +5,7 @@
 # "Resposta inválida do servidor" (200 com corpo vazio). As DUAS armadilhas documentadas
 # da casa juntas. Agora sai por ok_json_slurp; este teste fixa o caso oversized.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; ROUTER="$ROOT/api/v1/router.sh"
 FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; trap 'rm -rf "$FIX" "$SESS"' EXIT
 C="$FIX/mx"; mkdir -p "$C/var" "$C/users"

@@ -16,6 +16,7 @@
 # Nada disso tinha teste: o `smoke-contest-staff.sh` fabrica o meta à mão com `"pages":1` e nunca
 # cria um `.src`. Este arquivo fecha o buraco pelos DOIS lados — a conversão e o cache.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"          # .../server
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 pass=0; fail=0

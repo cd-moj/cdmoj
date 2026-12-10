@@ -29,8 +29,8 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   (todas as requisições de um worker compartilham `$$`); (3) `( . router.sh )` é o que
   contém `fail`/`trap EXIT`/`exec 9>lock`/`set +o noglob` — handler NUNCA assume processo
   novo por requisição; (4) fds de coproc não sobrevivem a subshell — dup p/ fd fixo (ver
-  smoke-molde.sh). Testes: `smoke-molde.sh` (protocolo+isolamento), `molde-diff.sh`
-  (diferencial fcgiwrap×molde na migração). `MOLDE_WORKERS` (default 8) e `MOLDE_DISABLE=1`
+  smoke-molde.sh). Teste: `smoke-molde.sh` (protocolo+isolamento). Na migração de rota, a ferramenta
+  `server/bin/molde-diff.sh` (diferencial fcgiwrap×molde contra o servidor vivo: `capture` antes e depois, `compare`). `MOLDE_WORKERS` (default 8) e `MOLDE_DISABLE=1`
   no env do container.
 - **PORTEIRO (caminho rápido Python das rotas quentes de LEITURA, 2026-08-28)**:
   `server/porteiro/moj-porteiro.py` (stdlib puro, FastCGI próprio, prefork) serve em ~1-3 ms e
@@ -54,7 +54,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   lista, congelado×completo, anônimo×nominal) — mudou a regra no handler/lib bash ⇒ mude no porteiro E rode
   `smoke-porteiro.sh` (25 asserções: variantes + declines + computadas, com cliente FCGI
   embutido) e o
-  diferencial (`molde-diff.sh`). Rota liga/desliga por `server/bin/molde-route.sh add|rm
+  diferencial (`server/bin/molde-diff.sh`). Rota liga/desliga por `server/bin/molde-route.sh add|rm
   <rota> [porteiro|molde]` (default porteiro). `PORTEIRO_WORKERS` (16) e `PORTEIRO_DISABLE=1`
   no env. `--selftest` roda no build da imagem.
 - Handler típico: `require_method POST`; `require_auth`; `body="$(read_body)"`; valida com
@@ -2528,6 +2528,12 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   `TREINO_JSONS`, `MOJ_TL_STORE` para não tocar no real).
 - Em dev sem sandbox real (`fbwrap`, no-op do firejail), `validate-problem.sh` **defere** a
   execução das soluções para a calibração no juiz — não é bug.
+- **Smoke nunca escreve nos dados do checkout** (`run/`, `contests/`, `moj-problems/`): o `etc/common.conf` aponta o
+  `RUNDIR` para o `run/` de verdade. O `test/fixture.sh` dá a cada processo um `RUNDIR` temporário quando o ambiente não
+  traz um (08/12/2026: o smoke-admin punha um alerta "TRAVOU" no outbox do dev a cada execução, e outros gravavam
+  `run/team-host/`, `run/tl/col#p*.cks` e o log de atividade do treino real); smoke que não sourceia a fixture exporta
+  o seu (`RUNDIR="$FIX/run"`). Conferir: rode a suíte e `find run contests moj-problems -newermt @<início>` — vazio.
+  Não há `inotifywait` nesta máquina.
 
 ## Convenções
 

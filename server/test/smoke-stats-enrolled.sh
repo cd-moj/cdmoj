@@ -7,6 +7,7 @@
 #      regions.json sai marcada (recorte sobreposto — não soma com as sedes);
 #   4. conta de papel (.admin) NÃO conta como inscrita.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 export CONTESTSDIR="$FIX"

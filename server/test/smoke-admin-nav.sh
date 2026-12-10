@@ -12,6 +12,7 @@
 #      (o do esqueleto/erro inicial — regra do auto-refresh em lugar).
 # Precisa de gjs p/ (3)-(5); sem ele essas partes são puladas (o resto é bash+python3).
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; W="$ROOT/../web"; A="$W/contest/admin"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 pass=0; fail=0; ck(){ if eval "$2"; then echo "  ok: $1"; ((pass++)); else echo "  FAIL: $1 :: ${3:-}"; ((fail++)); fi; }

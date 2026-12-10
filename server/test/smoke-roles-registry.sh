@@ -8,6 +8,7 @@
 #     lista com 3+ sufixos de papel — `*.admin|*.judge|…`, `\.(admin|judge|…)`, `endswith((".staff", …))`. É assim
 #     que a lista de 7 sufixos virou 76 cópias divergentes. Use ROLE_RE / role_* / roles.js. Comentário não conta.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
 pass=0; fail=0
 ck(){ if eval "$2"; then echo "  ok: $1"; ((pass++)); else echo "  FAIL: $1 ${3:-}"; ((fail++)); fi; }

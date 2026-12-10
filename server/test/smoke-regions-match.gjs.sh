@@ -12,6 +12,7 @@
 #   • o normalizador de regex dá o mesmo {re, err} nos dois lados numa lista adversarial.
 # MOJ_REGIONS_EXTRA=<dir com *.json> acrescenta árvores reais (ex.: as de produção) sem versioná-las.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 command -v gjs >/dev/null 2>&1 || { echo "regions-match: gjs ausente — pulando"; exit 0; }
 command -v gawk >/dev/null 2>&1 || { echo "regions-match: gawk ausente — FALHA"; exit 1; }
 TD="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"; ROOT="$TD/.."; WEB="$ROOT/../web"

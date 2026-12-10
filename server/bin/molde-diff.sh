@@ -1,5 +1,7 @@
 #!/bin/bash
-# molde-diff.sh — diferencial fcgiwrap × molde para a migração de rota (fase 4 do plano).
+# molde-diff.sh — diferencial fcgiwrap × molde para a migração de rota (fase 4 do plano). Ferramenta de operação, não
+# teste da suíte: fala com um servidor vivo (mora em server/bin desde 08/12/2026; em server/test a suíte a rodava sem
+# argumentos e ela "falhava" sempre).
 #   molde-diff.sh capture <dir> <base-url> <token> [rota...]
 #   molde-diff.sh compare <dir-antes> <dir-depois>
 # Uso: `capture` ANTES de ligar a rota no molde (baseline fcgiwrap) e DE NOVO depois

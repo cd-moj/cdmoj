@@ -4,6 +4,7 @@
 # (= web/moj.build); CLI ANTIGA (UA curl/* + Bearer, sem marcador) vira "legacy" e ganha a dica
 # "rode moj update" NA error.message (é o que ela imprime). Navegador e curl cru: nada.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 cd "$(dirname "$0")"; ROUTER="$(pwd)/../api/v1/router.sh"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; mkdir -p "$T/c" "$T/s"
 # a referência do teste é PRÓPRIA: o web/moj.build é artefato por checkout (gerado pelo `make cli-dist`, fora do git)

@@ -6,6 +6,7 @@
 # awk — o gêmeo servidor da regra do score-icpc.js) + convidado sem posição no meio do
 # grupo (não desloca ninguém).
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 export CONTESTSDIR="$FIX"

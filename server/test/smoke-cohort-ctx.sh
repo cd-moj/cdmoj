@@ -9,6 +9,7 @@
 #
 # Divergir aqui não é detalhe: a visão de coorte decide QUAL PLACAR o competidor vê.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 export CONTESTSDIR="$FIX"; C="$FIX/co"; mkdir -p "$C/users"

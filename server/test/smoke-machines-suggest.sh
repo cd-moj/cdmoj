@@ -6,6 +6,7 @@
 # das imagens cortado num separador; imagem única ⇒ "MLinux/<imagem>/"; navegadores comuns ⇒ maior substring comum;
 # e o tempo com 60 UAs únicos.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; ROUTER="$ROOT/api/v1/router.sh"
 FIX="$(mktemp -d)"; SESS="$(mktemp -d)"; trap 'rm -rf "$FIX" "$SESS"' EXIT
 C="$FIX/ms"; mkdir -p "$C/var" "$C/users/ms.admin"; NOW=$EPOCHSECONDS

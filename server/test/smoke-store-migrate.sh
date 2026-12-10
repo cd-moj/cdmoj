@@ -4,6 +4,7 @@
 # Verifica contas (com .team), canonicalização do probid, roteamento de arquivos, metrics,
 # publicação em CONTESTSDIR e os placares icpc/obi (frozen × full) gerados dos metrics.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # .../server
 FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
 FROM="$FIX/legado"; TARGET="$FIX/contests"

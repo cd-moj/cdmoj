@@ -5,6 +5,7 @@
 # e .cstaff com region:<nó interno> que passa a ver MAIS (etiquetas com senha). E numa árvore em que nada
 # muda (sede gravada em tudo), a auditoria diz zero.
 set -u
+source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 TD="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"; AUD="$TD/../bin/regions-audit.sh"
 command -v gawk >/dev/null 2>&1 || { echo "regions-audit: gawk ausente — FALHA"; exit 1; }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; export CONTESTSDIR="$T"
