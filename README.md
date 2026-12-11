@@ -70,3 +70,7 @@ Os handlers são `source`ados por requisição e `web/` é estático — editar 
 Commits em PT, presente, prefixados pelo componente (`problemas:`, `julgamento:`, `deploy:` …);
 rodapé só `Co-Authored-By:`. **Doc junto com o código** (rota/campo → `docs/API.md` +
 `web/api/openapi.json`; arquitetura → `docs/OVERVIEW.md`/`FLOW.md`). Ver `CLAUDE.md`.
+
+## Licença
+
+GNU General Public License, versão 2 (GPL-2.0-only). O texto completo está em [LICENSE](LICENSE).
