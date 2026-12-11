@@ -4166,7 +4166,9 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{1,59}$",
+                    "description": "Vira o subdomínio <id>.moj…: 2 a 60 caracteres (DNS ≤ 63; o evento do Animeitor nasce moj-<id>, teto 64). Ausente = gerado do nome. Fora da regra = 422 id_invalid."
                   },
                   "name": {
                     "type": "string"

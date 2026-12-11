@@ -233,4 +233,21 @@ mkdir -p "$FIX/legacy"; printf 'CONTEST_ID=legacy\n' > "$FIX/legacy/conf"
 call /treino/admin/contest-remove POST '{"contest":"legacy"}' adm
 ck "não remove legado 403"  '[[ "$OUT" == *"Status: 403"* ]]'
 
+echo "== id até 60 caracteres (DNS ≤ 63, evento do Animeitor moj-<id> ≤ 64; era 49 — relato do Daniel Saad, 11/12/2026) =="
+for idl in saad_ifb_tg_2026_2_prova_3_segunda_chamada_parte_1 "$(printf 'a%.0s' {1..60})"; do
+  call /treino/contest-create/create POST "{\"id\":\"$idl\",\"name\":\"Longo\",\"mode\":\"icpc\",\"end\":$FUT,\"problems\":[{\"bank_id\":\"bankprob\",\"name\":\"B1\",\"letter\":\"A\"}]}" reg
+  ck "id de ${#idl} caracteres criado" '[[ "$(jq -r .contest_id <<<"$BODY")" == "$idl" && -f "$FIX/$idl/conf" ]]'
+done
+idl="$(printf 'b%.0s' {1..61})"
+call /treino/contest-create/create POST "{\"id\":\"$idl\",\"name\":\"Longo\",\"mode\":\"icpc\",\"end\":$FUT,\"problems\":[{\"bank_id\":\"bankprob\",\"name\":\"B1\",\"letter\":\"A\"}]}" reg
+ck "id de 61 caracteres → 422 id_invalid, diz o teto" '[[ "$(jq -r .error.code <<<"$BODY")" == id_invalid && "$(jq -r .error.message <<<"$BODY")" == *60* && ! -d "$FIX/$idl" ]]'
+call /treino/contest-create/create POST "{\"id\":\"x\",\"name\":\"Curto\",\"mode\":\"icpc\",\"end\":$FUT,\"problems\":[{\"bank_id\":\"bankprob\",\"name\":\"B1\",\"letter\":\"A\"}]}" reg
+ck "id de 1 caractere → 422 id_invalid" '[[ "$(jq -r .error.code <<<"$BODY")" == id_invalid && ! -d "$FIX/x" ]]'
+rs="$(grep -oE "\\^\\[a-z0-9\\]\\[a-z0-9_-\\]\\{1,[0-9]+\\}\\$" "$ROOT/api/v1/lib/contest-create.sh" | head -1)"
+rw="$(grep -oE "CONTEST_ID = /[^/]+/" "$ROOT/../web/shared/contest-host.js" | sed -E 's#CONTEST_ID = /(.*)/#\1#')"
+ck "a regra do id é a MESMA no servidor e no assistente ($rs)" '[[ -n "$rs" && "$rs" == "$rw" ]]'
+nm="$(printf 'Nome muito comprido %.0s' {1..6})"
+call /treino/contest-create/create POST "{\"name\":\"$nm\",\"mode\":\"icpc\",\"end\":$FUT,\"problems\":[{\"bank_id\":\"bankprob\",\"name\":\"B1\",\"letter\":\"A\"}]}" reg
+ck "id gerado do nome longo cabe (≤60, sem - no fim)" 'g="$(jq -r .contest_id <<<"$BODY")"; [[ ${#g} -le 60 && ${#g} -gt 49 && "$g" != *- && -f "$FIX/$g/conf" ]]'
+
 echo ""; echo "RESULT: $pass passed, $fail failed"; exit $(( fail>0?1:0 ))

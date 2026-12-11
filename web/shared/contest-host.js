@@ -6,6 +6,9 @@
 
 // o id que pode ser rótulo de DNS sob o certificado curinga — a MESMA regra do th_subdomainable (lib/team-host.sh)
 export const SUBDOMAINABLE = /^[a-z0-9][a-z0-9_-]{0,62}$/;
+// o id que a CRIAÇÃO aceita (cc_create, lib/contest-create.sh, onde está o porquê do teto): 2 a 60 caracteres — o
+// assistente o confere no passo 1 (até 11/12/2026 o servidor parava em 49 e só o último passo dizia)
+export const CONTEST_ID = /^[a-z0-9][a-z0-9_-]{1,59}$/;
 
 // contestHostOf(hostname) → o id do contest do subdomínio, ou null no site principal / IP / localhost
 export function contestHostOf(hostname) {

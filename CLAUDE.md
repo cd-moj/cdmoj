@@ -189,7 +189,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   caminho feliz: `_bearer_token_to` (nameref — o `$(_bearer_token)` era um fork por requisição) e `_sess_peek`
   (`source` numa função com os campos LOCAIS: campo novo de sessão entra lá também). Isentos: papel, treino e id que
   não vira rótulo (`th_subdomainable` = `^[a-z0-9][a-z0-9_-]{0,62}$`, a MESMA regex do `SUBDOMAINABLE` do
-  `web/shared/contest-host.js` — a criação passou a recusar `.` no id). `TEAM_HOST_LOCK` (common.conf: 1 | observe |
+  `web/shared/contest-host.js` — a criação passou a recusar `.` no id e, desde 11/12/2026, aceita 2 a 60 caracteres: DNS ≤ 63 e o evento do Animeitor `moj-<id>` ≤ 64; a cópia `CONTEST_ID` do mesmo arquivo é o que o assistente confere no passo 1). `TEAM_HOST_LOCK` (common.conf: 1 | observe |
   0; o `test/fixture.sh` exporta 0 — teste novo de rota de time liga com `CONTEST_HOST`) + override sem restart
   `run/team-host-lock` (0 | observe; só afrouxa). Audit `team-host-block`/`-observe` (teto 5 min por login+via) →
   Anomalias `kind:"team_host"`. Espelho no porteiro (declina). Front: a página de contest aberta no site principal

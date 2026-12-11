@@ -378,11 +378,15 @@ cc_create(){
   local id; id="$(jq -r '.id // ""' <<<"$spec")"
   if [[ -z "$id" ]]; then
     id="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed -E 's/^-+|-+$//g')"
-    [[ -n "$id" ]] || id="contest"; id="${id:0:48}"; id="$(printf '%s' "$id" | sed -E 's/-+$//')"
+    [[ -n "$id" ]] || id="contest"; id="${id:0:60}"; id="$(printf '%s' "$id" | sed -E 's/-+$//')"
   fi
   # sem PONTO (16/10/2026): o id vira o subdomínio <id>.moj… e os times só entram por ele (lib/team-host.sh) — com
-  # ponto seriam dois rótulos, fora do certificado curinga
-  [[ "$id" =~ ^[a-z0-9][a-z0-9_-]{1,48}$ ]] || fail 422 "id inválido (use a-z, 0-9, _ -)" "id_invalid"
+  # ponto seriam dois rótulos, fora do certificado curinga. ATÉ 60 CARACTERES (11/12/2026; era 49 sem motivo, e o
+  # assistente só dizia no último passo — relato do Daniel Saad). O teto sai dos limites reais por onde o id passa:
+  # rótulo de DNS ≤ 63 (o `th_subdomainable`); o evento do Animeitor nasce `moj-<id>` e o nome tem teto de 64
+  # (`an_name_ok`) ⇒ 60; e o nome de arquivo do spool (`<id>:<epoch>:<hash>:<login>:submit:<problema>:<ext>`, ≤ 255)
+  # fica em ~175 com os maiores login e problema reais. O web/shared/contest-host.js tem a cópia (CONTEST_ID).
+  [[ "$id" =~ ^[a-z0-9][a-z0-9_-]{1,59}$ ]] || fail 422 "id inválido: use a-z, 0-9, _ e -, com 2 a 60 caracteres" "id_invalid"
   case "$id" in treino|admin|api|www|status|docs|shared|index|new|old|run|server|web) fail 409 "id reservado" "id_reserved";; esac
   # ids `icpc*` são da organização da Maratona: só SUPER-ADMIN cria (decisão do Ribas, 2026-09-15);
   # vale p/ create, duplicate e todo caminho que passa por aqui (o creator é quem pede)

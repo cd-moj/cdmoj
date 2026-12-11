@@ -6,12 +6,13 @@
 // template/duplicar reseta o cache (ctx.resetEditors) p/ recriá-los do draft novo.
 import { apiGet, apiPost, getToken } from '/shared/api.js';
 import { contestLoginHref } from '/shared/contest-guard.js';
+import { CONTEST_ID } from '/shared/contest-host.js';
 import { el, renderAuthArea } from '/shared/ui.js';
 import { T } from '/shared/i18n.js';
 import { requiresText } from '/shared/module-requires.js';
 import { downloadCsv } from '/shared/users-batch.js';
 import { makeStepInicio } from './steps/inicio.js';
-import { makeStepDados } from './steps/dados.js';
+import { makeStepDados, contestIdHelp } from './steps/dados.js';
 import { makeStepProblemas } from './steps/problemas.js';
 import { makeStepUsuarios } from './steps/usuarios.js';
 import { makeStepAdmin, adminFromCopy } from './steps/admin.js';
@@ -334,6 +335,8 @@ async function boot() {
   async function submit(allowEmpty, msg) {
     const d = ctx.draft;
     if (!(d.name || '').trim()) { msg.className = 'small error-box'; msg.textContent = T('Informe o nome (passo 1).', 'Enter the name (step 1).', 'Ingresa el nombre (paso 1).'); return; }
+    const did = (d.id || '').trim();
+    if (did && !CONTEST_ID.test(did)) { msg.className = 'small error-box'; msg.textContent = T('Passo 1 · Dados: ', 'Step 1 · Details: ', 'Paso 1 · Datos: ') + contestIdHelp(did); return; }
     if (!(d.admin.login || '').trim()) { msg.className = 'small error-box'; msg.textContent = T('Defina o login do admin (passo 4).', 'Set the admin login (step 4).', 'Define el usuario del admin (paso 4).'); return; }
     if (!allowEmpty && !d.problems.length) { msg.className = 'small error-box'; msg.textContent = T('Adicione problemas (passo 2), ou use "Criar vazio".', 'Add problems (step 2), or use "Create empty".', 'Agrega problemas (paso 2), o usa "Crear vacía".'); return; }
     if (!optsValue().priority) { msg.className = 'small error-box'; msg.textContent = T('Escolha a prioridade no julgamento (passo 5 · Opções): Prova para ICPC/OBI de verdade, Lista para aula/exercício.', 'Choose the judging priority (step 5 · Options): Contest for a real ICPC/OBI contest, List for a class/exercise.', 'Elige la prioridad en la evaluación (paso 5 · Opciones): Competencia para un ICPC/OBI de verdad, Lista para clase/ejercicio.'); return; }
