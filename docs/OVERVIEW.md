@@ -301,7 +301,7 @@ por ela que sai o **relatório de quartil** (`lib/relatorio.sh` + `POST /ops/rel
 semestre + treino + comparações com o ano anterior, automático ao vencer cada quartil.
 
 ### Criação de contest (`/treino/criar/`) — wizard multi-etapa
-Permissão por **lista do admin OU threshold** de problemas resolvidos. **Wizard em 8 passos**
+Permissão por **lista do admin OU threshold** de problemas resolvidos. **Wizard em 9 passos**
 (shell `criar.js` + `steps/*.js`; um objeto `draft` único — ir-e-voltar não perde nada):
 **0 Começar** (em branco / **template salvo** / **duplicar contest meu** / importar `.tar.gz` /
 baixar template JSON / salvar template de contest existente), **1 Dados** (nome/id/modo/datas),
@@ -309,7 +309,8 @@ baixar template JSON / salvar template de contest existente), **1 Dados** (nome/
 ID, enunciado custom HTML **e PDF** por problema), **3 Usuários** (compartilhados do treino ou
 próprios, com colagem fluida + senhas legíveis + CSV), **4 Admin** (obrigatório), **5 Opções**
 (o MESMO `settings-editor` da aba Configurações do admin — paridade total, + **prioridade** de
-julgamento), **6 Visual** (cores/Sonic, países/escolas, regiões), **7 Revisão** (resumo +
+julgamento), **6 Visual** (cores/Sonic, países/escolas, regiões), **7 Módulos** (os grupos de recursos que o
+admin liga — o mesmo catálogo de Central › Módulos; presets só pré-marcam), **8 Revisão** (resumo +
 validações + **Criar/Criar vazio** + **salvar como template**). Templates nomeados ficam no
 servidor por criador (`/treino/contest-create/templates`); duplicar/exportar usam
 `/treino/contest-create/{mine,export,duplicate}` (só dono/admin — 404 p/ terceiros).

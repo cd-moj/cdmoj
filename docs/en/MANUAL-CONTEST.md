@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-CONTEST.md blob:f60a5a1a4cd8b54e56edf2e766bbc1cb293ae77b -->
+<!-- i18n-source: MANUAL-CONTEST.md blob:c3309852abf7dbffe4bb8ddd5a8e6697ab3a726d -->
 # MOJ: Contestant manual (contest)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -263,8 +263,10 @@ organizers set) get a gold, silver or bronze medal in the position column. It ha
 
 - A **filter** bar: which scoreboard (when the contest has cohorts — *official* × *guests*,
   or *teams* × *individual*), flag, university, site and a **search** by team, university
-  or login. Filtering **does not renumber** anyone: the places stay the places of the full
-  scoreboard, and a counter shows how many rows are left.
+  or login. Flag, university, site and search **renumber the filtered rows**: the big number is the
+  place within the filter and the small one next to it, the place in the full scoreboard; the ★ for
+  first to solve becomes the one within the filter; and a counter shows how many rows are left.
+  Choosing a scoreboard, on the other hand, brings that cohort's scoreboard, with its own numbering.
 - Checkboxes to **disable the animation** and for **Anonymous** mode (the contest can force this
   mode on — then you cannot clear the checkbox).
 

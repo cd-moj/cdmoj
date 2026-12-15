@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-CONTEST.md blob:f60a5a1a4cd8b54e56edf2e766bbc1cb293ae77b -->
+<!-- i18n-source: MANUAL-CONTEST.md blob:c3309852abf7dbffe4bb8ddd5a8e6697ab3a726d -->
 # MOJ: Manual del competidor (competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -263,8 +263,10 @@ posición. Tiene:
 
 - Una barra de **filtros**: qué marcador (cuando la competencia tiene cohortes: *oficial* × *invitados*,
   o *equipos* × *individual*), bandera, universidad, sede y una **búsqueda** por equipo, universidad
-  o usuario. Filtrar **no renumera** a nadie: las posiciones siguen siendo las del marcador completo, y
-  un contador muestra cuántas filas quedaron.
+  o usuario. Bandera, universidad, sede y búsqueda **renumeran el recorte**: el número grande es la
+  posición dentro del filtro y el pequeño al lado, la del marcador completo; la ★ de primero en
+  resolver pasa a ser la del recorte; y un contador muestra cuántas filas quedaron. En cambio, elegir el
+  marcador trae el marcador de esa cohorte, con su propia numeración.
 - Casillas para **desactivar la animación** y para el modo **Anónimo** (la competencia puede dejarlo
   activado a la fuerza; en ese caso no puedes desmarcarlo).
 

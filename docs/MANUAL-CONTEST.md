@@ -251,8 +251,10 @@ Ele tem:
 
 - Uma barra de **filtros**: qual placar (quando a prova tem coortes — *oficial* × *convidados*,
   ou *times* × *individual*), bandeira, universidade, sede e uma **busca** por time, universidade
-  ou login. Filtrar **não renumera** ninguém: as posições continuam as do placar inteiro, e um
-  contador mostra quantas linhas sobraram.
+  ou login. Bandeira, universidade, sede e busca **renumeram o recorte**: o número grande é a posição
+  dentro do filtro e o pequeno ao lado, a do placar inteiro; a ★ de primeiro a resolver passa a ser a
+  do recorte; e um contador mostra quantas linhas sobraram. Já a escolha do placar traz o placar daquela
+  coorte, com a numeração dele.
 - Caixas para **desligar a animação** e para o modo **Anônimo** (a prova pode deixá-lo ligado à
   força — aí você não desmarca).
 

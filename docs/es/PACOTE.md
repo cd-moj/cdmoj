@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:775512e83ee4ac4303e26568c7add4b3a692b74f -->
+<!-- i18n-source: PACOTE.md blob:ad4c63944c0cc613f1df1c03b5d962a698c83629 -->
 # MOJ: el paquete de problema (formato canónico)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -380,8 +380,11 @@ La calibración verifica cada solución contra esta tabla (sección 10, "Solucio
 editor, en el Panel y en `moj calib`/`moj check`.
 
 En la práctica, pon una `good` en cada lenguaje que quieras que el estudiante pueda usar. El tiempo límite se
-calibra **por lenguaje**, y un lenguaje sin solución `good` aceptada simplemente no obtiene
-tiempo límite en ese juez (el estudiante no puede usarlo).
+calibra **por lenguaje**, y un lenguaje sin solución `good` aceptada no obtiene tiempo límite propio en
+ese juez: el estudiante todavía puede enviar en él (eso lo decide la lista de lenguajes), pero se juzga
+con el TL por defecto de la tabla, el `default` — el MENOR entre los lenguajes calibrados (con
+`TLUNIFIED=y`, el único; el `TLOVERRIDE[default]` gana sobre los dos). Para un lenguaje más lento que el
+más rápido de las `good`, eso suele ser un TLE injusto.
 
 **Guardar CUALQUIER solución hace que el juez busque el paquete de nuevo** (es el `pkg_version` de la sección 10),
 así que "Guardar" + "Calibrar" ejecuta el `sols/` que acabas de escribir. Solo `good/` afecta el TL.

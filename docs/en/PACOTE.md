@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:775512e83ee4ac4303e26568c7add4b3a692b74f -->
+<!-- i18n-source: PACOTE.md blob:ad4c63944c0cc613f1df1c03b5d962a698c83629 -->
 # MOJ: the problem package (canonical format)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -389,7 +389,10 @@ the editor, in the Dashboard and in `moj calib`/`moj check`.
 
 In practice, put one `good` solution in each language that you want the student to use. The time
 limit is calibrated **per language**. A language without an accepted `good` solution gets no time
-limit on that judge (the student cannot use it).
+limit of its own on that judge: the student can still submit in it (the language list decides that),
+but it is judged by the table's default TL, `default` — the SMALLEST among the calibrated languages
+(with `TLUNIFIED=y`, the single one; `TLOVERRIDE[default]` beats both). For a language slower than the
+fastest of the `good` ones, that is usually an unfair TLE.
 
 **If you save ANY solution, the judge fetches the package again** (it is the `pkg_version` of section
 10). Thus "Save" + "Calibrate" runs the `sols/` that you just wrote. Only `good/` changes the TL.
