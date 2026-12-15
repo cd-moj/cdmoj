@@ -242,7 +242,10 @@ A coluna (ou link) **Log** abre o relatório do julgamento. Em provas no modo **
 > **Antes de a prova começar** o placar é uma **vitrine**: mostra os times inscritos e mais nada —
 > sem nenhuma coluna de problema. É de propósito: quantos problemas a prova tem também é surpresa.
 
-O placar se atualiza sozinho e anima quem sobe e quem desce. Ele tem:
+O placar se atualiza sozinho e mostra as mudanças **uma por vez**, na ordem em que aconteceram: a
+linha de quem subiu desliza até o novo lugar, a célula do acerto brilha e um balão da cor do
+problema sobe dela; a tentativa errada pisca em vermelho. O 1º colocado fica com o fundo dourado.
+Ele tem:
 
 - Uma barra de **filtros**: qual placar (quando a prova tem coortes — *oficial* × *convidados*,
   ou *times* × *individual*), bandeira, universidade, sede e uma **busca** por time, universidade

@@ -75,13 +75,20 @@ export function parseICPC(lines, balloons, secs, guestNum) {
     return t;
   });
 
-  // colocações com empates (placar já vem ORDENADO; só numera). Empate REAL = os três
-  // critérios iguais: resolvidos + penalidade + minuto do último AC.
-  // RANKING DE COMPETIÇÃO (2026-08-31, achado do Carlos na LATAM): empatado COMPARTILHA a
-  // posição e CONSOME — N empatados em 1106 ⇒ o próximo é 1106+N, nunca 1107 (a numeração
-  // era DENSA: o grupo inteiro consumia uma posição só).
-  // CONVIDADO (coluna `guest`) aparece na linha certa pelo desempenho mas NÃO consome posição:
-  // a numeração oficial pula ele, então o pódio combinado bate com o placar oficial.
+  numberICPC(teams, guestNum);
+  return { mode: 'icpc', probShorts, teams, balloons, secs: !!secs, guestNumbering: !!guestNum };
+}
+
+// numberICPC(teams, guestNum) — carimba t.place/t.gplace numa lista JÁ ORDENADA. Fonte única: o parse a
+// usa no TXT do servidor e o placar ao vivo nos quadros intermediários do "uma por vez" (score-steps.js).
+// Colocações com empates. Empate REAL = os três critérios iguais: resolvidos + penalidade + minuto do
+// último AC.
+// RANKING DE COMPETIÇÃO (2026-08-31, achado do Carlos na LATAM): empatado COMPARTILHA a
+// posição e CONSOME — N empatados em 1106 ⇒ o próximo é 1106+N, nunca 1107 (a numeração
+// era DENSA: o grupo inteiro consumia uma posição só).
+// CONVIDADO (coluna `guest`) aparece na linha certa pelo desempenho mas NÃO consome posição:
+// a numeração oficial pula ele, então o pódio combinado bate com o placar oficial.
+export function numberICPC(teams, guestNum) {
   let seen = 0, prev = null, gseen = 0, gprev = null;
   teams.forEach((t) => {
     if (t.guest) {
@@ -99,8 +106,7 @@ export function parseICPC(lines, balloons, secs, guestNum) {
       ? prev.place : seen;
     prev = t;
   });
-
-  return { mode: 'icpc', probShorts, teams, balloons, secs: !!secs, guestNumbering: !!guestNum };
+  return teams;
 }
 
 // posição RELATIVA AO RECORTE (R1, 2026-08-30): numera os times VISÍVEIS derivando da
@@ -182,8 +188,12 @@ export function renderICPC(parsed, opts) {
   const tb = el('tbody');
   teams.forEach(t => {
     // linha VIRTUAL (shared/virtual-board.js): é um convidado com marca própria; `you` = quem está olhando
-    const tr = el('tr', { id: 'tr-team-' + t.username.replace(/\W/g, '_'),
+    // data-u = o login CRU: é a chave do movimento (score-motion.js) — o `id` sanitizado colide
+    const tr = el('tr', { id: 'tr-team-' + t.username.replace(/\W/g, '_'), 'data-u': t.username,
       class: (t.guest ? 'guest-row' : '') + (t.virtual ? ' virtual-row' : '') + (t.you ? ' you-row' : '') + (t.pinned ? ' pinned-row' : '') });
+    // LÍDER (fundo dourado): o 1º do placar exibido — com filtro, o 1º do recorte —, se já resolveu algo
+    const shownPlace = filtered ? (!t.guest ? sliceMap.get(t.username) : null) : (t.guest ? null : t.place);
+    if (shownPlace === 1 && Number(t.total) > 0) tr.classList.add('lead-row');
     // convidado não tem posição oficial: "–" — ou, com GUEST_NUMBERING (flag g), a posição na
     // SEQUÊNCIA PRÓPRIA dos convidados, em itálico (issue #25)
     const gcell = () => (t.gplace != null)
@@ -264,7 +274,7 @@ export function renderICPC(parsed, opts) {
         const color = balloonColorHex(parsed.balloons, sn);
         // valor dentro de .pv: é o que ganha fonte menor (e no celular sai de cena, dando
         // lugar ao ✓ — os números ficam no title).
-        const td = el('td', { class: 'cell ok', title: cellTitle(sn, shown, T) },
+        const td = el('td', { class: 'cell ok', title: cellTitle(sn, shown, T), 'data-sn': sn, 'data-v': v },
           fts ? el('span', { class: 'fts' }, '★') : null,
           style === 'icon' && color ? balloonDot(color) : null,
           el('span', { class: 'pv' }, shown));
@@ -276,13 +286,13 @@ export function renderICPC(parsed, opts) {
         tr.append(td);
       } else if (cellWait(v)) {
         // `tries/-?` (c-frz) = congelado com resultado escondido: no celular vira "?", não ✗
-        tr.append(el('td', { class: 'cell c-try prob-wait-cell' + (cellFrozen(v) ? ' c-frz' : ''), title: cellTitle(sn, v, T) },
+        tr.append(el('td', { class: 'cell c-try prob-wait-cell' + (cellFrozen(v) ? ' c-frz' : ''), title: cellTitle(sn, v, T), 'data-sn': sn, 'data-v': v },
           el('span', { class: 'pv' }, v)));
       } else {
-        tr.append(el('td', { class: 'cell', title: sn }, el('span', { class: 'pv' }, v)));
+        tr.append(el('td', { class: 'cell', title: sn, 'data-sn': sn, 'data-v': v }, el('span', { class: 'pv' }, v)));
       }
     });
-    tr.append(el('td', { class: 'cell tot' }, t.total));
+    tr.append(el('td', { class: 'cell tot', 'data-sn': '_tot', 'data-v': t.total }, el('span', { class: 'tv' }, t.total)));
     tr.append(el('td', { class: 'cell pen' }, el('span', { class: 'pv' }, t.penalty)));
     tb.append(tr);
   });

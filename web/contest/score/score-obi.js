@@ -41,13 +41,19 @@ export function parseOBI(lines) {
     probIdx.forEach((ci, k) => { t.probs[probShorts[k]] = v[ci] || ''; });
     return t;
   });
-  // ranking de competição: empate (mesmo total) compartilha a posição e CONSOME —
-  // N empatados em P ⇒ o próximo é P+N (regra única com o placar ICPC, 2026-08-31)
+  numberOBI(teams);
+  return { mode: 'obi', probShorts, teams, hasFlag: iFlag >= 0, hasUnivShort: iUnivS >= 0, hasUnivFull: iUnivF >= 0 };
+}
+
+// numberOBI(teams) — carimba t.place numa lista JÁ ORDENADA (o parse e os quadros do "uma por vez").
+// Ranking de competição: empate (mesmo total) compartilha a posição e CONSOME —
+// N empatados em P ⇒ o próximo é P+N (regra única com o placar ICPC, 2026-08-31)
+export function numberOBI(teams) {
   teams.forEach((t, i) => {
     const prev = i > 0 ? teams[i - 1] : null;
     t.place = (prev && prev.total === t.total) ? prev.place : i + 1;
   });
-  return { mode: 'obi', probShorts, teams, hasFlag: iFlag >= 0, hasUnivShort: iUnivS >= 0, hasUnivFull: iUnivF >= 0 };
+  return teams;
 }
 
 export function renderOBI(parsed, opts) {
@@ -82,7 +88,9 @@ export function renderOBI(parsed, opts) {
 
   const tb = el('tbody');
   teams.forEach(t => {
-    const tr = el('tr', { id: 'tr-team-' + t.username.replace(/\W/g, '_') });
+    const tr = el('tr', { id: 'tr-team-' + t.username.replace(/\W/g, '_'), 'data-u': t.username });
+    const shownPlace = filtered ? sliceMap.get(t.username) : t.place;
+    if (shownPlace === 1 && Number(t.total) > 0) tr.classList.add('lead-row');
     if (filtered) {
       tr.append(el('td', { class: 'cl-place' }, String(sliceMap.get(t.username) || ''),
         el('span', { class: 'plg',
@@ -120,14 +128,14 @@ export function renderOBI(parsed, opts) {
       const v = t.probs[sn] || '';
       const n = parseInt(v, 10);
       if (v !== '' && n > 0) {
-        const td = el('td', { class: 'cell ok', title: sn + ': ' + v }, el('span', { class: 'pv' }, v));
+        const td = el('td', { class: 'cell ok', title: sn + ': ' + v, 'data-sn': sn, 'data-v': v }, el('span', { class: 'pv' }, v));
         td.style.cssText = 'background:#dde9ff;color:#1346aa;font-weight:700'; tr.append(td);
       } else if (v === '0') {
-        const td = el('td', { class: 'cell c-try', title: sn + ': 0' }, el('span', { class: 'pv' }, v));
+        const td = el('td', { class: 'cell c-try', title: sn + ': 0', 'data-sn': sn, 'data-v': v }, el('span', { class: 'pv' }, v));
         td.style.cssText = 'background:#fbe7e9;color:#c4314b;font-weight:700'; tr.append(td);
-      } else tr.append(el('td', { class: 'cell', title: sn }, ''));
+      } else tr.append(el('td', { class: 'cell', title: sn, 'data-sn': sn, 'data-v': v }, ''));
     });
-    tr.append(el('td', { class: 'cell tot' }, t.total));
+    tr.append(el('td', { class: 'cell tot', 'data-sn': '_tot', 'data-v': t.total }, el('span', { class: 'tv' }, t.total)));
     tb.append(tr);
   });
   table.append(tb);

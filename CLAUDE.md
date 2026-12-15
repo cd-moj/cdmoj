@@ -623,6 +623,12 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   conteúdo. O `.gz` só é usado quando **não é mais velho** que o `.txt` (build que falhou no meio
   não pode servir placar de outro instante) e **nunca** no recorte por sede (`scope=mine` filtra
   linhas). Teste: `smoke-contest-score-serve.sh`.
+- **PLACAR AO VIVO SE MOVE UMA MUDANÇA POR VEZ** (15/12/2026): o poll vira quadros (`score-steps.js` `planSteps`, PURO:
+  sem acerto novo primeiro, depois um acerto por quadro na ordem do instante; o ÚLTIMO quadro é o placar do servidor
+  intocado — a ordem do meio é só encenação) desenhados por FLIP (`score-motion.js`: linha desliza por `data-u`, célula
+  muda por `data-sn`/`data-v`, balão sobe no acerto, líder dourado `lead-row`). Só o poll anima; filtro/busca/caixa
+  desenham direto. Classe nova do movimento = prefixo `mo-` (o `ui.css` vai inlinado no relatório). Placar grande = menos
+  quadros (> 800 linhas: um). Teste: `smoke-score-steps.gjs.sh`. Doc: `docs/SCOREBOARD.md` "Movimento do placar ao vivo".
 - **Placar NUNCA rola para o lado** (contest, revelação e relatório usam o MESMO CSS em
   `ui.css`): `table-layout:fixed` + `<colgroup>` com frações (`score-cols.js` carimba
   `--nprob`; o CSS divide), número da célula em `.pv` com fonte menor, e no celular (≤640px)

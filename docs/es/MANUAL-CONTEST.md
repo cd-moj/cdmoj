@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-CONTEST.md blob:fb069beea93d0fab2dbb7fab72933cf26cc2c428 -->
+<!-- i18n-source: MANUAL-CONTEST.md blob:db9014a8575511558d3b1efc7f524b20b87e8088 -->
 # MOJ: Manual del competidor (competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -254,7 +254,10 @@ La columna (o enlace) **Log** abre el informe de la evaluación. En competencias
 > inscritos y nada más, sin ninguna columna de problema. Es a propósito: cuántos problemas tiene la
 > competencia también es una sorpresa.
 
-El marcador se actualiza solo y anima a quien sube y a quien baja. Tiene:
+El marcador se actualiza solo y muestra los cambios **uno por vez**, en el orden en que ocurrieron:
+la fila de quien subió se desliza hasta su nuevo lugar, la celda del acierto brilla y un globo del
+color del problema sube desde ella; el intento equivocado parpadea en rojo. El primer lugar tiene el
+fondo dorado. Tiene:
 
 - Una barra de **filtros**: qué marcador (cuando la competencia tiene cohortes: *oficial* × *invitados*,
   o *equipos* × *individual*), bandera, universidad, sede y una **búsqueda** por equipo, universidad

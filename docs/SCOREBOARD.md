@@ -429,6 +429,28 @@ Em 28/09/2026, sobre os dados de produção (LATAM, mdp-teste e esquenta): **zer
   com a sede gravada de cada time, do `/contest/teams`): a sede gravada vence, senão a regex mais
   funda; o pai soma os filhos; recorte pela regex. Sede guardada no navegador ({nome, regex}) é
   resolvida p/ o nó; sem nó correspondente, vale o casamento antigo (nome OU regex).
+- **Movimento do placar ao vivo (15/12/2026; pedido do Ribas, no estilo da apresentação animada do MOJ)**: cada poll
+  que traz mudança vira uma SEQUÊNCIA de quadros, **uma mudança por vez** (`score-steps.js`, `planSteps`, função pura):
+  o que não traz acerto novo (tentativa, congelado) sai junto no 1º quadro, sem mover linha; os acertos saem na ordem
+  do instante do acerto (`probSecs`, o mais antigo dos novos daquele time). Os quadros do meio são reordenados e
+  renumerados NO NAVEGADOR com a regra do gerador (icpc: total ↓, penalidade ↑, último AC ↑; obi: total ↓; empate =
+  a ordem que está na tela) por `numberICPC`/`numberOBI` — as MESMAS funções do parse, então empate e convidado
+  numeram igual —, e o ÚLTIMO quadro é o placar do servidor intocado: a classificação que fica é a dele. Placar
+  grande ganha menos quadros (cada um redesenha a tabela: ~125 ms com 600 times, ~380 ms com 2.000): até 300 linhas,
+  até 10; até 800, 3; acima, um só. Intervalo entre quadros: 12 s ÷ (quadros − 1), entre 0,9 e 1,6 s.
+  O desenho de cada quadro (`score-motion.js`) é FLIP: a posição de cada linha (`data-u` = login) antes e depois do
+  render, a diferença vira `translateY` com transição (só perto da tela; quem vem de longe entra pela borda). Quem
+  sobe fica por cima, com sombra (`mo-mv mo-up`), e deixa um rastro verde (`mo-trail`); a célula muda por
+  `data-sn`/`data-v`: acerto novo = brilho + o ponto infla (`mo-ac`) e, fora do OBI, um BALÃO desenhado da cor do
+  problema SOBE da célula (`.mo-sky` dentro do `.board-wrap`; até 8 por quadro; a posição é calculada ANTES do FLIP,
+  senão a linha ainda está no lugar antigo); tentativa nova = tremida vermelha (`mo-wa`); o resto, um pulo (`mo-pop`);
+  ★ nova gira. O ponto da cor fica na célula; o balão grande existe só no instante do acerto. O 1º colocado (na
+  numeração mostrada, inclusive no recorte) tem fundo dourado (`lead-row`) — também sem animação. Só o POLL anima:
+  filtro, busca, ordenação, anônimo e a caixa redesenham direto e matam a sequência em curso; não anima no 1º render,
+  com a aba oculta, com `prefers-reduced-motion`, nem quando muda a coorte/modo/problemas. "Desabilitar animação"
+  (`moj_score_noanim_<contest>` no localStorage) vale em TODOS os modos. CSS no `ui.css` (bloco "MOVIMENTO DO
+  PLACAR", tudo `mo-*`: o ui.css vai inlinado no relatório, que não tem as classes). Testes: `smoke-score-steps.gjs.sh`
+  (o planejador) e os do placar (`smoke-score-poll.gjs.sh` etc.); o movimento em si foi conferido no Chrome e no Firefox.
 - **Modo anônimo** (`SCORE_ANON=1` no conf, ou toggle local): esconde o desempenho individual e
   mostra agregado — participantes, **quartis** por nº de problemas resolvidos, distribuição e
   resolvedores por problema. **Com `SCORE_ANON=1` o corte é da API** (03/10/2026): quem não é da organização

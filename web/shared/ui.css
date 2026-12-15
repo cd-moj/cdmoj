@@ -479,7 +479,7 @@ table.score th, table.score td { padding:.4rem .35rem; text-align:center;
   border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums;
   white-space:normal; overflow-wrap:anywhere; }
 table.score th { background:var(--blue-soft); color:var(--blue-dark); font-weight:700;
-  cursor:pointer; user-select:none; position:sticky; top:0; z-index:1; line-height:1.15; }
+  cursor:pointer; user-select:none; position:sticky; top:0; z-index:3; line-height:1.15; }
 table.score th.prob { font-size:.95em; }
 table.score td.team { text-align:left; line-height:1.25; }
 table.score td.team .u { color:var(--muted); font-size:.8em; }
@@ -504,8 +504,49 @@ table.score td.cell .bdot { display:inline-block; width:.62em; height:.62em; bor
 table.score .flag-mini { max-width:100%; }
 .prob-wait-cell, table.score td.c-try { background:#fdf1d0; color:var(--warn); font-weight:700; }
 .balloon-svg { width:20px; height:23px; vertical-align:middle; }
-/* embrulho do placar: ao contrário do .chart-wrap, NÃO rola — o layout já garante o encaixe */
-.board-wrap { overflow-x:visible; }
+/* embrulho do placar: ao contrário do .chart-wrap, NÃO rola — o layout já garante o encaixe.
+   `relative`: é a âncora do balão que sobe no acerto (.mo-sky, score-motion.js) */
+.board-wrap { overflow-x:visible; position:relative; }
+/* ===== MOVIMENTO DO PLACAR (web/contest/score/score-motion.js; placar ao vivo e cerimônia; 15/12/2026) =====
+   Tudo prefixado `mo-` (o ui.css vai inlinado no relatório offline: classe genérica colide — o `.bar` já achatou a
+   topbar uma vez). Nada aqui roda sem JS: o relatório não tem as classes.
+   · a linha que se move ganha `mo-mv` (z-index acima das outras; a que SOBE, `mo-up`, com sombra). O <th> fixo
+     fica acima dela (z-index 3). Fundo opaco SÓ enquanto se move — senão a linha de cima aparece através dela;
+     parado, o tom da <tr> (convidado, virtual, você) segue valendo.
+   · `mo-trail` = rastro verde de quem subiu; `mo-ac` acerto (brilho + o ponto infla), `mo-wa` tentativa (tremida
+     vermelha), `mo-pop` o resto (congelado, nota, total). O número anima por `.pv`/`.tv` (o <td> não: transform em
+     célula abre buraco na linha que desliza).
+   · `lead-row` = o 1º colocado, fundo dourado (decisão do Ribas). */
+table.score tr.mo-mv { position:relative; z-index:1; }
+table.score tr.mo-mv.mo-up { z-index:2; filter:drop-shadow(0 8px 12px rgba(20,40,80,.28)); }
+table.score tr.mo-mv > td:not(.ok):not(.c-try) { background-color:#fff; }
+table.score tr.lead-row > td:not(.ok):not(.c-try) { background-color:#fff6d6; }
+table.score tr.lead-row .cl-place { color:#a15c07; }
+table.score tr.mo-trail > td:not(.ok):not(.c-try) { animation:mo-trail 1.9s ease-out; }
+@keyframes mo-trail { from { background-color:#c6f0d0; } }
+table.score td.mo-pop .pv, table.score td.mo-pop .tv { display:inline-block; animation:mo-pop .55s cubic-bezier(.34,1.56,.64,1); }
+@keyframes mo-pop { from { transform:scale(.4); } to { transform:none; } }
+table.score td.mo-ac { animation:mo-glow 1.5s ease-out; }
+table.score td.mo-ac .pv { display:inline-block; animation:mo-pop .6s cubic-bezier(.34,1.56,.64,1); }
+table.score td.mo-ac .bdot { animation:mo-inflate .7s cubic-bezier(.34,1.56,.64,1) .12s both; }
+@keyframes mo-glow { 0% { box-shadow:inset 0 0 0 3px #22c55e, 0 0 18px 5px rgba(34,197,94,.55); } }
+@keyframes mo-inflate { from { transform:scale(0); } to { transform:none; } }
+table.score td.mo-wa { animation:mo-err 1.4s ease-out; }
+table.score td.mo-wa .pv { display:inline-block; animation:mo-shake .75s ease-out; }
+@keyframes mo-err { 0%, 25% { background-color:#ff9db0; } }
+@keyframes mo-shake { 0% { transform:scale(.4); } 30% { transform:scale(1.08); } 45% { transform:translateX(-5px); }
+  60% { transform:translateX(5px); } 75% { transform:translateX(-3px); } 90% { transform:translateX(2px); } 100% { transform:none; } }
+table.score .fts.mo-new { animation:mo-star .9s cubic-bezier(.34,1.56,.64,1) .25s both; }
+@keyframes mo-star { 0% { transform:scale(0) rotate(-120deg); } 60% { transform:scale(1.9) rotate(10deg); } 100% { transform:none; } }
+.mo-sky { position:absolute; inset:0; pointer-events:none; z-index:4; overflow:visible; }
+.mo-fly { position:absolute; width:30px; height:52px; margin-left:-15px; animation:mo-fly 1.9s cubic-bezier(.3,.6,.4,1) both; }
+.mo-fly svg { width:100%; height:100%; display:block; }
+@keyframes mo-fly { 0% { transform:translateY(12px) scale(.2); opacity:0; } 15% { transform:translateY(-4px) scale(1); opacity:1; }
+  100% { transform:translate(var(--dx,0),-150px) rotate(var(--rot,0)); opacity:0; } }
+@media (prefers-reduced-motion: reduce) {
+  table.score tr, table.score td, table.score td *, .mo-fly { animation:none !important; transition:none !important; }
+  .mo-sky { display:none; }
+}
 /* BARRA DE FILTROS do placar (coorte, bandeira, universidade, sede, busca). Definição ÚNICA:
    vale para a página do contest e para o relatório offline, que inlina este arquivo — os dois
    filtram o mesmo placar, então filtram com a mesma cara. */

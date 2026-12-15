@@ -56,7 +56,8 @@ export function renderGeneric(parsed, opts) {
 
   const tb = el('tbody');
   rows.forEach(r => {
-    const tr = el('tr', {});
+    // data-u (login cru) = a chave do movimento das linhas (score-motion.js); sem coluna de login, sem movimento
+    const tr = el('tr', parsed.iUser >= 0 && r[parsed.iUser] ? { 'data-u': r[parsed.iUser] } : {});
     tr.append(el('td', { class: 'cl-place' }, String(filtered ? r._slice : r._place),
       filtered ? el('span', { class: 'plg',
         title: T('Posição no placar completo (sem o filtro)', 'Position in the full scoreboard (without the filter)', 'Posición en el marcador completo (sin el filtro)') }, String(r._place)) : null));
