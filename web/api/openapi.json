@@ -3506,6 +3506,76 @@
         }
       }
     },
+    "/contest/medals": {
+      "get": {
+        "tags": [
+          "contest"
+        ],
+        "summary": "MEDALHAS do placar final e da cerimônia (lib/medals.sh): {geral:{ouro,prata,bronze}|null, final}. geral = os números do placar Geral da mesa do telão (null = sem medalhas; com SCORE_ANON, null fora da organização); final = acabou para todas as sedes e sem congelamento em vigor (o placar ao vivo só mostra medalha aí). Cada número é a última colocação que recebe a medalha. Mesmo gate do placar (contest secreto pede sessão).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/contest"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mine",
+                "all"
+              ]
+            },
+            "description": "mine (.cstaff): + {scope: one|multi|none, site_name, site:{name,ouro,prata,bronze,by,at}|null} — a sede vem da sessão; all (.animeitor/admin): + {sites:[{name, teams, chiefs, ouro, prata, bronze, by, at}], other_chiefs}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{success, geral, final, …}",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "contest secreto sem sessão do contest"
+          },
+          "403": {
+            "description": "medals_forbidden — scope=mine só .cstaff; scope=all só .animeitor/admin"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "contest"
+        ],
+        "summary": "Grava as medalhas de UMA sede da revelação: corpo {site?, ouro, prata, bronze} ou {site?, clear:true} (sem medalhas). .animeitor/admin: qualquer sede (site obrigatório); .cstaff: só a dele (a sede da sessão). Inteiros 0..100000 com ouro ≤ prata ≤ bronze. Auditado (site-medals). Resposta {site:{name,ouro,prata,bronze,by,at}|null}.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/contest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{success, site}",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "role_required · site_scope (o escopo do chefe não é uma sede só) · site_forbidden (outra sede)"
+          },
+          "422": {
+            "description": "medals_invalid · site_invalid"
+          }
+        }
+      }
+    },
     "/contest/allsubmissions": {
       "get": {
         "tags": [

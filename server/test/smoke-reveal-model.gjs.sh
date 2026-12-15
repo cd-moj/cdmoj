@@ -6,7 +6,9 @@
 #   · com a sequência da rota, um envio por aperto: 1º aperto destaca, os seguintes abrem um envio cada;
 #   · a contagem "a revelar" é a do CONGELADO (F − pre): tentativa depois do acerto não encolhe a contagem antes da
 #     hora (a plateia deduziria o acerto); quando o aceito abre, a sobra some;
-#   · sem sequência, ou com números que não fecham com o completo, a célula abre num passo (como antes).
+#   · sem sequência, ou com números que não fecham com o completo, a célula abre num passo (como antes);
+#   · MEDALHA na tela da foto pela posição final e os números do telão (empate divide; convidado e 0 resolvido não
+#     levam; números trocam só antes do 1º passo) — e ela fica com o time.
 set -u
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
 D="$ROOT/web/contest/score"; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -81,6 +83,27 @@ ok('star_only_no_double', bA.total === '1' && bA.cells.A === '1/20*');
 const S3 = createReveal(frozen, full, null, { pen: 20 });
 for (let k = 0; k < 200 && !S3.finished; k++) stepReveal(S3);
 ok('no_runs_same_end', standings(S3).map((t) => t.username).join(',') === order);
+// MEDALHAS: a ÚLTIMA colocação de cada uma; empate na fronteira divide; convidado e 0 resolvido não levam; null = nada
+const M = { ouro: 1, prata: 2, bronze: 4 };
+ok('medal_rule', medalOf(1, 3, M) === 'ouro' && medalOf(2, 3, M) === 'prata' && medalOf(3, 3, M) === 'bronze'
+  && medalOf(4, 3, M) === 'bronze' && medalOf(5, 3, M) === null && medalOf(null, 3, M) === null
+  && medalOf(1, 0, M) === null && medalOf(1, '2', M) === 'ouro' && medalOf(1, 3, null) === null
+  && medalOf(1, 3, { ouro: 0, prata: 0, bronze: 1 }) === 'bronze' && medalOf(2, 3, { ouro: 0, prata: 0, bronze: 1 }) === null);
+// empate em 2º (dois times dividem a posição 2, prata até 2): os DOIS levam prata; o seguinte é 4º
+const tie = P(['br:p:U:P:Uni:1/10:1/10:2:20:10:', 'br:q:U:Q:Uni:1/10::1:10:10:', 'br:r:U:R:Uni::1/10:1:10:10:',
+  'br:s:U:S:Uni:1/50::1:50:50:', 'br:z:U:Z:Uni:::0:0:0:', 'br:h:U:H:Uni:1/5::1:5:5:1']);
+const S5 = createReveal(tie, tie, null, { pen: 20, medals: { ouro: 1, prata: 2, bronze: 4 } });
+const ev5 = []; for (let k = 0; k < 80 && !S5.finished; k++) ev5.push(stepReveal(S5));
+const md5 = Object.fromEntries(ev5.filter((e) => e.kind === 'fixed').map((e) => [e.team.username, e.medal]));
+ok('medal_tie', md5.p === 'ouro' && md5.q === 'prata' && md5.r === 'prata' && md5.s === 'bronze' && md5.z === null && md5.h === null);
+ok('medal_stays', S5.awarded.get('q') === 'prata' && S5.awarded.get('p') === 'ouro' && !S5.awarded.has('z') && !S5.awarded.has('h'));
+// os números trocam ANTES do 1º passo; depois, não
+const S6 = createReveal(tie, tie, null, { pen: 20 });
+const t6a = setMedals(S6, { ouro: 4, prata: 4, bronze: 4 }); stepReveal(S6);
+const t6b = setMedals(S6, null);
+const ev6 = []; for (let k = 0; k < 80 && !S6.finished; k++) ev6.push(stepReveal(S6));
+ok('medal_snapshot', t6a && !t6b && ev6.filter((e) => e.kind === 'fixed' && e.medal === 'ouro').length === 4);
+ok('medal_none', S.awarded.size === 0 && fixed.every((e) => e.medal === null));
 print(out.join(' '));
 JS
 out="$(gjs -m "$T/t.js" 2>&1 || gjs "$T/t.js" 2>&1)"
@@ -105,5 +128,10 @@ chk mismatch_fallback "sequência que não fecha (ou com ?) = passo único"
 chk no_runs_same_end  "sem a rota, termina na mesma ordem"
 chk star_only_not_step "célula resolvida nas duas visões, só a ★ diferente: nenhum passo, números do completo"
 chk star_only_no_double "…e o acerto não é contado de novo (total segue o do congelado)"
+chk medal_rule        "medalha = a última colocação de cada uma; convidado, 0 resolvido e sem números = nada"
+chk medal_tie         "empate na fronteira da prata: os dois levam prata"
+chk medal_stays       "a medalha anunciada fica com o time (S.awarded)"
+chk medal_snapshot    "os números trocam antes do 1º passo, não depois"
+chk medal_none        "sem números, nenhuma medalha"
 [[ $FAIL -eq 0 ]] || echo "saída: $out" >&2
 echo "reveal-model: $PASS ok, $FAIL falhas"; [[ $FAIL -eq 0 ]]

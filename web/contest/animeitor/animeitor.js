@@ -13,6 +13,7 @@ import { downloadAuthed, fmtDate, norm, debounce } from '/shared/admin-ui.js';
 import { T, uiLocale } from '/shared/i18n.js';
 import { setMediaSrc, mediaLink, setAudioSrc, releaseMedia } from '/shared/media-auth.js';
 import { makeApiSection } from './api-section.js';
+import { makeMedalsSection } from './medals-section.js';
 import { roleCan } from '/shared/roles.js';           // registro dos papéis (GERADO de server/etc/roles.tsv)
 
 const qs = new URLSearchParams(location.search);
@@ -24,6 +25,7 @@ const enc = encodeURIComponent;
 let PHOTOS = null;   // {teams:[…], total, with_photo, with_music, scoped}
 let WC = null;       // {keys:[…], views:[…], url_path}
 let API = null;      // a seção da API do Animeitor ({node, load}) — só .animeitor/admin
+let MEDALS = null;   // 🏅 medalhas da revelação por sede ({node, load}) — só .animeitor/admin (medals-section.js)
 let REVEAL = null;   // {released, scoped, sites[], links[], verify} — os links do REVELEITOR da sede (.cstaff/.staff)
 // A SEDE entra na MESMA tela com menos poder (molde do staff.js), e o recorte de quais times ela
 // vê é da API (staff-filters.json) — aqui só se esconde o que ela não pode:
@@ -660,7 +662,7 @@ function render() {
   // sem tocar nas chaves do streaming (que o chefe de sede nem vê)
   // o streaming por chave (zip do BOCA) é LEGADO: fica dobrado, abaixo da integração nova. O nó da
   // seção nova é o MESMO a cada render (o estado dela — tabela em edição, timer — não se perde).
-  app.append((RO && SITE_ORG) ? revealCard() : '', RO || !API ? '' : API.node,
+  app.append((RO && SITE_ORG) ? revealCard() : '', RO || !API ? '' : API.node, RO || !MEDALS ? '' : MEDALS.node,
     RO ? '' : el('details', { class: 'section', open: (WC && (WC.keys || []).some((k) => !k.revoked_at)) ? true : null },
       el('summary', { style: 'cursor:pointer' }, T('🎥 Webcast BOCA (legado): o pacote .zip que o Animeitor antigo busca por chave', '🎥 BOCA webcast (legacy): the .zip package the old Animeitor polls by key', '🎥 Webcast BOCA (legado): el paquete .zip que el Animeitor antiguo consulta por clave')),
       streamSection()),
@@ -704,6 +706,9 @@ async function boot() {
   if (!RO) {
     API = makeApiSection(CONTEST, G);
     API.load().then(() => render()).catch((e) => { API.node.innerHTML = ''; API.node.append(el('h2', {}, T('📡 Animeitor (telão)', '📡 Animeitor (big screen)', '📡 Animeitor (pantalla)')), el('div', { class: 'error-box' }, e.message || String(e))); render(); });
+    // a tabela de medalhas por sede: por conta própria (rota ainda não deployada = some, sem derrubar o resto)
+    const md = makeMedalsSection(CONTEST, G);
+    md.load().then(() => { MEDALS = md; render(); }).catch(() => {});
   }
 }
 boot();

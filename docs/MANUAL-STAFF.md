@@ -228,6 +228,13 @@ Você conduz a cerimônia de revelação da sua sede, no estilo ICPC (de baixo p
    fica **vermelho** e o acerto ganha a cor do balão. Se o MOJ não tiver a sequência dos envios de uma célula, ela
    abre de uma vez, num passo só.
 5. **🎵 Música dos times** liga e desliga o som; **⛶ Tela cheia** é para o projetor. Teste o som da sala antes.
+6. **🏅 Medalhas da sede.** A barra traz os números da sua sede: ouro até, prata até e bronze até, cada um a
+   **última colocação** que recebe a medalha, pela posição **dentro da sede** (empate divide; time que não resolveu
+   nada não leva). Quem define é o operador do telão; você pode ajustar e **salvar**, ou deixar **sem medalhas**,
+   antes do 1º passo — a caixa aparece mesmo antes de a revelação ser liberada e, até lá, acompanha o que a mesa
+   muda (menos o que você está digitando). Quando a cerimônia começa, a caixa trava e valem os números daquele momento. Na tela da foto a medalha cai ao lado da posição e fica na linha do time.
+   Sem números, a sua sede não tem medalhas. Se o seu escopo não é uma sede só (regex ou várias sedes), a tela avisa
+   e a revelação sai sem medalhas. Toda mudança fica no registro de auditoria.
 
 Descongelar tudo e publicar o placar global são ações do **administrador**, não suas (ele faz isso pelo botão **🏁 Encerrar evento**, na Central do painel — ver `MANUAL-ADMIN.md` §6½).
 
@@ -281,6 +288,7 @@ enquanto ninguém está sob pressão.
 | Baixar os documentos publicados (Documentos) | Sim | Sim |
 | Gerar/publicar documentos | Não (é do admin/juiz-chefe) | Não (é do admin/juiz-chefe) |
 | Conduzir a revelação da sua sede (🏆) | Não | Sim (após encerrar todas as sedes e, com o telão do Animeitor, após a liberação) |
+| Ajustar as medalhas da sua sede na revelação | Não | Sim (antes do 1º passo) |
 | Ver a mesa do telão (Animeitor) da sua sede | Sim (só olhar/ouvir) | Sim |
 | Enviar/trocar foto e música dos times da sede | Não (acesso negado) | Sim (só a sua sede) |
 | Baixar o pacote .zip do telão | Não | Sim (recortado na sede) |

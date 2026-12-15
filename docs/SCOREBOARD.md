@@ -475,6 +475,29 @@ Em 28/09/2026, sobre os dados de produção (LATAM, mdp-teste e esquenta): **zer
   posição, contagem pelo congelado, passo único, ★), `smoke-reveal-runs.sh` (a rota: mesma decisão do placar papel a
   papel, regras da sequência, recortes, > 128 KiB, e PONTA A PONTA: os placares do `build.sh` + a rota pelo modelo, sem
   nenhuma célula cair no passo único, também com `PENALTY_VERDICTS` próprio); a tela foi conferida no Chrome e no Firefox (14 e 600 times).
+- **Medalhas (15/12/2026; números da mesa do telão)**: ouro, prata e bronze são a ÚLTIMA colocação que recebe cada
+  medalha (empate divide: dois em 2º com prata até o 2º levam os dois). Quem não resolveu nada e convidado não levam.
+  Os números vêm de dois lugares (`lib/medals.sh`, rota **`/contest/medals`**): o placar **Geral** da mesa do telão
+  (`animeitor.json`, o placar de origem `{kind:"view", id:"public"}`, lido CRU — sem placares salvos na mesa = sem
+  medalhas, nunca o 1/2/3 da proposta) e, por SEDE, `contests/<c>/site-medals.json` (`{"<sede em minúsculas>":
+  {name, ouro, prata, bronze, by, at}}`): a mesa define todas (cartão 🏅 na página do telão, `medals-section.js`) e o
+  chefe de sede (`.cstaff`) ajusta a DELE numa caixa da página da revelação, antes do 1º passo — inclusive antes de a
+  revelação ser liberada. A sede do chefe vem da sessão (o escopo `region:<nome>` do `staff-filters.json`); escopo que
+  não é UMA sede (regex, várias) = revelação sem medalha e nenhuma escrita. Sede sem números = sem medalhas. Toda
+  mudança vai ao audit (`site-medals`). É config: a troca de rodada não mexe. **Onde aparece:** (1) na cerimônia, a
+  medalha CAI na tela da foto, ao lado da posição, e fica na linha do time (pastilha na coluna #, no lugar do 🏆);
+  admin/juiz/telão usam os números do Geral, o chefe os da sede pela posição DENTRO dela, e o `.diretor` (que revela o
+  recorte dele) fica sem; a página relê os números a cada 15 s até o 1º passo (a mesa pode mudá-los depois que ela
+  abriu; o que o chefe está digitando não é trocado) e a partir dele valem os daquele instante (`setMedals` só
+  antes); (2) no placar ao vivo, só no placar FINAL — o servidor diz quando (`final` = acabou para todas as sedes e
+  sem congelamento em vigor; a página pergunta depois do fim, no máx. 1×/min, até ser final, sem segurar o poll: a
+  resposta chega depois do desenho; o descongelamento vem com uma sequência de quadros e a medalha só entra no ÚLTIMO,
+  o placar do servidor) —, no modo ICPC, na classificação oficial (padrão, `geral`, `oficial`; placar paralelo de coorte não),
+  nunca para o `.diretor`; com filtro, a medalha segue a posição oficial (o title diz qual). A regra de quem leva é UMA
+  função, `medalOf` (`reveal-model.js`), usada pelas duas telas. Fora: o relatório offline. Testes: `smoke-medals.sh`
+  (a rota: Geral cru, `final`, sede do chefe, escrita, validação, audit), `smoke-reveal-model.gjs.sh` (empate, convidado,
+  a medalha fica, números do início), `smoke-score-medals.gjs.sh` (quando o placar ao vivo mostra); as telas foram
+  conferidas no Chrome (14 e 600 times).
 - **Modo anônimo** (`SCORE_ANON=1` no conf, ou toggle local): esconde o desempenho individual e
   mostra agregado — participantes, **quartis** por nº de problemas resolvidos, distribuição e
   resolvedores por problema. **Com `SCORE_ANON=1` o corte é da API** (03/10/2026): quem não é da organização

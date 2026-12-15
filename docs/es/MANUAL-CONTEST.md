@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-CONTEST.md blob:db9014a8575511558d3b1efc7f524b20b87e8088 -->
+<!-- i18n-source: MANUAL-CONTEST.md blob:f60a5a1a4cd8b54e56edf2e766bbc1cb293ae77b -->
 # MOJ: Manual del competidor (competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -257,7 +257,9 @@ La columna (o enlace) **Log** abre el informe de la evaluación. En competencias
 El marcador se actualiza solo y muestra los cambios **uno por vez**, en el orden en que ocurrieron:
 la fila de quien subió se desliza hasta su nuevo lugar, la celda del acierto brilla y un globo del
 color del problema sube desde ella; el intento equivocado parpadea en rojo. El primer lugar tiene el
-fondo dorado. Tiene:
+fondo dorado. Después de que la competencia termina y el marcador se descongela, los medallistas (según
+los números que definió la organización) reciben una medalla de oro, plata o bronce en la columna de la
+posición. Tiene:
 
 - Una barra de **filtros**: qué marcador (cuando la competencia tiene cohortes: *oficial* × *invitados*,
   o *equipos* × *individual*), bandera, universidad, sede y una **búsqueda** por equipo, universidad

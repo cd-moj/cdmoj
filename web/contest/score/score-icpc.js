@@ -146,10 +146,21 @@ export function sliceFts(teams, probShorts) {
 function cellSolved(v) { return /^\d+\/\d+\/?\*?$/.test(v); }  // tries/minutes[*]
 function cellWait(v) { return /^\d+\/-/.test(v); }             // tries/-
 
+// MEDALHA na coluna # (placar ao vivo FINAL e cerimônia; números do telão, lib/medals.sh): o número da posição vira uma
+// pastilha ouro/prata/bronze. A cor nunca está sozinha: o title diz a medalha. `extra` = o que vem depois no title.
+const MEDAL_NAME = { ouro: () => T('Medalha de ouro', 'Gold medal', 'Medalla de oro'),
+  prata: () => T('Medalha de prata', 'Silver medal', 'Medalla de plata'), bronze: () => T('Medalha de bronze', 'Bronze medal', 'Medalla de bronce') };
+export const medalName = (mk) => (MEDAL_NAME[mk] ? MEDAL_NAME[mk]() : '');
+export function medalSpan(txt, mk, extra = '', isNew = false) {
+  return el('span', { class: 'mo-med mo-med-' + mk + (isNew ? ' mo-med-new' : ''), title: medalName(mk) + (extra ? ' · ' + extra : '') }, String(txt));
+}
+
 export function renderICPC(parsed, opts) {
   // teamExtra(t): gancho OPCIONAL — nó anexado à célula do time (a Participação Virtual põe o 📌 de
   // "escolhido" na linha virtual); o placar oficial não o usa.
-  const { searchTerm = '', regionFn = null, genPlace = null, style = 'icon', showPhotos = false, classified = null, teamExtra = null } = opts || {};
+  // medal(t): OPCIONAL — 'ouro'|'prata'|'bronze'|null pela posição OFICIAL (t.place); só o placar ao vivo final o passa
+  const { searchTerm = '', regionFn = null, genPlace = null, style = 'icon', showPhotos = false, classified = null, teamExtra = null,
+    medal = null } = opts || {};
   let teams = filterTeams(parsed.teams, searchTerm);
   if (regionFn) teams = teams.filter(regionFn);
 
@@ -201,14 +212,15 @@ export function renderICPC(parsed, opts) {
           ? T('posição que esta participação virtual ocuparia (não conta na oficial)', 'place this virtual participation would take (not in the official ranking)', 'posición que ocuparía esta participación virtual (no cuenta en la oficial)')
           : T('posição entre os convidados (não conta na oficial)', 'position among guest teams (not in the official ranking)', 'posición entre los equipos invitados (no cuenta en la oficial)') }, String(t.gplace))
       : '–';
+    const mk = medal && !t.guest ? medal(t) : null;
     if (filtered) {
       const sp = !t.guest ? sliceMap.get(t.username) : null;
-      tr.append(el('td', { class: 'cl-place' }, sp != null ? String(sp) : gcell(),
+      tr.append(el('td', { class: 'cl-place' }, sp != null ? (mk ? medalSpan(sp, mk, T(t.place + 'º no placar completo', '#' + t.place + ' in the full scoreboard', t.place + 'º en el marcador completo')) : String(sp)) : gcell(),
         !t.guest && t.place != null ? el('span', { class: 'plg',
           title: T('Posição no placar completo (sem o filtro)', 'Position in the full scoreboard (without the filter)', 'Posición en el marcador completo (sin el filtro)') }, String(t.place)) : null));
     } else {
       const gp = genPlace && !t.guest ? genPlace[t.username] : null;
-      tr.append(el('td', { class: 'cl-place' }, t.guest ? gcell() : String(t.place),
+      tr.append(el('td', { class: 'cl-place' }, t.guest ? gcell() : (mk ? medalSpan(t.place, mk) : String(t.place)),
         gp != null ? el('span', { class: 'plg',
           title: T('Posição no placar geral', 'Position in the overall scoreboard', 'Posición en el marcador general') }, String(gp)) : null));
     }

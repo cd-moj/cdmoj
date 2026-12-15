@@ -26,7 +26,17 @@ const SOLVED = /^(\d+)\/(\d+)\/?\*?$/;
 const FROZEN = /^(\d+)\/-\?$/;
 const lead = (v) => { const n = parseInt(String(v || ''), 10); return Number.isFinite(n) ? n : 0; };
 
-// createReveal(frozen, full, runs, {pen}) — frozen/full = parseICPC das duas visões; runs = o `.runs` da rota (ou null)
+// MEDALHAS (lib/medals.sh; números do telão): cfg = {ouro, prata, bronze} = a ÚLTIMA colocação de cada medalha, ou
+// null = sem medalhas. Empate divide a posição (numberICPC), então divide a medalha; convidado (posição null) e time
+// que não resolveu nenhum problema não recebem. Fonte única: a cerimônia e o placar ao vivo final chamam esta.
+export function medalOf(place, solved, cfg) {
+  if (!cfg || !Number.isInteger(place) || place < 1 || !(Number(solved) > 0)) return null;
+  const n = (k) => (Number.isInteger(cfg[k]) && cfg[k] >= 0 ? cfg[k] : 0);
+  return place <= n('ouro') ? 'ouro' : place <= n('prata') ? 'prata' : place <= n('bronze') ? 'bronze' : null;
+}
+
+// createReveal(frozen, full, runs, {pen, medals}) — frozen/full = parseICPC das duas visões; runs = o `.runs` da rota
+// (ou null); medals = o cfg do medalOf (ou null)
 export function createReveal(frozen, full, runs, opts = {}) {
   const pen = Number.isInteger(opts.pen) ? opts.pen : 20;
   const rank = new Map(full.teams.map((t, i) => [t.username, i]));
@@ -60,9 +70,15 @@ export function createReveal(frozen, full, runs, opts = {}) {
     });
   });
   const S = { teams, probShorts, rank, pen, guestNum: !!full.guestNumbering, cursor: -1, sel: null, fixed: null,
-    finished: false };
+    finished: false, medals: opts.medals || null, awarded: new Map() };
   standings(S);
   return S;
+}
+// setMedals(S, cfg) — troca os números ANTES do 1º passo (o chefe de sede ajusta na própria página); depois de começar,
+// a cerimônia segue com os do início (uma medalha já anunciada não muda). rc = trocou?
+export function setMedals(S, cfg) {
+  if (S.cursor >= 0 || S.finished) return false;
+  S.medals = cfg || null; return true;
 }
 
 // a fila de UMA célula, ou null (= revela num passo). v = a célula congelada, fv = a completa.
@@ -111,7 +127,8 @@ function revealCell(S, t, sn) {
 //   select · 1º tempo: destaca a célula {team, sn, n}  (n = envios a revelar; null = revela de uma vez)
 //   tick   · um envio NÃO aceito {team, sn, i, n, left}
 //   reveal · a célula abre de vez {team, sn, ok, i, n, from, to}  (from/to = índice antes/depois; ok = resolveu)
-//   fixed  · o time não tem mais nada a revelar: a TELA DA FOTO {team, place, gplace, champion}
+//   fixed  · o time não tem mais nada a revelar: a TELA DA FOTO {team, place, gplace, champion, medal}
+//            (medal = 'ouro'|'prata'|'bronze'|null; fica em S.awarded — a medalha anunciada fica com o time)
 //   move   · a foto fecha e o cursor sobe · finish · passou do topo · done · já tinha terminado
 export function stepReveal(S) {
   if (S.finished) return { kind: 'done' };
@@ -132,7 +149,9 @@ export function stepReveal(S) {
     if (t.fin) { t.total = t.fin.total; t.penalty = t.fin.penalty; t.lastac = t.fin.lastac; }
     S.fixed = t;
     const place = t.fin ? t.fin.place : null;
-    return { kind: 'fixed', team: t, place, gplace: t.fin ? t.fin.gplace : null, champion: !t.guest && place === 1 };
+    const medal = t.guest ? null : medalOf(place, t.fin ? t.fin.total : 0, S.medals);
+    if (medal) S.awarded.set(t.username, medal);
+    return { kind: 'fixed', team: t, place, gplace: t.fin ? t.fin.gplace : null, champion: !t.guest && place === 1, medal };
   }
   const sn = pend[0], key = t.username + '|' + sn, q = t.q[sn];
   if (S.sel !== key) { S.sel = key; return { kind: 'select', team: t, sn, n: q ? q.n - q.opened : null }; }

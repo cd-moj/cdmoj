@@ -110,6 +110,16 @@
     @keyframes rv-flutua { from { transform:rotate(-6deg); } to { transform:rotate(6deg); } }
     @keyframes ft-sobe { from { transform:translateY(26px); opacity:0; } }
     @keyframes ft-pop { from { transform:scale(.55); opacity:0; } }
+    /* MEDALHAS: a caixa do chefe de sede / o aviso da mesa na barra; a medalha grande CAI na tela da foto */
+    .rv-medbox, .rv-medinfo { color:#cbd5e1; display:inline-flex; align-items:center; gap:.3rem; flex-wrap:wrap; }
+    .rv-medbox input { width:4.2em; font:inherit; padding:.15rem .3rem; border-radius:8px; border:1px solid #3b4660;
+      background:#141a28; color:#fff; font-variant-numeric:tabular-nums; }
+    .rv-medbox .btn { padding:.15rem .55rem; }
+    .ft-medalha { width:clamp(56px,13vh,120px); flex:none; transform-origin:50% 0; animation:ft-medcai 1.3s var(--rv-spring) .45s both;
+      filter:drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
+    .ft-medalha svg { width:100%; height:auto; display:block; }
+    @keyframes ft-medcai { 0% { transform:translateY(-120%) rotate(-30deg); opacity:0; } 45% { transform:translateY(6%) rotate(14deg); opacity:1; }
+      70% { transform:rotate(-7deg); } 85% { transform:rotate(3deg); } 100% { transform:none; } }
     @media (max-width:640px) { table.score td.cell .wq { display:none; } #ftLinha { display:none; } }
     @media (prefers-reduced-motion: reduce) {
       .ft, .ft *, #revView table.score td, #revView table.score td * { animation:none !important; transition:none !important; }

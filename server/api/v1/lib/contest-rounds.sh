@@ -30,6 +30,10 @@
 #                                               (CÓPIAS: append-only, precisam continuar)
 #     conf.snapshot balloons.json machines.json meta.json
 #
+# CONFIG que FICA na troca por não estar na lista acima: animeitor.json (a mesa do telão), as medalhas por sede da
+# revelação (site-medals.json, lib/medals.sh), regions.json, cohorts.json, registrations.json. O staff-filters.json e os
+# templates de docs/ vão com o diretório e VOLTAM (cópia explícita na promoção).
+#
 # Requer: lib/users.sh, lib/contest-create.sh, lib/print.sh (balões), lib/contest-gate.sh.
 
 rd_file(){       printf '%s/%s/rounds.json' "$CONTESTSDIR" "$1"; }

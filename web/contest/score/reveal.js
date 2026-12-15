@@ -11,18 +11,21 @@
 // .cstaff (chefe de sede): tudo com &scope=mine — a API recorta as duas visões e a sequência aos times da sede e só
 // libera o completo depois que o contest termina para TODAS as sedes e, com o telão do Animeitor em uso, depois que o
 // .animeitor LIBERA a revelação (site_reveal_open). "Descongelar tudo" publica o completo (admin; fim geral + 1 min).
+// MEDALHAS (/contest/medals, lib/medals.sh): admin/juiz/telão usam os números do placar Geral da mesa do telão; o chefe
+// de sede, os da SEDE dele (pela posição dentro da sede), que ele mesmo ajusta numa caixa desta página antes do 1º
+// passo — inclusive antes de a revelação abrir. A medalha cai na tela da foto e fica na linha do time.
 import { el } from '/shared/ui.js';
-import { T, setLang, getLang } from '/shared/i18n.js';
+import { T, setLang, getLang, uiLocale } from '/shared/i18n.js';
 import { apiGet, apiGetText, apiGetTextMeta, apiPost, getToken } from '/shared/api.js';
 import { status } from '/shared/auth.js';
-import { parseICPC } from './score-icpc.js';
+import { parseICPC, medalSpan, medalName } from './score-icpc.js';
 import { balloonColorHex, balloonDot, balloonSVG, paintSolvedCell } from './score-colors.js';
 import { flagEl, flagName, flagNamesReady } from '/shared/flags.js';
 import { scoreCols, cellTitle } from './score-cols.js';
 import { serverNow } from '/shared/server-clock.js';   // contagem pelo relógio do SERVIDOR (shared/server-clock.js)
 import * as F from './score-filters.js';
 import { snapRows, flipRows, cellChanges, applyCellFx, releaseBalloons, reducedMotion, balloonArt } from './score-motion.js';
-import { createReveal, stepReveal, standings, pendingTotals } from './reveal-model.js';
+import { createReveal, stepReveal, standings, pendingTotals, setMedals } from './reveal-model.js';
 
 const CONTEST = new URLSearchParams(location.search).get('c') || '';
 const G = { contest: CONTEST, auth: true };
@@ -39,6 +42,8 @@ let photo = null;                   // {el, t0, ms} — a tela da foto aberta
 let musicOn = localStorage.getItem('moj_reveal_music') !== '0';
 const audio = new Audio(); audio.preload = 'auto';
 let fadeTok = 0;
+let MED = null, medLock = null;     // a resposta do /contest/medals; medLock = trava a caixa do chefe quando a cerimônia começa
+let medTimer = null;                 // relê o /contest/medals até a cerimônia começar (a mesa pode mudar os números)
 // no Auto, quanto cada tipo de passo fica na tela antes do próximo (a foto: a música, até 15 s)
 const AUTO = { start: 700, move: 500, select: 850, tick: 1000, reveal: 800 };
 const reduced = () => reducedMotion();
@@ -103,14 +108,19 @@ function cellTd(t, sn) {
   return td;
 }
 
-function placeTd(p, champion) {
+// a coluna #: a medalha ENTREGUE (S.awarded, depois da tela da foto) vence o 🏆; `isNew` = ela acabou de cair na linha
+function placeTd(p, champion, medal, isNew) {
+  if (medal && p.place != null) {
+    const td = el('td', { class: 'cl-place' }, medalSpan(p.place, medal, '', !!isNew)); td.dataset.m = medal; return td;
+  }
   return el('td', { class: 'cl-place' }, champion && p.place === 1 ? '🏆' : p.place != null ? String(p.place)
     : (p.gplace != null ? el('span', { class: 'gplace', title: T('posição entre os convidados', 'position among guest teams', 'posición entre los equipos invitados') }, String(p.gplace)) : '–'));
 }
+const awardedOf = (u) => (S && S.awarded.get(u)) || null;
 function rowEl(t, p, champion) {
   const tr = el('tr', { 'data-u': t.username });
   if (p.place === 1 && Number(t.total) > 0) tr.classList.add('lead-row');
-  tr.append(placeTd(p, champion));
+  tr.append(placeTd(p, champion, awardedOf(t.username)));
   const ftd = el('td', {}); if (t.flag) { const fi = flagEl(t.flag, { height: 16, title: flagName(t.flag) }); if (fi) ftd.append(fi); }
   tr.append(ftd);
   tr.append(el('td', { class: 'team', title: [t.univFull || '', t.username].filter(Boolean).join(' · ') },
@@ -197,8 +207,8 @@ function reorder(msg) {
   }
   for (const tr of tb.rows) {
     const p = pl.get(tr.dataset.u) || {}, t = byU.get(tr.dataset.u), td = tr.querySelector('.cl-place');
-    const want = p.place != null ? String(p.place) : (p.gplace != null ? String(p.gplace) : '–');
-    if (td && td.textContent !== want) td.replaceWith(placeTd(p, false));
+    const want = p.place != null ? String(p.place) : (p.gplace != null ? String(p.gplace) : '–'), m = awardedOf(tr.dataset.u);
+    if (td && (td.textContent !== want || (td.dataset.m || null) !== m)) td.replaceWith(placeTd(p, false, m));
     tr.classList.toggle('lead-row', p.place === 1 && !!t && Number(t.total) > 0);
   }
   shown = { order: list, places: pl };
@@ -273,7 +283,7 @@ function step() {
   lastKind = e.kind;
   switch (e.kind) {
     case 'done': setAuto(false); return;
-    case 'start': qStart([[0, () => { paintNow({}); follow(); preloadCursor(); }]]); break;
+    case 'start': if (medLock) medLock(); clearInterval(medTimer); qStart([[0, () => { paintNow({}); follow(); preloadCursor(); }]]); break;
     // a foto fecha e o cursor sobe: a tabela não muda (o time fixado já está com os números finais)
     case 'move': closePhoto(); qStart([[0, () => { placeCursor(); setStatus(); follow(); preloadCursor(); }]]); break;
     case 'finish':
@@ -342,28 +352,133 @@ function openPhoto(e) {
     solved + (solved === 1 ? T(' problema', ' problem', ' problema') : T(' problemas', ' problems', ' problemas')),
     t.penalty + T(' de penalidade', ' penalty', ' de penalización')].filter(Boolean).join(' · ');
   const linha = el('div', { id: 'ftLinha' }, buildTable([t], new Map([[t.username, { place: e.place, gplace: e.gplace }]])));
+  const md = e.medal ? el('div', { class: 'ft-medalha', role: 'img', 'aria-label': medalName(e.medal) }) : '';
+  if (md) md.innerHTML = medalArt(e.medal);
   ft.append(bg, el('div', { class: 'ft-grad' }), el('div', { class: 'ft-festa' }),
     el('div', { class: 'ft-top' },
-      el('div', { class: 'ft-lugar' }, lugar, el('small', {}, e.place != null ? T('lugar', 'place', 'lugar') : '')),
-      el('div', { class: 'ft-marca' }, CNAME)),
+      el('div', { class: 'ft-lugar' }, lugar, el('small', {}, e.place != null
+        ? T('lugar', 'place', 'lugar') + (e.medal ? ' · ' + medalName(e.medal) : '') : '')),
+      md, el('div', { class: 'ft-marca' }, CNAME)),
     el('div', { class: 'ft-base' },
       e.champion ? el('span', { class: 'ft-campeao' }, T('🏆 Campeão', '🏆 Champion', '🏆 Campeón')) : '',
       nameBox, el('div', { class: 'ft-inst' }, inst), linha),
     el('div', { class: 'ft-dica' }, T('Espaço para continuar', 'Space to continue', 'Espacio para continuar')));
   ft.addEventListener('click', () => step());
   document.body.append(ft);
-  photo = { el: ft, t0: Date.now(), ms: 4000 };
-  setStatus(nm(t) + T(' termina em ', ' finishes in ', ' termina en ') + (e.place != null ? ord(e.place) + T(' lugar', ' place', ' lugar') : T('— convidado', '— guest', '— invitado')) + '.');
+  photo = { el: ft, t0: Date.now(), ms: 4000, u: t.username, medal: e.medal || null };
+  setStatus(nm(t) + T(' termina em ', ' finishes in ', ' termina en ') + (e.place != null ? ord(e.place) + T(' lugar', ' place', ' lugar') : T('— convidado', '— guest', '— invitado'))
+    + (e.medal ? ' — ' + medalName(e.medal).toLowerCase() : '') + '.');
   if (e.champion) festa(ft.querySelector('.ft-festa'));
   playMusic(t);
 }
 function closePhoto(now) {
   if (!photo) return;
-  const ft = photo.el; photo = null;
+  const ft = photo.el, u = photo.u, medal = photo.medal; photo = null;
   stopMusic(now);
+  // a medalha da tela da foto CAI na linha do time (e fica: S.awarded)
+  if (medal && !now) {
+    const tr = rowOf(u), td = tr && tr.querySelector('.cl-place');
+    if (td) td.replaceWith(placeTd(shown.places.get(u) || {}, false, medal, !reduced()));
+  }
   if (now || reduced()) ft.remove();
   else { ft.classList.add('sai'); setTimeout(() => ft.remove(), 320); }
 }
+// a medalha grande da tela da foto (fita + disco), no desenho do protótipo aprovado
+const MEDC = { ouro: ['#fff2b0', '#F5C02C', '#a8740a'], prata: ['#ffffff', '#cfd5de', '#7d8794'], bronze: ['#ffd2a8', '#cd7f3a', '#7a4318'] };
+function medalArt(k) {
+  const [a, b, c] = MEDC[k], id = 'rvmd-' + k;
+  return '<svg viewBox="0 0 100 160" aria-hidden="true"><defs><radialGradient id="' + id + '" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="' + a + '"/><stop offset=".55" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></radialGradient></defs>'
+    + '<path d="M18 0h24l22 72H40z" fill="#1d4e89"/><path d="M58 0h24L60 72H36z" fill="#b3261e"/><path d="M36 64h28v12H36z" fill="' + c + '"/>'
+    + '<circle cx="50" cy="112" r="44" fill="url(#' + id + ')" stroke="' + c + '" stroke-width="3"/><circle cx="50" cy="112" r="33" fill="none" stroke="' + c + '" stroke-opacity=".55" stroke-width="2.5"/>'
+    + '<path d="M50 90l6.5 13.2 14.6 2.1-10.6 10.3 2.5 14.5L50 123.3l-13 6.8 2.5-14.5-10.6-10.3 14.6-2.1z" fill="' + c + '" fill-opacity=".75"/></svg>';
+}
+
+// ---- MEDALHAS: os números em vigor (aviso p/ a mesa; caixa editável p/ o chefe de sede) ----------------------------
+const numsOf = (x) => (x && Number.isInteger(x.ouro) && Number.isInteger(x.prata) && Number.isInteger(x.bronze)
+  ? { ouro: x.ouro, prata: x.prata, bronze: x.bronze } : null);
+// os números que valem p/ esta cerimônia: os da sede (chefe) ou os do Geral do telão (o resto). O .diretor revela o
+// RECORTE dele (posições do recorte): os números do Geral dariam medalha a posições que não são as do placar — sem medalha.
+const medalCfg = (med, cstaff, recorte) => (!med || recorte ? null : cstaff ? numsOf(med.site) : numsOf(med.geral));
+function medalText(c) {
+  return T('ouro até o ' + c.ouro + 'º · prata até o ' + c.prata + 'º · bronze até o ' + c.bronze + 'º',
+    'gold up to #' + c.ouro + ' · silver up to #' + c.prata + ' · bronze up to #' + c.bronze,
+    'oro hasta el ' + c.ouro + 'º · plata hasta el ' + c.prata + 'º · bronce hasta el ' + c.bronze + 'º');
+}
+// admin/juiz/telão: só o aviso (quem muda é a mesa do telão, no placar Geral). `update(med)` = a releitura.
+function medalNote(med, recorte) {
+  const box = el('span', { class: 'rv-medinfo small', title: T('Números do placar Geral da mesa do telão (Animeitor): a última colocação que recebe cada medalha', 'Numbers from the Overall scoreboard on the big-screen desk (Animeitor): the last place that gets each medal', 'Números del marcador General de la mesa de la pantalla (Animeitor): el último puesto que recibe cada medalla') });
+  box.update = (m) => {
+    const c = medalCfg(m, false, recorte);
+    box.textContent = recorte ? T('🏅 sem medalhas no recorte', '🏅 no medals in a partial scoreboard', '🏅 sin medallas en el recorte')
+      : c ? '🏅 ' + medalText(c) : T('🏅 sem medalhas (o telão não salvou o placar Geral)', '🏅 no medals (the big-screen desk has not saved the Overall scoreboard)', '🏅 sin medallas (la pantalla no guardó el marcador General)');
+  };
+  box.update(med);
+  return box;
+}
+// o chefe de sede: a caixa da SEDE dele (a sede vem da sessão; a API recusa outra). Trava quando a cerimônia começa.
+// `update(med)` = a releitura: troca os números na caixa — menos enquanto o chefe digita (o que ele salvar vale).
+function medalBox(med) {
+  const box = el('span', { class: 'rv-medbox small' });
+  box.update = () => {};
+  if (!med || med.scope !== 'one') {
+    box.append(T('🏅 sem medalhas: seu escopo não é de uma sede só', '🏅 no medals: your scope is not a single site', '🏅 sin medallas: tu alcance no es una sola sede'));
+    return box;
+  }
+  let dirty = false, locked = false;
+  const inp = (lbl) => { const i = el('input', { type: 'number', min: '0', max: '100000', step: '1', 'aria-label': lbl });
+    i.addEventListener('input', () => { dirty = true; }); return i; };
+  const io = inp(T('ouro até', 'gold up to', 'oro hasta')), ip = inp(T('prata até', 'silver up to', 'plata hasta')), ib = inp(T('bronze até', 'bronze up to', 'bronce hasta'));
+  const fill = () => { const c = numsOf(med.site) || {}; [[io, 'ouro'], [ip, 'prata'], [ib, 'bronze']].forEach(([i, k]) => { i.value = c[k] != null ? String(c[k]) : ''; }); };
+  const msg = el('span', { class: 'muted' });
+  const by = () => { const s = med.site; msg.textContent = s && s.by ? T('por ', 'by ', 'por ') + s.by + (s.at ? ' · ' + new Date(s.at * 1000).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }) : '')
+    : T('sem números = sem medalhas', 'no numbers = no medals', 'sin números = sin medallas'); };
+  const send = async (body, btn) => {
+    btn.blur();
+    try {
+      const r = await apiPost('/contest/medals?contest=' + enc(CONTEST), body, G);
+      med.site = r.site || null; dirty = false;
+      if (S) setMedals(S, numsOf(med.site));
+      fill(); by();
+    } catch (e) { msg.textContent = e.message || T('falhou', 'failed', 'falló'); }
+  };
+  const save = el('button', { class: 'btn ghost', type: 'button' }, T('salvar', 'save', 'guardar'));
+  save.addEventListener('click', () => {
+    const n = [io, ip, ib].map((i) => (i.value === '' ? NaN : Number(i.value)));
+    if (!n.every((x) => Number.isInteger(x) && x >= 0) || n[0] > n[1] || n[1] > n[2]) {
+      msg.textContent = T('inteiros, cada um ≥ o anterior (a última colocação de cada medalha)', 'whole numbers, each ≥ the previous one (the last place of each medal)', 'enteros, cada uno ≥ el anterior (el último puesto de cada medalla)'); return;
+    }
+    send({ ouro: n[0], prata: n[1], bronze: n[2] }, save);
+  });
+  const clr = el('button', { class: 'btn ghost', type: 'button' }, T('sem medalhas', 'no medals', 'sin medallas'));
+  clr.addEventListener('click', () => { io.value = ip.value = ib.value = ''; send({ clear: true }, clr); });
+  box.append('🏅 ' + T('Medalhas da sede ', 'Medals for site ', 'Medallas de la sede ') + (med.site_name || '') + ': ',
+    T('ouro até ', 'gold up to ', 'oro hasta '), io, T('º · prata até ', ' · silver up to ', 'º · plata hasta '), ip,
+    T('º · bronze até ', ' · bronze up to ', 'º · bronce hasta '), ib, T('º', '', 'º'), save, clr, msg);
+  fill(); by();
+  box.update = (m) => {
+    if (locked || !m || m.scope !== 'one') return;
+    med.site = m.site || null;
+    if (!dirty && !box.contains(document.activeElement)) fill();
+    by();
+  };
+  // trava mostrando os números que VALEM (os salvos): o que o chefe digitou e não salvou não entra na cerimônia
+  medLock = () => { locked = true; fill(); [io, ip, ib, save, clr].forEach((x) => { x.disabled = true; }); msg.textContent = T('a cerimônia começou: valem os números do início', 'the ceremony has started: the numbers from the start apply', 'la ceremonia empezó: valen los números del inicio'); };
+  return box;
+}
+// relê as medalhas a cada 15 s até a cerimônia começar (o 'start' para o timer): a mesa do telão muda os números depois
+// que a página abriu, e a caixa velha do chefe salvaria por cima. `widget` = a caixa ou o aviso.
+function medPoll(widget, scopeQ, cstaff, recorte) {
+  clearInterval(medTimer);
+  medTimer = setInterval(async () => {
+    if (document.hidden || (S && (S.cursor >= 0 || S.finished))) return;
+    let m = null;
+    try { m = await apiGet('/contest/medals?contest=' + enc(CONTEST) + scopeQ, G); } catch { return; }
+    if (!m || (S && (S.cursor >= 0 || S.finished))) return;
+    MED = m; widget.update(m);
+    if (S) setMedals(S, medalCfg(m, cstaff, recorte));
+  }, 15000);
+}
+
 // o campeão: os balões dos problemas sobem pela tela dele
 function festa(box) {
   if (!box || reduced()) return;
@@ -421,7 +536,10 @@ async function main() {
   let st = {};
   try { st = await status(CONTEST, { alerts: false }) || {}; } catch { st = {}; }   // tela projetada: sem banner
   const CSTAFF = !!(st.logged_in && st.is_cstaff && !st.is_judge && !st.is_admin);
+  const RECORTE = st.role === 'diretor';   // o .diretor revela o recorte dele: sem medalhas (medalCfg)
   const scopeQ = CSTAFF ? '&scope=mine' : '';
+  // as medalhas vêm junto (opcional: sem a rota, sem medalha) — o chefe ajusta as da sede antes de a revelação abrir
+  const medP = apiGet('/contest/medals?contest=' + enc(CONTEST) + scopeQ, G).catch(() => null);
   let frozenTxt, fullTxt, fullFrozen = false;
   try {
     let fullMeta;
@@ -446,10 +564,15 @@ async function main() {
   }
   // cstaff sem o full: a API serviu o congelado nas duas chamadas (X-MOJ-Frozen: 1). Montar a cerimônia assim
   // mostraria um placar parado, com "?" que nunca se revelam. Conveniência de UX — a garantia é o gate da API.
+  MED = await medP;
   if (CSTAFF && fullFrozen) {
     app.textContent = (basic && (basic.end_time || 0) > serverNow())
       ? T('A revelação da sua sede abre quando o contest termina para todas as sedes.', "Your site's reveal opens when the contest ends for all sites.", 'La revelación de tu sede se abre cuando la competencia termina para todas las sedes.')
       : T('A revelação da sua sede ainda não foi liberada: ela abre quando a organização liberar a revelação às sedes.', "Your site's reveal has not been released yet: it opens when the organizers release the reveal to the sites.", 'La revelación de tu sede todavía no fue liberada: se abre cuando la organización libere la revelación a las sedes.');
+    // as medalhas da sede já podem ser ajustadas (não precisam esperar a revelação abrir)
+    const mb = medalBox(MED);
+    app.append(el('div', { class: 'rv-bar', style: 'margin-top:.8rem' }, mb));
+    medPoll(mb, scopeQ, true, false);
     return;
   }
   // cores, diretório de times (foto, brasão, bandeira) e a sequência de envios — tudo opcional: sem a sequência
@@ -474,7 +597,7 @@ async function main() {
   full.teams.concat(frozen.teams).forEach((t) => {
     if (!INFO.has(t.username)) INFO.set(t.username, { photo: t.photoUrl || '', logo: t.schoolLogo || '' });
   });
-  S = createReveal(frozen, full, rr && rr.runs ? rr.runs : null, { pen: PEN });
+  S = createReveal(frozen, full, rr && rr.runs ? rr.runs : null, { pen: PEN, medals: medalCfg(MED, CSTAFF, RECORTE) });
 
   app.innerHTML = '';
   const stepBtn = el('button', { class: 'btn', type: 'button' }, T('⏭ Passo (espaço)', '⏭ Step (space)', '⏭ Paso (espacio)'));
@@ -506,12 +629,15 @@ async function main() {
     } catch { /* sem leitura das configurações: o servidor decide */ }
   }
   const noRuns = !(rr && rr.runs);
+  const MEDW = CSTAFF ? medalBox(MED) : medalNote(MED, RECORTE);
+  if (!RECORTE) medPoll(MEDW, scopeQ, CSTAFF, RECORTE);   // o .diretor fica sem medalha: nada a reler
   app.append(
     el('div', { class: 'rv-bar' }, stepBtn, autoBtn,
       el('label', { class: 'small' }, music, T('🎵 Música dos times', '🎵 Team music', '🎵 Música de los equipos')),
       fsBtn, unfreezeBtn,
       el('span', { class: 'muted small', id: 'revPend' }),
       CSTAFF ? el('span', { class: 'muted small' }, T('recorte da sede de ', 'site scope of ', 'alcance de sede de ') + (st.login || '')) : '',
+      MEDW,
       noRuns ? el('span', { class: 'muted small', title: T('sem a sequência de envios: cada célula se revela de uma vez', 'without the submission sequence: each cell is revealed at once', 'sin la secuencia de envíos: cada celda se revela de una vez') }, T('· um passo por célula', '· one step per cell', '· un paso por celda')) : ''),
     el('div', { id: 'status', class: 'small' }),
     el('div', { id: 'revView' }, el('div', { id: 'revBoard', class: 'board-wrap' }, el('div', { id: 'revCursor', class: 'rv-cursor', hidden: true }))));

@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:f17013a4a8ca39bc6f172816be11e33f04866284 -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:b33f5225db6596b64c3904dd5b3f27048411943d -->
 # MOJ: Manual de la pantalla (`.animeitor`)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -61,6 +61,8 @@ remontada y mantiene el congelamiento hasta la hora de la revelación.
    medallas y guarda. El marcador general siempre trae la sede **`Geral`**, con todos los equipos: es la que da el enlace del
    **resultado general** (sin sede no hay enlace de revelación). Si desapareció de una configuración guardada, usa
    **+ sede General (todos los equipos)** en el marcador. Su enlace es solo tuyo y del admin: ningún jefe de sede lo recibe.
+   Las medallas del marcador general valen también en el MOJ: en la revelación de la organización y en el marcador
+   final (ver «🏅 Medallas en la revelación del MOJ»).
    La Central del admin avisa cuando el marcador general no la tiene o cuando una sede quedó sin equipos.
    Cómo configurar cada campo, y qué hacer si las sedes no se registraron: sección siguiente.
 4. **📡 publicar en la pantalla** e **▶ iniciar el alimentador** (reloj cada segundo y envíos cada 2 s). El nombre
@@ -208,6 +210,24 @@ equipo que entre después solo aparece en ella si la regex ya lo toma.
 - Un equipo que ninguna regex de sede toma sigue en el resultado general (la sede `Geral` tiene a todos), pero no
   aparece en la revelación de ninguna sede. Por eso se revisa sede por sede.
 
+## 🏅 Medallas en la revelación del MOJ
+
+La página de revelación del MOJ entrega medallas: cuando la posición de un equipo queda fija, la medalla cae en la
+pantalla de la foto y se queda en su fila. Cada número es el **último puesto** que recibe la medalla (oro hasta el 1º,
+plata hasta el 2º, bronce hasta el 4º…); el empate la comparte, y un equipo que no resolvió nada no la recibe.
+
+- **Marcador general** (la revelación de la organización y el marcador en vivo después del final): los números de
+  oro, plata y bronce del marcador general en «Marcadores y sedes». Sin marcadores guardados, no hay medallas.
+- **Por sede**: la tarjeta **🏅 Medallas de la revelación por sede** lista las sedes, sus equipos y sus jefes. Define
+  los números de cada sede y guarda; **limpiar** deja la sede sin medallas. La posición es la de dentro de la sede. El
+  jefe de la sede puede ajustar sus números en la página de la revelación, antes de empezar; la columna **Modificado
+  por** muestra quién los cambió por último, y todo queda en el registro de auditoría.
+- Un jefe cuyo alcance no es **una** sede (regex, varias sedes) aparece en un aviso debajo de la tabla: su revelación
+  sale sin medallas.
+
+En el marcador en vivo las medallas solo aparecen en el marcador **final**: después de que la competencia terminó
+para todas las sedes y el marcador se descongeló.
+
 ## 🎥 Claves de streaming (legado)
 
 El paquete en el formato del BOCA, que el Animeitor antiguo consultaba por clave, sigue en la mesa, plegado.
@@ -318,6 +338,7 @@ La lista de la víspera, en orden:
 | Cambiar la foto/música **predeterminada** de la competencia | **Sí** | No | No |
 | Publicar en el Animeitor, alimentador, **verificación** | **Sí** | No | No |
 | Liberar los enlaces de revelación | **Sí** | Recibe el de la sede, con el sello de la verificación | Ídem |
+| Medallas de la revelación del MOJ | **Sí** (todas las sedes) | Ajusta las de la sede, en la página de la revelación | No |
 | Ver/crear/revocar **claves de webcast** (legado) | **Sí** | No | No |
 | Marcador | Siempre descongelado | Congelado | Congelado |
 | Estadísticas | Sí | No | No |

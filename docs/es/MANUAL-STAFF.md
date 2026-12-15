@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-STAFF.md blob:21503068411e76e0e83cb6b0ebdf6a2bb91a5379 -->
+<!-- i18n-source: MANUAL-STAFF.md blob:9f7eb788b545295008af5e6841311cf131ee4130 -->
 # MOJ: Manual del personal de sala (.staff y .cstaff)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -233,6 +233,14 @@ Conduces la ceremonia de revelación de tu sede, al estilo ICPC (de abajo hacia 
    celda, esta se abre de una vez, en un solo paso.
 5. **🎵 Música de los equipos** enciende y apaga el sonido; **⛶ Pantalla completa** es para el proyector. Prueba el
    sonido de la sala antes.
+6. **🏅 Medallas de la sede.** La barra trae los números de tu sede: oro hasta, plata hasta y bronce hasta, cada uno
+   el **último puesto** que recibe la medalla, por la posición **dentro de la sede** (el empate la comparte; un equipo
+   que no resolvió nada no la recibe). Quien los define es el operador de la pantalla; puedes ajustarlos y
+   **guardar**, o dejar **sin medallas**, antes del 1.er paso — la caja aparece incluso antes de que se libere la
+   revelación y, hasta entonces, sigue los cambios de la mesa (menos lo que estás escribiendo). Cuando la ceremonia empieza, la caja se bloquea y valen los números de ese momento. En la pantalla de
+   la foto la medalla cae junto a la posición y se queda en la fila del equipo. Sin números, tu sede no tiene
+   medallas. Si tu alcance no es una sola sede (regex o varias sedes), la página lo avisa y la revelación sale sin
+   medallas. Todo cambio queda en el registro de auditoría.
 
 Descongelar todo y publicar el marcador global son acciones del **administrador**, no tuyas (lo hace con el botón **🏁 Terminar evento**, en la Central del panel — ver `MANUAL-ADMIN.md` §6½).
 
@@ -286,6 +294,7 @@ mientras nadie está bajo presión.
 | Descargar los documentos publicados (Documentos) | Sí | Sí |
 | Generar/publicar documentos | No (es del admin/juez principal) | No (es del admin/juez principal) |
 | Conducir la revelación de tu sede (🏆) | No | Sí (después de que terminen todas las sedes y, con la pantalla del Animeitor, después de la liberación) |
+| Ajustar las medallas de tu sede en la revelación | No | Sí (antes del 1.er paso) |
 | Ver la mesa de la pantalla (Animeitor) de tu sede | Sí (solo mirar/escuchar) | Sí |
 | Enviar/cambiar la foto y la música de los equipos de la sede | No (acceso denegado) | Sí (solo tu sede) |
 | Descargar el paquete .zip de la pantalla | No | Sí (recortado a la sede) |

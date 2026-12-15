@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-STAFF.md blob:21503068411e76e0e83cb6b0ebdf6a2bb91a5379 -->
+<!-- i18n-source: MANUAL-STAFF.md blob:9f7eb788b545295008af5e6841311cf131ee4130 -->
 # MOJ: Room staff manual (.staff and .cstaff)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -232,6 +232,13 @@ You run the reveal ceremony of your site, in ICPC style (from the bottom to the 
    **red** and an accepted answer gets the balloon color. If MOJ does not have the submission sequence of a cell, the
    cell opens at once, in a single step.
 5. **🎵 Team music** turns the sound on and off; **⛶ Full screen** is for the projector. Test the room's sound first.
+6. **🏅 Site medals.** The bar shows the numbers of your site: gold up to, silver up to and bronze up to, each one the
+   **last place** that gets the medal, by the position **within the site** (a tie shares it; a team that solved
+   nothing gets none). The big-screen operator sets them; you can adjust them and **save**, or choose **no medals**,
+   before the 1st step — the box shows even before the reveal is released and, until then, follows the desk changes
+   (except what you are typing). When the ceremony starts, the box locks and the numbers of that moment apply. On the photo screen the medal drops next to the position and stays on the
+   team's row. With no numbers, your site has no medals. If your scope is not a single site (regex or several sites),
+   the page says so and the reveal has no medals. Every change goes to the audit log.
 
 To unfreeze everything and publish the global scoreboard are **administrator** actions, not yours. The administrator uses the **🏁 Finish event** button, in the panel's Home (see `MANUAL-ADMIN.md` §6½).
 
@@ -285,6 +292,7 @@ while nobody is under pressure.
 | Download the published documents (Documents) | Yes | Yes |
 | Generate/publish documents | No (admin/chief judge only) | No (admin/chief judge only) |
 | Run the reveal of your site (🏆) | No | Yes (after the contest ends for all sites and, with the Animeitor big screen, after the release) |
+| Adjust your site medals in the reveal | No | Yes (before the 1st step) |
 | See the big-screen desk (Animeitor) of your site | Yes (look/listen only) | Yes |
 | Upload/replace the photo and song of the site teams | No (access denied) | Yes (only your site) |
 | Download the big-screen .zip package | No | Yes (cut to the site) |

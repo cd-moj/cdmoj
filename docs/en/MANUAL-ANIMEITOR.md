@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:f17013a4a8ca39bc6f172816be11e33f04866284 -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:b33f5225db6596b64c3904dd5b3f27048411943d -->
 # MOJ: Big-screen manual (`.animeitor`)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -64,8 +64,9 @@ comes from there. The Animeitor animates the comeback and keeps the freeze until
    with the sites. Adjust the names and the medals, then save. The overall scoreboard always has the site
    **`Geral`**, with all the teams: this site gives the link for the **overall result** (without a site, there
    is no reveal link). If a saved configuration lost it, use **+ Overall site (all teams)** on the scoreboard.
-   Its link is for you and the admin only: no site chief gets it. The admin Central warns when the overall
-   scoreboard does not have it or when a site has no teams.
+   Its link is for you and the admin only: no site chief gets it. The overall scoreboard medals also apply in
+   MOJ: in the organization reveal and on the final scoreboard (see «🏅 Medals in the MOJ reveal»). The admin
+   Central warns when the overall scoreboard does not have it or when a site has no teams.
    How to fill in each field, and what to do if the sites were never set up: next section.
 4. Click **📡 publish to the big screen** and **▶ start the feeder** (the clock every second and the
    submissions every 2 s). The event name is the contest id. MOJ refuses a name that already belongs to
@@ -211,6 +212,24 @@ shows up in it if the regex already takes it.
 - A team that no site regex takes stays in the overall result (the `Geral` site has everyone), but shows up in no
   site's reveal. That is why you check site by site.
 
+## 🏅 Medals in the MOJ reveal
+
+The MOJ reveal page gives out medals: when a team's position is fixed, the medal drops onto the photo screen and
+stays on the team's row. Each number is the **last place** that gets the medal (gold up to 1st, silver up to 2nd,
+bronze up to 4th…); a tie shares it, and a team that solved nothing gets none.
+
+- **Overall scoreboard** (the organization reveal and the live scoreboard after the end): the gold, silver and
+  bronze numbers of the overall scoreboard in «Scoreboards and sites». With no saved scoreboards, there are no medals.
+- **Per site**: the **🏅 Reveal medals per site** card lists the sites, their teams and their chiefs. Set the numbers
+  of each site and save; **clear** leaves the site without medals. The position is the one within the site. The site
+  chief can adjust the site numbers on the reveal page, before starting; the **Changed by** column shows who changed
+  them last, and everything goes to the audit log.
+- A chief whose scope is not **one** site (regex, several sites) shows up in a warning below the table: their reveal
+  has no medals.
+
+On the live scoreboard the medals only show on the **final** scoreboard: after the contest is over for all sites and
+the scoreboard is unfrozen.
+
 ## 🎥 Streaming keys (legacy)
 
 The package in the BOCA format, which the old Animeitor fetched by key, is still on the desk, collapsed.
@@ -323,6 +342,7 @@ The checklist for the day before, in order:
 | Change the contest **default** photo/music | **Yes** | No | No |
 | Publish to the Animeitor, feeder, **check** | **Yes** | No | No |
 | Release the reveal links | **Yes** | Receives the link of the site, with the check seal | Same |
+| Medals in the MOJ reveal | **Yes** (all sites) | Adjusts the site ones, on the reveal page | No |
 | See/create/revoke **webcast keys** (legacy) | **Yes** | No | No |
 | Scoreboard | Always unfrozen | Frozen | Frozen |
 | Statistics | Yes | No | No |

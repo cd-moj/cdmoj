@@ -58,6 +58,8 @@ virada e segura o congelamento até a hora da revelação.
    medalhas e salve. O placar geral sempre traz a sede **"Geral"**, com todos os times: é ela que dá o link do
    **resultado geral** (sem sede não há link de revelação). Se ela sumiu de uma configuração salva, use
    **+ sede Geral (todos os times)** no placar. O link dela é só seu e do admin: nenhum chefe de sede o recebe.
+   As medalhas do placar geral valem também no MOJ: na revelação da organização e no placar final (ver
+   «🏅 Medalhas na revelação do MOJ»).
    A Central do admin avisa quando o placar geral está sem ela ou quando uma sede ficou sem times.
    Como configurar cada campo, e o que fazer se as sedes não foram cadastradas: seção seguinte.
 4. **📡 publicar no telão** e **▶ ligar o alimentador** (relógio a cada segundo e submissões a cada 2 s). O nome
@@ -200,6 +202,24 @@ aparece nela se a regex já o pegar.
 - Time que nenhuma regex de sede pega continua no resultado geral (a sede "Geral" tem todos), mas não aparece
   na revelação de sede nenhuma. Por isso confira sede a sede.
 
+## 🏅 Medalhas na revelação do MOJ
+
+A página de revelação do MOJ entrega medalhas: quando a posição de um time fixa, a medalha cai na tela da foto e fica
+na linha dele. Cada número é a **última colocação** que recebe a medalha (ouro até o 1º, prata até o 2º, bronze até o
+4º…); empate divide, e time que não resolveu nada não leva.
+
+- **Placar geral** (a revelação da organização e o placar ao vivo depois do fim): os números de ouro, prata e bronze
+  do placar geral em «Placares e sedes». Sem placares salvos, não há medalhas.
+- **Por sede**: o cartão **🏅 Medalhas da revelação por sede** lista as sedes, os times e os chefes de cada uma. Defina
+  os números de cada sede e salve; **limpar** deixa a sede sem medalhas. A posição é a de dentro da sede. O chefe da
+  sede pode ajustar os números dela na página da revelação, antes de começar; a coluna **Alterado por** mostra quem
+  mexeu por último, e tudo fica no registro de auditoria.
+- Chefe cujo escopo não é **uma** sede (regex, várias sedes) aparece num aviso embaixo da tabela: a revelação dele
+  sai sem medalhas.
+
+No placar ao vivo as medalhas só aparecem no placar **final**: depois que a prova acabou para todas as sedes e o
+placar foi descongelado.
+
 ## 🎥 Chaves de streaming (legado)
 
 O pacote no formato do BOCA, que o Animeitor antigo buscava por chave, continua na mesa, dobrado.
@@ -309,6 +329,7 @@ A lista da véspera, em ordem:
 | Trocar a foto/música **padrão** do contest | **Sim** | Não | Não |
 | Publicar no Animeitor, alimentador, **conferência** | **Sim** | Não | Não |
 | Liberar os links de revelação | **Sim** | Recebe o da sede, com o selo da conferência | Idem |
+| Medalhas da revelação do MOJ | **Sim** (todas as sedes) | Ajusta a da sede, na página da revelação | Não |
 | Ver/criar/revogar **chaves de webcast** (legado) | **Sim** | Não | Não |
 | Placar | Sempre descongelado | Congelado | Congelado |
 | Estatísticas | Sim | Não | Não |

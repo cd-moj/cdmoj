@@ -638,6 +638,14 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   (`F − pre`): encolher antes da hora entrega o acerto. Nos passos a tabela NÃO é refeita (célula, linha, coluna #;
   600 times). Testes: `smoke-reveal-model.gjs.sh`, `smoke-reveal-runs.sh`. Doc: `docs/SCOREBOARD.md` "Cerimônia de
   revelação".
+  **MEDALHAS** (mesmo dia): números = a ÚLTIMA colocação de cada medalha; Geral = o placar `view:public` da mesa do
+  telão lido CRU (`md_geral`, nunca o `an_cfg`, que inventa 1/2/3); por sede = `site-medals.json` (a mesa define, o
+  `.cstaff` ajusta a DELE — sede pela SESSÃO, só escopo de UMA sede); rota `/contest/medals` (rota própria: `basic` e
+  `score` são espelhados no porteiro); quem leva = `medalOf` (`reveal-model.js`), única para a cerimônia e o placar ao
+  vivo, que só mostra no FINAL (`final` do servidor; o pedido roda DEPOIS do desenho, nunca segura o poll, e a medalha
+  nunca entra num quadro do meio da sequência). A cerimônia relê os números a cada 15 s até o 1º passo (a mesa muda
+  depois que a página abriu; a caixa do chefe não pisa no que ele digita). O `.diretor` nunca tem medalha (revela o
+  RECORTE). Testes: `smoke-medals.sh`, `smoke-score-medals.gjs.sh`.
 - **Placar NUNCA rola para o lado** (contest, revelação e relatório usam o MESMO CSS em
   `ui.css`): `table-layout:fixed` + `<colgroup>` com frações (`score-cols.js` carimba
   `--nprob`; o CSS divide), número da célula em `.pv` com fonte menor, e no celular (≤640px)

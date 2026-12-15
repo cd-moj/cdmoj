@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-CONTEST.md blob:db9014a8575511558d3b1efc7f524b20b87e8088 -->
+<!-- i18n-source: MANUAL-CONTEST.md blob:f60a5a1a4cd8b54e56edf2e766bbc1cb293ae77b -->
 # MOJ: Contestant manual (contest)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -258,7 +258,8 @@ The **Log** column (or link) opens the judging report. In contests in **ICPC** m
 The scoreboard updates automatically and shows the changes **one at a time**, in the order they
 happened: the row of the team that went up slides to its new place, the solved cell glows and a
 balloon in the problem's color rises from it; a wrong attempt flashes red. The leader gets a gold
-background. It has:
+background. After the contest ends and the scoreboard is unfrozen, the medalists (by the numbers the
+organizers set) get a gold, silver or bronze medal in the position column. It has:
 
 - A **filter** bar: which scoreboard (when the contest has cohorts — *official* × *guests*,
   or *teams* × *individual*), flag, university, site and a **search** by team, university

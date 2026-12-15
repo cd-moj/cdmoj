@@ -10,6 +10,7 @@ import { mountContestUserChip } from '/shared/contest-shell.js';
 import { mountSiteFooter } from '/shared/site-footer.js';
 import { baseOrigin, contestHost } from '/shared/contest-host.js';
 import { parseICPC, renderICPC } from './score-icpc.js';
+import { medalOf } from './reveal-model.js';
 // a LÓGICA dos filtros (enriquecer times, casar bandeira/sede/escola) mora em score-filters.js —
 // fonte única com a Participação Virtual; aqui ficam só o ESTADO da página e a barra
 import * as F from './score-filters.js';
@@ -51,13 +52,18 @@ let noAnim = localStorage.getItem('moj_score_noanim_' + CONTEST) === '1';
 let cohortView = (qs.get('view') || '').replace(/[^a-z0-9_-]/gi, '');
 let genPlace = null;        // login -> posição no placar GERAL (só em placar de coorte)
 let classified = null;      // login -> [{chip, via, sede, stage, draft}] — classificação PUBLICADA, um chip por estágio
+// MEDALHAS (lib/medals.sh): os números do placar Geral do telão, SÓ no placar FINAL — quem diz que é final é o servidor
+// (`final` do /contest/medals: acabou para todas as sedes e sem congelamento; juiz recebe o completo no meio da prova).
+// Pergunta só quando pode ser: depois do fim e com o placar aberto para este espectador, no máx. 1×/min (o "Descongelar
+// tudo" da cerimônia transforma o placar aberto em final com a página aberta). `medalsFinal` = já é final: não pergunta mais.
+let MEDALS = null, medalsAt = 0, medalsFinal = false, ROLE = '';
 let frozenView = false;     // ESTE espectador recebeu o placar congelado (X-MOJ-Frozen) —
                             // gateia o 📷: foto só aparece com o placar aberto (R4, 2026-08-30)
 let refreshTimer = null;
 // MOVIMENTO: `displayed` = o quadro que está na tela (o `parsed` ou um quadro do meio da sequência); `seqT` = os
 // quadros agendados (morrem em qualquer render que não seja o do poll); `boardKey` = coorte+modo+problemas — mudou
 // (troca de coorte, início da prova) ⇒ não anima, é outro placar.
-let displayed = null, seqT = [], boardKey = '';
+let displayed = null, seqT = [], boardKey = '', seqEnd = 0;   // seqEnd = quando o último quadro agendado sai
 // ROBUSTEZ DO POLL (05/11/2026, véspera da LATAM): um erro (429 do quebra-circuito numa rajada, 502, rede) NÃO para mais
 // o poll nem apaga o placar — antes o catch trocava a tabela por "Falha ao carregar" e voltava sem reagendar: a aba
 // ficava sem placar até o F5, e o F5 em massa é a própria rajada. Agora o placar anterior fica, o aviso #scoreStale
@@ -341,7 +347,7 @@ let parsed = null;
 // ordenação por coluna, anônimo e a caixa de animação chamam sem argumento: matam a sequência em curso e desenham
 // o `parsed` direto (a tabela muda porque o usuário pediu, não porque a prova andou).
 function reRender(fromPoll) {
-  seqT.forEach(clearTimeout); seqT = [];
+  seqT.forEach(clearTimeout); seqT = []; seqEnd = 0;
   const box = document.getElementById('scoreContainer');
   if (!parsed) { displayed = null; box.innerHTML = `<span class="muted">${T('Placar indisponível.', 'Scoreboard unavailable.', 'Marcador no disponible.')}</span>`; return; }
   // modo anônimo é agregado: filtro de linha não se aplica, então a barra sai de cena (senão
@@ -360,6 +366,7 @@ function reRender(fromPoll) {
   // espaçamento: a sequência inteira cabe em ~12 s (o poll seguinte vem em 30–60 s)
   const gap = Math.max(900, Math.min(1600, 12000 / Math.max(1, steps.length - 1)));
   steps.slice(1).forEach((st, i) => seqT.push(setTimeout(() => paintBoard(st, motionOn() && !document.hidden), gap * (i + 1))));
+  seqEnd = steps.length > 1 ? Date.now() + gap * (steps.length - 1) : 0;
 }
 const motionOn = () => !noAnim && !reducedMotion();
 
@@ -372,6 +379,7 @@ function paintBoard(state, anim) {
   const prevCells = anim && oldWrap ? cellsOf(oldWrap.querySelector('table.score')) : null;
   const opts = { searchTerm, regionFn: combinedFilterFn(), genPlace, classified,
     showPhotos: !frozenView,   // 📷 só com o placar ABERTO (R4)
+    medal: state._frame ? null : medalFn(state),   // quadro do meio da sequência: posições de passagem, sem medalha
     style: (basic && basic.balloon_style) === 'fill' ? 'fill' : 'icon' };
   let table;
   if (state.mode === 'icpc') table = renderICPC(state, opts);
@@ -390,6 +398,26 @@ function paintBoard(state, anim) {
     color: (sn) => balloonColorHex(state.balloons || BALLOONS, sn) });
   const dur = flipRows(table.tBodies[0], before, { trail: true });
   releaseBalloons(wrap, spawn, dur ? dur * 0.55 : 120);
+}
+
+// a medalha de cada time neste placar, ou null: só ICPC, placar final, a classificação OFICIAL (o geral ou ele com
+// os convidados, que não consomem posição — placar paralelo de coorte tem outra classificação) e nunca o recorte do
+// .diretor (a posição dele é a do recorte). Com filtro, a medalha segue a posição oficial (t.place), não a do recorte.
+function medalFn(state) {
+  if (!MEDALS || !medalsFinal || frozenView || !state || state.mode !== 'icpc' || ROLE === 'diretor') return null;
+  if (cohortView && cohortView !== 'geral' && cohortView !== 'oficial') return null;
+  return (t) => medalOf(t.place, t.total, MEDALS);
+}
+// true = virou final COM números (quem chama redesenha). Não segura o poll: roda depois do render.
+async function maybeMedals() {
+  if (medalsFinal || frozenView || ROLE === 'diretor' || !basic || !basic.end_time || serverNow() <= basic.end_time) return false;
+  if (Date.now() - medalsAt < 55000) return false;
+  medalsAt = Date.now();
+  try {
+    const r = await apiGet('/contest/medals?contest=' + encodeURIComponent(CONTEST), { contest: CONTEST, auth: isAuth });
+    if (r && r.final) { medalsFinal = true; MEDALS = r.geral || null; return !!MEDALS; }
+  } catch { /* sem a rota (servidor antigo, rede): sem medalha, como antes */ }
+  return false;
 }
 
 // posição de cada login no placar GERAL (a visão que ESTE espectador recebe sem `?view=`).
@@ -498,6 +526,9 @@ async function pollScore() {
     // a mesma classificação nos dois placares (nada a informar) ⇒ não mostra a 2ª posição
     if (genPlace && parsed.teams.every(t => t.place == null || genPlace[t.username] === t.place)) genPlace = null;
     renderFilters(); reRender(true);   // o ÚNICO render que anima (a prova andou)
+    // medalhas: o pedido não segura o placar. Se virou final no meio de uma sequência (o descongelamento chega com
+    // ela), o último quadro já sai com as medalhas; depois dela, um redesenho direto as põe.
+    if (/^icpc/.test(mode)) maybeMedals().then((on) => { if (on && gen === pollGen && Date.now() >= seqEnd) reRender(); });
   }
 
   pollOk();
@@ -555,6 +586,7 @@ async function boot() {
   const st = await status(CONTEST);
   isAuth = !!st.logged_in;
   mountContestUserChip(st);   // nome · login no cabeçalho, como nas outras páginas (issue #29)
+  ROLE = st.role || '';
   if (st.role === 'diretor') { const rh = document.getElementById('roleHelp'); if (rh) rh.classList.remove('hidden'); }
   mountSiteFooter().catch(() => {});
   document.getElementById('publicNotice').classList.toggle('hidden', isAuth);

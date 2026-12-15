@@ -245,6 +245,8 @@ A coluna (ou link) **Log** abre o relatório do julgamento. Em provas no modo **
 O placar se atualiza sozinho e mostra as mudanças **uma por vez**, na ordem em que aconteceram: a
 linha de quem subiu desliza até o novo lugar, a célula do acerto brilha e um balão da cor do
 problema sobe dela; a tentativa errada pisca em vermelho. O 1º colocado fica com o fundo dourado.
+Depois que a prova termina e o placar é descongelado, os medalhistas (pelos números que a organização
+definiu) ganham uma medalha de ouro, prata ou bronze na coluna da posição.
 Ele tem:
 
 - Uma barra de **filtros**: qual placar (quando a prova tem coortes — *oficial* × *convidados*,
