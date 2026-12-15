@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:3461677ba7ef37e09e834e14b94186d3c3499b1a -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:f17013a4a8ca39bc6f172816be11e33f04866284 -->
 # MOJ: Big-screen manual (`.animeitor`)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -42,6 +42,10 @@ The page `/contest/score/reveal.html` (button **Reveal**) is **EXPERIMENTAL**. U
 rehearsal, for a small site, or as plan B if you cannot set up the Animeitor. The official
 ceremony of an event runs on the **Animeitor, by Emílio Wuerges** — the system that this whole role
 exists to feed.
+
+The MOJ page reveals one submission per Space and, when a team's position is fixed, opens the team photo in full
+screen playing the team music — the same **photos and music** that you upload here (without a photo, the
+institution's crest; without music, the default one). The step by step is in `MANUAL-STAFF.md`, «Reveal by site».
 
 The official flow is the **📡 Animeitor (big screen)** section of your desk. MOJ **pushes** the event,
 the scoreboards, the submissions and the clock to the Animeitor server, and the reveal of each site

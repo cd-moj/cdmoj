@@ -3467,6 +3467,45 @@
         }
       }
     },
+    "/contest/reveal-runs": {
+      "get": {
+        "tags": [
+          "contest"
+        ],
+        "summary": "Sequência de envios pós-freeze da CERIMÔNIA DE REVELAÇÃO (reveal.html): {freeze, runs:{login:{letra:{pre, post}}}} — pre = tentativas que contam antes do freeze (−1 = envio pré-freeze sem veredicto); post = veredictos pós-freeze que contam, em ordem, até o 1º aceito (Y aceito, N errado que conta, ? sem veredicto; CE/Judge Error/ignorado/fora do PENALTY_VERDICTS ficam de fora). Mesma decisão do /contest/score: só quem recebe o placar completo (X-MOJ-Frozen 0); .diretor recortado ao escopo; .cstaff só com scope=mine depois do site_reveal_open. Sem freeze em vigor = runs vazio.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/contest"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mine"
+              ]
+            },
+            "description": "mine (só .cstaff) = recorta aos times da sede dele, como o /contest/score?scope=mine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{success, freeze, runs}",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "sem sessão do contest"
+          },
+          "403": {
+            "description": "reveal_forbidden — este login não recebe o placar completo"
+          }
+        }
+      }
+    },
     "/contest/allsubmissions": {
       "get": {
         "tags": [

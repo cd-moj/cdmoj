@@ -7,25 +7,114 @@
   <link rel="stylesheet" href="/shared/ui.css">
   <link rel="icon" type="image/svg+xml" href="/shared/assets/logo_moj.svg">
   <style>
-    body { background:#0f172a; }
-    .wrap { max-width:1200px; margin:1rem auto; padding:0 1rem; }
-    h1 { color:#fff; font-size:1.3rem; margin:.4rem 0 .8rem; }
-    #status { color:#e2e8f0; }
-    /* o fundo da página é ESCURO e o `body` do ui.css traz --ink (quase preto): todo texto
-       solto em #app (carregando, erro, "só para contests icpc") saía ilegível. A cor clara
-       para em `table.score`, que tem fundo BRANCO próprio — clarear lá inverteria o defeito.
-       Na tabela vale a cor herdada, então as regras de célula (td.place, .u) seguem valendo. */
+    /* CERIMÔNIA NO VISUAL DE TELÃO (15/12/2026, decisão do Ribas; molde: a apresentação animada do MOJ). Fontes do
+       SISTEMA — a cerimônia roda em LAN isolada, nada de fonte externa. O placar (larguras, colunas) é o do ui.css;
+       daqui só sai a pintura escura. Os seletores com id (#revView, #ftLinha) vencem as regras claras do ui.css
+       (líder dourado claro, fundo branco da linha que desliza) sem !important; as ANIMAÇÕES claras do ui.css
+       (rastro verde, erro rosa) são trocadas pelas escuras aqui. */
+    :root { --rv-bg:#0E111A; --rv-cell:#161c2a; --rv-ink:#ECEEF3; --rv-mute:#8C93A6; --rv-gold:#F5C02C;
+      --rv-red:#ff8e9c; --rv-redbg:#3a1a24; --rv-frz:#3d3416; --rv-ok:#1f3320; --rv-okink:#c9f2b4;
+      --rv-ease:cubic-bezier(.2,.7,.2,1); --rv-spring:cubic-bezier(.34,1.56,.64,1);
+      --rv-font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Ubuntu,Cantarell,sans-serif;
+      --rv-mono:ui-monospace,"SFMono-Regular","DejaVu Sans Mono",Menlo,Consolas,monospace; }
+    body { background:#0a0d15; color:var(--rv-ink); }
+    .wrap { max-width:1500px; margin:.8rem auto; padding:0 1rem; }
+    h1 { color:#fff; font-size:1.3rem; margin:.3rem 0 .7rem; }
     #app { color:#e2e8f0; }
-    #app table.score { color:var(--ink); }
-    /* resolver do ICPC: amarelo "?" = ainda vai ser revelado; vermelho = errou (já revelado ou
-       antes do congelamento). O amarelo do ui.css (td.c-try) fica só p/ o pendente. */
-    #app table.score td.c-fail { background:var(--err-bg); color:var(--err); }
     .muted { color:#94a3b8; }
-    /* placar: CSS único em /shared/ui.css (não rola para o lado, colunas por colgroup) */
-    tr.placing-up td { animation:flash-up 1.1s ease; }
-    tr.placing-down td { animation:flash-down 1.1s ease; }
-    @keyframes flash-up { 0%{background:#d7f5dd;} 100%{background:transparent;} }
-    @keyframes flash-down { 0%{background:#fde0e4;} 100%{background:transparent;} }
+    .rv-bar { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-bottom:.5rem; }
+    .rv-bar label { color:#cbd5e1; display:inline-flex; gap:.35rem; align-items:center; }
+    #status { color:#e2e8f0; font-weight:600; margin:.3rem 0 .5rem; min-height:1.3em; }
+    #revView { position:relative; height:calc(100vh - 185px); min-height:320px; overflow:auto; border-radius:12px;
+      background:var(--rv-bg); border:2px solid #2c3448; padding:6px; overscroll-behavior:contain; }
+    :fullscreen .wrap { max-width:none; margin:.4rem auto; }
+    :fullscreen h1 { display:none; }
+    :fullscreen #revView { height:calc(100vh - 110px); }
+    #revBoard { position:relative; }
+    .rv-cursor { position:absolute; left:-2px; right:-2px; top:0; height:0; border:3px solid #3b82f6; border-radius:10px;
+      pointer-events:none; z-index:5; box-shadow:0 0 0 4px rgba(59,130,246,.25),0 0 22px rgba(59,130,246,.5);
+      transition:top .45s var(--rv-ease), height .45s var(--rv-ease); }
+    /* ---- o placar no escuro ---- */
+    :is(#revView,#ftLinha) table.score { background:transparent; border-spacing:4px 5px; color:var(--rv-ink); font-size:1rem;
+      font-family:var(--rv-font); overflow:visible; border-radius:0; }
+    :is(#revView,#ftLinha) table.score th { background:#0a0d15; color:var(--rv-mute); border:0; font-family:var(--rv-mono);
+      box-shadow:0 -7px 0 0 #0a0d15, 0 0 0 3px #0a0d15; }
+    :is(#revView,#ftLinha) table.score td { border:0; background:var(--rv-bg); padding:.55rem .3rem; }
+    :is(#revView,#ftLinha) table.score td.cell { background:var(--rv-cell); color:var(--rv-mute); border-radius:9px; }
+    :is(#revView,#ftLinha) table.score td.c-try { background:var(--rv-redbg); color:var(--rv-red); }
+    :is(#revView,#ftLinha) table.score td.c-frz { background:var(--rv-frz); color:var(--rv-gold); }
+    :is(#revView,#ftLinha) table.score td.team { font-weight:700; color:var(--rv-ink); }
+    :is(#revView,#ftLinha) table.score .cl-place { color:var(--rv-mute); font-family:var(--rv-mono); }
+    :is(#revView,#ftLinha) table.score td.tot { background:var(--rv-bg); color:var(--rv-gold); font-weight:900; font-size:1.25em; }
+    :is(#revView,#ftLinha) table.score td.pen { background:var(--rv-bg); color:var(--rv-mute); }
+    #revView table.score tr.lead-row > td:not(.cell), #revView table.score tr.lead-row > td.tot,
+    #revView table.score tr.lead-row > td.pen { background-color:#221d0e; }
+    #revView table.score tr.lead-row .cl-place { color:var(--rv-gold); }
+    /* movimento (classes mo-* do score-motion.js) no escuro */
+    #revView table.score tr.mo-mv.mo-up { filter:drop-shadow(0 10px 16px rgba(0,0,0,.7)); }
+    #revView table.score tr.mo-trail > td:not(.cell) { animation:rv-trail 1.9s ease-out; }
+    #revView table.score tr.mo-trail > td.cell { animation:none; }
+    @keyframes rv-trail { from { background-color:#1d4026; } }
+    #revView table.score td.mo-wa { animation:rv-err 1.4s ease-out; }
+    @keyframes rv-err { 0%, 30% { background-color:#8a1f33; } }
+    /* contagem por envio: a linha de cima = erros já conhecidos, a de baixo = envios a revelar */
+    table.score td.cell .wq { display:block; font-size:.66em; line-height:1.1; color:var(--rv-red); font-weight:800; }
+    table.score td.cell .wq + .pv { display:block; }
+    #revView table.score td.rv-sel { box-shadow:inset 0 0 0 3px var(--rv-gold), 0 0 16px 4px rgba(245,192,44,.45);
+      animation:rv-pulse .55s ease-in-out infinite alternate; }
+    @keyframes rv-pulse { to { box-shadow:inset 0 0 0 3px var(--rv-gold), 0 0 26px 8px rgba(245,192,44,.6); } }
+    #revView table.score td.rv-sel.rv-tick { animation:rv-pulse .55s ease-in-out infinite alternate, rv-err 1s ease-out; }
+    #revView table.score td.rv-tick .pv, #revView table.score td.rv-tick .wq { display:block; animation:mo-shake .7s ease-out; }
+    /* ---- a TELA DA FOTO: posição fixada ---- */
+    .ft { position:fixed; inset:0; z-index:50; background:#05070c; color:var(--rv-ink); font-family:var(--rv-font);
+      overflow:hidden; cursor:pointer; animation:ft-in .45s var(--rv-ease) both; }
+    .ft.sai { animation:ft-out .3s ease-in both; }
+    @keyframes ft-in { from { opacity:0; } }
+    @keyframes ft-out { to { opacity:0; } }
+    .ft-bg { position:absolute; inset:0; }
+    .ft-bg img.ft-foto { width:100%; height:100%; object-fit:cover; object-position:50% 30%; animation:ft-kb 8s ease-out both; }
+    @keyframes ft-kb { from { transform:scale(1.12); } to { transform:none; } }
+    .ft-brasao .ft-bg, .ft-nome-so .ft-bg { background:radial-gradient(ellipse at 50% 32%, #1b2436 0%, #05070c 68%); }
+    .ft-bg img.ft-logo { position:absolute; left:50%; top:34%; width:clamp(120px,28vh,240px); height:auto; max-height:40vh;
+      object-fit:contain; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 34px rgba(0,0,0,.65));
+      animation:ft-pop .8s var(--rv-spring) .1s both; }
+    .ft-iniciais { position:absolute; left:50%; top:34%; transform:translate(-50%,-50%); font-weight:900;
+      font-size:min(40vh,34vw); line-height:1; color:rgba(255,255,255,.07); letter-spacing:-.04em; white-space:nowrap; }
+    .ft-grad { position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,7,12,.6) 0%, rgba(5,7,12,0) 24%,
+      rgba(5,7,12,0) 42%, rgba(5,7,12,.86) 68%, #05070c 100%); }
+    .ft-top { position:absolute; top:clamp(14px,4vh,40px); left:clamp(16px,4vw,56px); right:clamp(16px,4vw,56px);
+      display:flex; align-items:flex-start; gap:1rem; }
+    .ft-lugar { font-weight:900; font-size:clamp(3rem,12vh,8rem); line-height:.9; color:var(--rv-gold);
+      text-shadow:0 4px 28px rgba(0,0,0,.65); font-variant-numeric:tabular-nums; animation:ft-pop .7s var(--rv-spring) .15s both; }
+    .ft-lugar small { display:block; font-size:.2em; letter-spacing:.28em; text-transform:uppercase; color:var(--rv-ink);
+      margin-top:.55em; font-weight:700; }
+    .ft-marca { margin-left:auto; font:600 .9rem var(--rv-mono); color:rgba(236,238,243,.75); letter-spacing:.08em; text-align:right; }
+    .ft-base { position:absolute; left:clamp(16px,4vw,56px); right:clamp(16px,4vw,56px); bottom:clamp(26px,4.5vh,44px);
+      display:flex; flex-direction:column; gap:.45rem; }
+    .ft-nome { font-weight:900; font-size:clamp(1.9rem,7vh,4.4rem); line-height:1.05; text-wrap:balance; display:flex;
+      align-items:center; gap:.35em; text-shadow:0 3px 18px rgba(0,0,0,.6); animation:ft-sobe .6s var(--rv-ease) .25s both; }
+    .ft-nome img { height:.7em; width:auto; flex:none; }
+    .ft-inst { color:#c9ceda; font-weight:600; font-size:clamp(.95rem,2.4vh,1.35rem); animation:ft-sobe .6s var(--rv-ease) .35s both; }
+    #ftLinha { margin-top:.55rem; border:2px solid var(--rv-gold); border-radius:14px; padding:3px; background:rgba(14,17,26,.94);
+      box-shadow:0 0 0 6px rgba(245,192,44,.14), 0 0 44px rgba(245,192,44,.22); animation:ft-sobe .7s var(--rv-ease) .5s both; }
+    #ftLinha table.score { font-size:clamp(.8rem,1.9vh,1.12rem); }
+    #ftLinha table.score th { position:static; box-shadow:none; }
+    .ft-campeao { align-self:flex-start; background:var(--rv-gold); color:#0E111A; font-weight:900; padding:.22em .8em;
+      border-radius:999px; font-size:clamp(1rem,2.6vh,1.5rem); letter-spacing:.08em; text-transform:uppercase;
+      animation:ft-pop .7s var(--rv-spring) .6s both; }
+    .ft-dica { position:absolute; right:clamp(16px,4vw,56px); bottom:6px; font-size:.74rem; color:rgba(236,238,243,.55); }
+    .ft-festa { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+    .ft-festa .sobe { position:absolute; bottom:-130px; animation:rv-sobe var(--d) linear var(--del) both; }
+    .ft-festa .sobe svg { width:100%; height:100%; display:block; animation:rv-flutua 2.2s ease-in-out infinite alternate; }
+    @keyframes rv-sobe { from { transform:none; } to { transform:translate(var(--dx), calc(-1 * var(--h))); } }
+    @keyframes rv-flutua { from { transform:rotate(-6deg); } to { transform:rotate(6deg); } }
+    @keyframes ft-sobe { from { transform:translateY(26px); opacity:0; } }
+    @keyframes ft-pop { from { transform:scale(.55); opacity:0; } }
+    @media (max-width:640px) { table.score td.cell .wq { display:none; } #ftLinha { display:none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .ft, .ft *, #revView table.score td, #revView table.score td * { animation:none !important; transition:none !important; }
+      .rv-cursor { transition:none; }
+    }
   </style>
 </head>
 <body>

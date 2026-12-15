@@ -629,6 +629,15 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   muda por `data-sn`/`data-v`, balão sobe no acerto, líder dourado `lead-row`). Só o poll anima; filtro/busca/caixa
   desenham direto. Classe nova do movimento = prefixo `mo-` (o `ui.css` vai inlinado no relatório). Placar grande = menos
   quadros (> 800 linhas: um). Teste: `smoke-score-steps.gjs.sh`. Doc: `docs/SCOREBOARD.md` "Movimento do placar ao vivo".
+- **CERIMÔNIA DE REVELAÇÃO = UM ENVIO POR ESPAÇO + TELA DA FOTO** (15/12/2026, `reveal.html`/`reveal.js`, visual de telão):
+  a LÓGICA é pura em `reveal-model.js` (ordem `sortICPC`+`numberICPC`, as do placar ao vivo; a foto anuncia a posição
+  FINAL do completo; no fim cada time encaixa nos números do completo) e a página só desenha e marca o tempo. A
+  sequência vem de `/contest/reveal-runs` (`pre`/`post` por célula; mesma decisão do `score.sh` — rota nova que mostra
+  dado pós-freeze herda ESSE gate, papel a papel, testado contra o `X-MOJ-Frozen` no `smoke-reveal-runs.sh`) e só vale
+  onde fecha com o par congelado × completo; senão a célula abre num passo. A contagem "a revelar" é a do CONGELADO
+  (`F − pre`): encolher antes da hora entrega o acerto. Nos passos a tabela NÃO é refeita (célula, linha, coluna #;
+  600 times). Testes: `smoke-reveal-model.gjs.sh`, `smoke-reveal-runs.sh`. Doc: `docs/SCOREBOARD.md` "Cerimônia de
+  revelação".
 - **Placar NUNCA rola para o lado** (contest, revelação e relatório usam o MESMO CSS em
   `ui.css`): `table-layout:fixed` + `<colgroup>` com frações (`score-cols.js` carimba
   `--nprob`; o CSS divide), número da célula em `.pv` com fonte menor, e no celular (≤640px)

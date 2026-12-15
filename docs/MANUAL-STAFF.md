@@ -213,9 +213,21 @@ Você conduz a cerimônia de revelação da sua sede, no estilo ICPC (de baixo p
 2. Ela só destrava **depois que a prova encerra para todas as sedes** (o horário base mais as prorrogações). Quando o
    evento usa o **telão do Animeitor**, ela também espera o operador do telão **liberar a revelação** (o mesmo botão
    que libera o **Reveleitor**). Antes disso a tela diz que a revelação ainda não foi liberada.
-3. Você revela posição por posição, do último para o primeiro.
-4. Toda célula com tentativa depois do congelamento aparece com **?** (acerto ou erro), até você a revelar. Depois
-   de revelada, o erro fica **vermelho** e o acerto ganha a cor do balão.
+3. Você revela do último para o primeiro. **Espaço** (ou **→**, ou o botão **⏭ Passo**) avança um passo; **▶ Auto**
+   avança sozinho. O cursor para em cada time:
+   - o 1º Espaço **destaca** a célula pendente mais à esquerda;
+   - cada Espaço seguinte abre **um envio**: o errado conta como tentativa (a célula mostra quantos erros já se
+     conhecem e quantos envios faltam revelar); o aceito resolve, o balão sobe e o time sobe no placar, com a tela
+     acompanhando;
+   - quando não sobra nada a revelar, a posição do time está **fixada** e abre a **tela da foto**: a foto do time em
+     tela cheia (sem foto, o brasão da instituição; sem os dois, o nome), com a posição final, os problemas
+     resolvidos, a penalidade e a linha do time embaixo, tocando a **música do time** (a padrão do evento, se o time
+     não mandou a sua). Espaço fecha a foto e o cursor sobe. No **▶ Auto**, a foto fica enquanto a música toca, até
+     15 segundos.
+4. Toda célula com tentativa depois do congelamento aparece com **?** até você a revelar. Depois de revelada, o erro
+   fica **vermelho** e o acerto ganha a cor do balão. Se o MOJ não tiver a sequência dos envios de uma célula, ela
+   abre de uma vez, num passo só.
+5. **🎵 Música dos times** liga e desliga o som; **⛶ Tela cheia** é para o projetor. Teste o som da sala antes.
 
 Descongelar tudo e publicar o placar global são ações do **administrador**, não suas (ele faz isso pelo botão **🏁 Encerrar evento**, na Central do painel — ver `MANUAL-ADMIN.md` §6½).
 

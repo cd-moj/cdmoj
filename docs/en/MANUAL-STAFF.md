@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-STAFF.md blob:482b0613a28a6f5125dce185818d0a9610765466 -->
+<!-- i18n-source: MANUAL-STAFF.md blob:21503068411e76e0e83cb6b0ebdf6a2bb91a5379 -->
 # MOJ: Room staff manual (.staff and .cstaff)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -217,9 +217,21 @@ You run the reveal ceremony of your site, in ICPC style (from the bottom to the 
 2. It unlocks only **after the contest ends for all sites** (the base time plus the extensions). When the
    event uses the **Animeitor big screen**, it also waits for the big-screen operator to **release the reveal**
    (the same button that releases the **Reveleitor**). Before that, the screen tells you that the reveal is not released yet.
-3. You reveal position by position, from the last to the first.
-4. Each cell with an attempt after the freeze shows **?** (accepted or not), until you reveal it. After the
-   reveal, a wrong answer is **red** and an accepted answer gets the balloon color.
+3. You reveal from the last to the first. **Space** (or **→**, or the **⏭ Step** button) moves one step; **▶ Auto**
+   moves on its own. The cursor stops at each team:
+   - the 1st Space **highlights** the leftmost pending cell;
+   - each following Space opens **one submission**: a wrong one counts as an attempt (the cell shows how many wrong
+     answers are already known and how many submissions are left to reveal); an accepted one solves the problem, the
+     balloon rises and the team moves up the scoreboard, with the screen following it;
+   - when nothing is left to reveal, the team's position is **fixed** and the **photo screen** opens: the team photo
+     in full screen (without a photo, the institution's crest; without both, the name), with the final position, the
+     solved problems, the penalty and the team's row below, playing the **team music** (the event's default, if the
+     team did not send its own). Space closes the photo and the cursor moves up. In **▶ Auto**, the photo stays while
+     the music plays, up to 15 seconds.
+4. Each cell with an attempt after the freeze shows **?** until you reveal it. After the reveal, a wrong answer is
+   **red** and an accepted answer gets the balloon color. If MOJ does not have the submission sequence of a cell, the
+   cell opens at once, in a single step.
+5. **🎵 Team music** turns the sound on and off; **⛶ Full screen** is for the projector. Test the room's sound first.
 
 To unfreeze everything and publish the global scoreboard are **administrator** actions, not yours. The administrator uses the **🏁 Finish event** button, in the panel's Home (see `MANUAL-ADMIN.md` §6½).
 

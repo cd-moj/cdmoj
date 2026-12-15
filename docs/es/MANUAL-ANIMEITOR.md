@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ANIMEITOR.md blob:3461677ba7ef37e09e834e14b94186d3c3499b1a -->
+<!-- i18n-source: MANUAL-ANIMEITOR.md blob:f17013a4a8ca39bc6f172816be11e33f04866284 -->
 # MOJ: Manual de la pantalla (`.animeitor`)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -41,6 +41,10 @@ La página `/contest/score/reveal.html` (botón **Revelación**) es **EXPERIMENT
 ensayos, para una sede pequeña, o como plan B si no es posible montar el Animeitor. La ceremonia
 oficial de un evento la conduce el **Animeitor, de Emílio Wuerges** — el sistema que este rol
 entero existe para alimentar.
+
+La página del MOJ revela un envío por Espacio y, cuando la posición de un equipo queda fija, abre la foto del equipo en
+pantalla completa tocando su música — las mismas **fotos y músicas** que subes aquí (sin foto, el escudo de la
+institución; sin música, la predeterminada). El paso a paso está en `MANUAL-STAFF.md`, «Revelación por sede».
 
 El flujo oficial es la sección **📡 Animeitor (pantalla)** de tu mesa: el MOJ **empuja** el evento, los marcadores, los
 envíos y el reloj al servidor del Animeitor, y la revelación de cada sede sale de allá. El Animeitor anima la

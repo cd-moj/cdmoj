@@ -39,6 +39,10 @@ ensaio, para uma sede pequena, ou como plano B se não der para montar o Animeit
 oficial de um evento é conduzida pelo **Animeitor, de Emílio Wuerges** — o sistema que este papel
 inteiro existe para alimentar.
 
+A página do MOJ revela um envio por Espaço e, quando a posição de um time fixa, abre a foto dele em tela cheia tocando
+a música dele — as mesmas **fotos e músicas** que você sobe aqui (sem foto, o brasão da instituição; sem música, a
+padrão). O passo a passo está no `MANUAL-STAFF.md`, «Revelação por sede».
+
 O fluxo oficial é a seção **📡 Animeitor (telão)** da sua mesa: o MOJ **empurra** o evento, os placares, as
 submissões e o relógio ao servidor do Animeitor, e a revelação de cada sede sai de lá. O Animeitor anima a
 virada e segura o congelamento até a hora da revelação.

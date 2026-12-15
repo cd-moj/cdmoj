@@ -7,6 +7,9 @@
 // antigo com `transform` e a solta até o lugar novo. Só anima o que aparece na tela (linha que sai e chega fora da
 // janela troca sem animar; a que entra vem da borda) — num placar de 2.000 times o resto não custa nada.
 //
+// "A tela" é a janela, ou a caixa com rolagem que o chamador passar em `view` (a cerimônia de revelação põe o placar
+// numa caixa própria): `viewBand(view)` dá a faixa visível.
+//
 // Quem decide SE anima é o chamador (caixa "Desabilitar animação", `prefers-reduced-motion`, aba oculta); daqui só
 // sai movimento quando pedido. CSS: bloco "MOVIMENTO DO PLACAR" do /shared/ui.css (classes `mo-*`).
 import { balloonEdge } from './score-colors.js';
@@ -23,12 +26,19 @@ export function snapRows(scope) {
 }
 
 const durOf = (d) => Math.min(1250, 600 + Math.sqrt(d) * 13);
+// a faixa VISÍVEL [topo, base] em coordenadas da tela: a janela, ou a caixa `view` cortada pela janela
+function viewBand(view) {
+  const wh = window.innerHeight || 800;
+  if (!view) return [0, wh];
+  const r = view.getBoundingClientRect();
+  return [Math.max(0, r.top), Math.min(wh, r.bottom)];
+}
 
-// flipRows(tbody, before, {trail}) -> duração (ms) da maior viagem; 0 = nada se mexeu.
+// flipRows(tbody, before, {trail, view}) -> duração (ms) da maior viagem; 0 = nada se mexeu.
 // trail: a linha que SUBIU fica com um rastro verde que se apaga (o "subiu" do resolver do ICPC).
 export function flipRows(tbody, before, opts = {}) {
   if (!tbody || !before || !before.size) return 0;
-  const vt = 0, vb = window.innerHeight || 800;
+  const [vt, vb] = viewBand(opts.view);
   const moves = [];
   for (const tr of tbody.rows) {
     const u = tr.dataset.u; if (u == null) continue;
@@ -106,7 +116,7 @@ export function cellsOf(table) {
   return m;
 }
 
-// applyCellFx(changes, {host, color(sn), maxBalloons, mode}) -> [{x, y, color}] — marca as células e devolve
+// applyCellFx(changes, {host, color(sn), maxBalloons, mode, view}) -> [{x, y, color}] — marca as células e devolve
 // onde soltar os balões (`releaseBalloons`). ⚠ Chame ANTES do `flipRows`: a posição do balão é a FINAL da célula —
 // depois do FLIP a linha está de volta no lugar antigo (às vezes fora da tela) e o balão nunca sairia.
 // ACERTO novo: brilho + o ponto infla + (na tela) um balão desenhado SOBE da célula — o ponto da cor fica, o balão
@@ -114,7 +124,7 @@ export function cellsOf(table) {
 // vermelha. Resto (congelado, nota, total): um pulo discreto.
 export function applyCellFx(changes, o = {}) {
   const spawn = [];
-  const vb = window.innerHeight || 800;
+  const [vt, vb] = viewBand(o.view);
   const hostBox = o.host ? o.host.getBoundingClientRect() : null;
   for (const c of changes) {
     const cls = [];
@@ -122,7 +132,7 @@ export function applyCellFx(changes, o = {}) {
       cls.push('mo-ac');
       if (o.mode !== 'obi' && hostBox && spawn.length < (o.maxBalloons ?? 8)) {
         const r = c.td.getBoundingClientRect(), color = o.color ? o.color(c.sn) : '';
-        if (color && r.bottom > 0 && r.top < vb) spawn.push({ x: r.left - hostBox.left + r.width / 2, y: r.top - hostBox.top, color });
+        if (color && r.bottom > vt && r.top < vb) spawn.push({ x: r.left - hostBox.left + r.width / 2, y: r.top - hostBox.top, color });
       }
     } else if (c.kind === 'try' && (c.wasKind !== 'try' || triesOf(c.v) > triesOf(c.was))) cls.push('mo-wa');
     else cls.push('mo-pop');

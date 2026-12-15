@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-STAFF.md blob:482b0613a28a6f5125dce185818d0a9610765466 -->
+<!-- i18n-source: MANUAL-STAFF.md blob:21503068411e76e0e83cb6b0ebdf6a2bb91a5379 -->
 # MOJ: Manual del personal de sala (.staff y .cstaff)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -217,9 +217,22 @@ Conduces la ceremonia de revelación de tu sede, al estilo ICPC (de abajo hacia 
 2. Solo se desbloquea **después de que la competencia termina para todas las sedes** (el horario base más las prórrogas).
    Cuando el evento usa la **pantalla del Animeitor**, también espera que el operador de la pantalla **libere la
    revelación** (el mismo botón que libera el **Reveleitor**). Antes de eso, la pantalla dice que la revelación todavía no fue liberada.
-3. Revelas posición por posición, del último al primero.
-4. Toda celda con un intento después del congelamiento aparece con **?** (acierto o error), hasta que la revelas.
-   Después de revelada, el error queda en **rojo** y el acierto toma el color del globo.
+3. Revelas del último al primero. **Espacio** (o **→**, o el botón **⏭ Paso**) avanza un paso; **▶ Auto** avanza
+   solo. El cursor se detiene en cada equipo:
+   - el 1.er Espacio **resalta** la celda pendiente más a la izquierda;
+   - cada Espacio siguiente abre **un envío**: el equivocado cuenta como intento (la celda muestra cuántos errores ya
+     se conocen y cuántos envíos faltan por revelar); el aceptado resuelve el problema, el globo sube y el equipo sube
+     en el marcador, con la pantalla siguiéndolo;
+   - cuando no queda nada por revelar, la posición del equipo está **fija** y se abre la **pantalla de la foto**: la
+     foto del equipo en pantalla completa (sin foto, el escudo de la institución; sin ninguno de los dos, el nombre),
+     con la posición final, los problemas resueltos, la penalización y la fila del equipo abajo, tocando la **música
+     del equipo** (la predeterminada del evento, si el equipo no envió la suya). Espacio cierra la foto y el cursor
+     sube. En **▶ Auto**, la foto se queda mientras suena la música, hasta 15 segundos.
+4. Toda celda con un intento después del congelamiento aparece con **?** hasta que la revelas. Después de revelada,
+   el error queda en **rojo** y el acierto toma el color del globo. Si el MOJ no tiene la secuencia de envíos de una
+   celda, esta se abre de una vez, en un solo paso.
+5. **🎵 Música de los equipos** enciende y apaga el sonido; **⛶ Pantalla completa** es para el proyector. Prueba el
+   sonido de la sala antes.
 
 Descongelar todo y publicar el marcador global son acciones del **administrador**, no tuyas (lo hace con el botón **🏁 Terminar evento**, en la Central del panel — ver `MANUAL-ADMIN.md` §6½).
 

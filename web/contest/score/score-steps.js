@@ -60,16 +60,25 @@ export function planSteps(prev, next, opts = {}) {
   return states;
 }
 
+// sortICPC(list, rank) — a ORDEM do gerador (updatescore-icpc.sh): resolvidos ↓, penalidade ↑, minuto do último AC
+// ↑; empate = `rank` (Map login -> índice; quem não está nele vai para o fim). Ordena NO LUGAR. Fonte única dos
+// quadros do placar ao vivo e da cerimônia de revelação (reveal-model.js).
+export function sortICPC(list, rank) {
+  const far = 1e9;
+  const r = (t) => (rank && rank.has(t.username) ? rank.get(t.username) : far);
+  return list.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)
+    || (Number(a.penalty) || 0) - (Number(b.penalty) || 0)
+    || (Number(a.lastac) || 0) - (Number(b.lastac) || 0)
+    || r(a) - r(b));
+}
+
 // um quadro: ordena pela regra do gerador e renumera (sem mexer nos objetos de `prev`/`next`)
 function frame(next, teams, rank) {
   const far = 1e9;
   const r = (t) => (rank.has(t.username) ? rank.get(t.username) : far);
   const list = teams.map((t) => ({ ...t }));
   if (next.mode === 'icpc') {
-    list.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)
-      || (Number(a.penalty) || 0) - (Number(b.penalty) || 0)
-      || (Number(a.lastac) || 0) - (Number(b.lastac) || 0)
-      || r(a) - r(b));
+    sortICPC(list, rank);
     numberICPC(list, !!next.guestNumbering);
   } else {
     list.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0) || r(a) - r(b));
