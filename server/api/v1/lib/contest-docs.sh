@@ -618,10 +618,15 @@ _doc_html_cover(){
     # logo (opcional) no alto da capa, como a faixa de logos dos cadernos da SBC; o ODT gêmeo o tira
     # (lá o logo já vem pelo cabeçalho da página, lib/odt-caderno.py)
     # (o import de HTML do soffice ignora a altura por CSS: vai em ATRIBUTO, px a 96 dpi — 1,6 cm = 60 px)
+    # A imagem vai EMBUTIDA (data: URI), nunca por file://: o LibreOffice 26.8 descarta imagem ligada no import
+    # de HTML, o ODT guardava só o link (logo ausente no .odt baixado) e o caderno em HTML levava o caminho do
+    # servidor. O PNG já vem reprocessado do upload (≤ 360 px de altura); o base64 sai direto no stdout.
     local lg lw lh; lg="$(doc_logo_file "$c")"
     if [[ -n "$lg" ]] && read -r lw lh < <(magick identify -format '%w %h\n' "$lg" 2>/dev/null) \
        && [[ "$lw" =~ ^[0-9]+$ && "$lh" =~ ^[0-9]+$ ]] && (( lh > 0 )); then
-      printf '<p class="logo"><img src="file://%s" alt="" width="%d" height="60"></p>' "$lg" "$(( lw * 60 / lh > 605 ? 605 : lw * 60 / lh ))"
+      printf '<p class="logo"><img src="data:image/png;base64,'
+      base64 -w0 "$lg"
+      printf '" alt="" width="%d" height="60"></p>' "$(( lw * 60 / lh > 605 ? 605 : lw * 60 / lh ))"
     fi
     _doc_cover_fill "$md" "$c" "$l" "$np" "$pg" "$note" "$sites" "$ver" | render_markdown_html 2>/dev/null
     printf '</div>\n'

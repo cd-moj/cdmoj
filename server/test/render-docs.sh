@@ -230,6 +230,8 @@ NI0="$(pdfimages -list "$CP" 2>/dev/null | awk 'NR>2' | wc -l)"
 doc_build rd contest pt >/dev/null 2>&1
 NI1="$(pdfimages -list "$CP" 2>/dev/null | awk 'NR>2' | wc -l)"
 ck "logo: capa + uma por página numerada ($NI0 → $NI1 imagens)" '(( NI1 >= NI0 + NP ))'
+CH="$(doc_file rd contest pt html)"
+ck "logo: a capa o EMBUTE (data:), nunca por file:// (o LO 26.8 descarta; o HTML levava o caminho do servidor)" '[[ -s "$CH" ]] && grep -q "<img src=\"data:image/png;base64," "$CH" && ! grep -q "file://" "$CH"'
 ck "logo: o .odt tem a imagem em Pictures/" 'unzip -l "$(doc_file rd contest pt odt)" 2>/dev/null | grep -q "Pictures/moj-header-logo.png"'
 rm -f "$C/docs/header-logo.png"; doc_build rd contest pt >/dev/null 2>&1
 
