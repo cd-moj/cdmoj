@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-CONTEST.md blob:c3309852abf7dbffe4bb8ddd5a8e6697ab3a726d -->
+<!-- i18n-source: MANUAL-CONTEST.md blob:aa512717fd2058ddbe822c284dc8d3d1acfd123b -->
 # MOJ: Contestant manual (contest)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -364,8 +364,14 @@ In **My requests** you can see the status of each request: pending, processed or
 
 The backup is a private area where you store versions of your solutions.
 
-- It **does not count as a submission**, and only you can see its contents.
+- It **does not count as a submission**. Only you and the contest organizers can see its contents.
 - You upload a file (up to 10 MB) and you can download or delete it at any time.
+- With the file, you can write a one-line **note** (up to 120 characters), like a commit
+  message: "BIT version, passes the samples". In the list, the note is the title of the line, and
+  the file name, size and time go below it. The note is how you tell the versions of `A.cpp`
+  apart. You cannot change a note after the upload: to change it, upload the file again.
+- From the terminal, use the CLI: `moj-comp backup put A.cpp -m "BIT version"` stores a file, `moj-comp backup ls`
+  lists the files, and `get`/`rm` download and delete. The guide is at `/contest/cli.html`.
 - **It is not automatic**: if you do not upload a file, it is not stored. Use it to keep the
   version that worked before you rewrote everything, and for the case where your machine stops
   working at minute 150. To download a **submitted** solution, use the `src` link in the

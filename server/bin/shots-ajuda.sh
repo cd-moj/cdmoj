@@ -152,16 +152,18 @@ mkpr b2 time-beta  "Beta Testers"     UnB   ""               pending 10 balloon 
 mkpr p4 time-alfa  "Alpha Team"       UFPR  "reading.pdf"    delivered 2 print 1800
 mkpr p5 time-alfa  "Alpha Team"       UFPR  "solution-e.py"  printed  4 print   720
 
-# --- backups do competidor (contests/<c>/backups/<login>/<id> + <id>.meta {name,size,time})
-bkp(){ # <login> <id> <nome> <bytes> <idade_s>
+# --- backups do competidor (contests/<c>/backups/<login>/<id> + <id>.meta {name,size,time[,note]})
+# várias versões do MESMO A.cpp, cada uma com a sua observação: é o caso que a observação resolve
+bkp(){ # <login> <id> <nome> <bytes> <idade_s> [observação]
   local d="$C/backups/$1"; mkdir -p "$d"
   head -c "$4" /dev/zero | tr '\0' 'x' > "$d/$2"
-  jq -cn --arg n "$3" --argjson s "$4" --argjson t "$((NOW-$5))" \
-    '{name:$n, size:$s, time:$t}' > "$d/$2.meta"
+  jq -cn --arg n "$3" --argjson s "$4" --argjson t "$((NOW-$5))" --arg o "${6:-}" \
+    '{name:$n, size:$s, time:$t} + (if $o != "" then {note:$o} else {} end)' > "$d/$2.meta"
 }
-bkp time-alfa bk01 "sum-that-worked.c"       2143 5400
-bkp time-alfa bk02 "maze-v2.cpp"             4820 2700
-bkp time-alfa bk03 "carpet-brute-force.py"   1160  900
+bkp time-alfa bk01 "A.cpp"        2143 5400 "First try: greedy by interval end; WA when two intervals end together"
+bkp time-alfa bk02 "A.cpp"        3260 3600 "Brute force O(n^2): correct, but should get TLE"
+bkp time-alfa bk03 "maze-v2.py"   1160 2700
+bkp time-alfa bk04 "A.cpp"        4820  900 "BIT version, passes the samples"
 
 # --- placar (TXT cru, como o build.sh gera): cabeçalho + 6 linhas
 # FORMATO REAL do placar (updatescore-icpc.sh): 1ª linha = modo; 2ª = header com os DOIS
@@ -567,7 +569,7 @@ shot comp-placar.webp       s_comp    /contest/score/                           
 shot comp-clarification.webp s_comp   /contest/clarification/                       960
 # as duas telas de serviço do competidor: pedir impressão do código e guardar arquivo no servidor
 shot comp-impressao.webp    s_comp    /contest/print/                               720
-shot comp-backup.webp       s_comp    /contest/backup/                              700
+shot comp-backup.webp       s_comp    /contest/backup/                              960
 # a MESMA sanfona com o editor DESLIGADO (SHOWEDITOR=0) — é o caso da Maratona SBC, em que a
 # prova roda em máquina controlada e o time compila no ambiente dela, não no navegador
 if [[ -z "$ONLY" || "s_$ONLY" == s_comp || "$ONLY" == s_comp ]]; then

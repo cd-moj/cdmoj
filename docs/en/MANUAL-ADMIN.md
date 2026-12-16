@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:695cc58521becc3ad7948399e919b4067793b6ee -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:d7480a0e9db6b8f186cc7acedd718eb8fc386d7e -->
 # MOJ: Organizer manual (the contest .admin panel)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -113,7 +113,7 @@ contest offers it). If the problem has no title in that language, MOJ uses the P
 | **Status** | The live dashboard (it refreshes in place every ~12 s): logged-in users, online/busy judges, queue, pending, latency, timeline, manual evaluation, the **suggested actions** when something is wrong and the **🔥 Warm up judges** button. Pending/held balloons only with the `baloes` module. |
 | **Staff** | Overview of the print queue, and actions on it (+ balloons with the module). Performance per staff member, and the **scope** of each staff member / site chief (regex or `region:<site>`). `region:<name>` covers everything that is **in that node** of Event › Sites & schools: the site and, if it is a parent node, all the sites below it (`region:Nordeste` sees the sites of Nordeste), and also a cut (`view`) by its name. The site stored on the team applies or, without it, the regex. A regex in the scope is tested on the login. Below, the **🧪 printer test** and the **🧾 sheet format**: PDF (as always, built on the server and ready when the task is created) or HTML in the station browser (experimental, much lighter for the server; a request that is not text stays in PDF). Measure it with a test batch in each format before you use HTML in a contest. |
 | **Judges** | The manual review queue: who claimed each submission, votes, age. Decide/resolve immediately. It also has the manual verdict configuration: the label options and **🔎 What goes to review**. This is a problem × verdict table: a checked cell goes to the judges, and the rest goes out automatically. With no cell checked, everything goes out automatically. The table has exceptions per language, and a button to release the held submissions that the new table no longer holds. |
-| **Audit** | A unified feed of all events (admin actions, logins, submissions, verdicts) with filters and CSV. It also has the **backups** that the users uploaded (per user, with ZIP). |
+| **Audit** | A unified feed of all events (admin actions, logins, submissions, verdicts) with filters and CSV. It also has the **backups** that the users uploaded (per user, with ZIP). The list shows the **note** that the contestant wrote for each file, and the filter searches the file name and the note. The ZIP numbers the files in upload order and includes a `000_notes.txt` file with the note of each file, in the contest language. |
 
 ### 🏟️ Event: what a multi-site contest has in addition
 

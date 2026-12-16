@@ -2404,7 +2404,7 @@
         ],
         "responses": {
           "200": {
-            "description": "{backups:[{id,name,size,time}]}"
+            "description": "{backups:[{id,name,size,time,note?}]} — note = observação de uma linha (ausente quando vazia)"
           }
         }
       },
@@ -2425,7 +2425,7 @@
         ],
         "responses": {
           "200": {
-            "description": "{filename,file_b64} guarda; {action:remove,id} remove"
+            "description": "{filename,file_b64,note?} guarda (note: uma linha, opcional; o servidor troca controle e marcas de direção por espaço, apara e corta em 120 caracteres; a resposta devolve {saved,id,name,size,time,note}; o nome guardado tem teto de 120 caracteres, mantendo a extensão); {action:\"delete\",id} remove"
           }
         }
       }
@@ -2937,7 +2937,7 @@
         "tags": [
           "contest-admin"
         ],
-        "summary": "Lista todos os backups (filtros user/q) + resumo por usuário",
+        "summary": "Lista todos os backups (filtros user/q; q casa o nome OU a observação) + resumo por usuário",
         "security": [
           {
             "bearerAuth": []
@@ -2950,7 +2950,7 @@
         ],
         "responses": {
           "200": {
-            "description": "{backups:[{login,id,name,size,time}],users:[{login,count,bytes}]}"
+            "description": "{backups:[{login,id,name,size,time,note?}],users:[{login,count,bytes}]}"
           }
         }
       }
@@ -2973,7 +2973,7 @@
         ],
         "responses": {
           "200": {
-            "description": "application/zip"
+            "description": "application/zip — arquivos numerados na ordem de envio + índice 000_observacoes.txt (000_notes.txt / 000_observaciones.txt pelo LOCALE do contest) com a observação de cada arquivo"
           }
         }
       }

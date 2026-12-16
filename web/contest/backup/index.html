@@ -9,9 +9,25 @@
   <style>
     .contest-topbar-title { font-weight:800; font-size:1.25rem; }
     .quicknav a.active { text-decoration:underline; }
-    .bk-row { display:flex; justify-content:space-between; align-items:center; gap:.6rem;
-      border-top:1px solid var(--line); padding:.4rem 0; flex-wrap:wrap }
-    .bk-up { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin:.4rem 0 .8rem }
+    .bk-row { display:flex; justify-content:space-between; align-items:flex-start; gap:.4rem 1rem;
+      border-top:1px solid var(--line); padding:.6rem 0; flex-wrap:wrap }
+    .bk-main { flex:1 1 16rem; min-width:0; display:flex; flex-direction:column; gap:.1rem }
+    .bk-lead { font-weight:600; line-height:1.4; overflow-wrap:anywhere }
+    .bk-lead.bk-name { font-weight:700 }
+    .bk-meta { font-size:.82rem; color:var(--muted); overflow-wrap:anywhere }
+    .bk-file { font-family:var(--mono); font-size:.8rem; color:var(--ink); background:#eef3fb;
+      padding:.05rem .35rem; border-radius:6px }
+    .bk-acts { white-space:nowrap }
+    .bk-form { display:flex; flex-direction:column; gap:.8rem; max-width:44rem; margin:.4rem 0 .2rem }
+    .bk-up { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap }
+    .bk-up .submit-steps { margin:0 }
+    .bk-field { display:flex; flex-direction:column; gap:.3rem }
+    .bk-field label { font-weight:600 }
+    .bk-field label .muted { font-weight:400 }
+    .bk-note { width:100%; box-sizing:border-box }
+    .bk-hint { display:flex; justify-content:space-between; gap:.8rem; font-size:.82rem; color:var(--muted) }
+    .bk-count { font-variant-numeric:tabular-nums; white-space:nowrap }
+    .bk-count.near { color:var(--warn); font-weight:600 }
   </style>
 </head>
 <body>
@@ -30,7 +46,7 @@
   <nav class="quicknav"><div class="bar" id="contestNav"></div></nav>
   <main class="container">
     <h1 style="margin:.2rem 0 .3rem" data-en="💾 File backup" data-es="💾 Respaldo de archivos">💾 Backup de arquivos</h1>
-    <p class="muted small" style="margin:.1rem 0 1rem" data-en-html="Store versions of your solutions here — it does <b>not</b> count as a submission. Only you see your files; download them whenever you want." data-es-html="Guarda aquí versiones de tus soluciones — esto <b>no</b> cuenta como un envío. Solo tú ves tus archivos; descárgalos cuando quieras.">Guarde versões das suas soluções aqui — <b>não</b> conta como submissão. Só você vê os seus arquivos; baixe quando quiser.</p>
+    <p class="muted small" style="margin:.1rem 0 1rem" data-en-html="Store versions of your solutions here — it does <b>not</b> count as a submission. Only you and the contest organizers see your files; download them whenever you want." data-es-html="Guarda aquí versiones de tus soluciones — esto <b>no</b> cuenta como un envío. Solo tú y la organización de la competencia ven tus archivos; descárgalos cuando quieras.">Guarde versões das suas soluções aqui — <b>não</b> conta como submissão. Só você e a organização do contest veem os seus arquivos; baixe quando quiser.</p>
     <div id="app"><p class="muted" data-en="Loading…" data-es="Cargando…">carregando…</p></div>
   </main>
   <script type="module" src="/shared/i18n-dom.js"></script>

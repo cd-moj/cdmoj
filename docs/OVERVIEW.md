@@ -338,7 +338,9 @@ arquivo `/contests/`, `/status/`) e o **placar deixa de ser público** — `scor
 countdown continua funcionando** p/ quem tem o link (`/contest/basic` segue público). Desmarcar exige
 digitar o id. Usuários comuns
 têm no menu uma página própria de **Backup de arquivos** (`/contest/backup/`) p/ guardar versões de
-solução (não polui a home); o admin vê/baixa todos na aba **Backups** (zip por usuário). Quando há
+solução (não polui a home), cada um com uma **observação** opcional de uma linha (como a mensagem
+de um commit; o servidor saneia e corta em 120 caracteres); o admin vê/baixa todos na aba **Backups**
+(a observação numa coluna e no filtro; zip por usuário, na ordem de envio, com o índice das observações). Quando há
 usuário **`.staff`** no contest, os alunos ganham também a página **Impressão** (`/contest/print/`):
 enviam um arquivo (PDF/imagem/texto/código) e acompanham o status (pendente→processada→entregue) —
 ver **Impressão (`.staff`)** abaixo. Os problemas usam o **id canônico `coleção#problema`** (igual ao

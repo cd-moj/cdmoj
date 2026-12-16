@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-CONTEST.md blob:c3309852abf7dbffe4bb8ddd5a8e6697ab3a726d -->
+<!-- i18n-source: MANUAL-CONTEST.md blob:aa512717fd2058ddbe822c284dc8d3d1acfd123b -->
 # MOJ: Manual del competidor (competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -362,8 +362,14 @@ En **Mis solicitudes** sigues el estado de cada solicitud: pendiente, procesada 
 
 El respaldo es un espacio privado para que guardes versiones de tus soluciones.
 
-- **No cuenta como envío** y solo tú ves lo que está ahí.
+- **No cuenta como envío**. Solo tú y la organización de la competencia ven lo que está ahí.
 - Subes un archivo (hasta 10 MB) y puedes descargarlo o borrarlo cuando quieras.
+- Junto con el archivo, puedes escribir una **observación** de una línea (hasta 120 caracteres),
+  como el mensaje de un commit: "versión con BIT, pasa los ejemplos". En la lista, la observación
+  aparece destacada y el nombre del archivo, el tamaño y la hora van debajo: es lo que separa las
+  versiones de `A.cpp`. La observación no cambia después del envío; para cambiarla, sube el archivo de nuevo.
+- Desde la terminal, usa la CLI: `moj-comp backup put A.cpp -m "versión con BIT"` guarda, `moj-comp backup ls`
+  lista, y `get`/`rm` descargan y borran. La guía está en `/contest/cli.html`.
 - **No es automático**: lo que no subas no está guardado. Es el cajón para la versión que
   funcionaba antes de que reescribieras todo, y para la máquina que decide morir en el
   minuto 150. Para descargar de nuevo la solución **enviada**, usa el enlace `cód` de la lista de

@@ -70,7 +70,9 @@ export function makeAuditTab(CONTEST) {
   function backupsSection() {
     const box = el('div', { class: 'section' }, el('h2', {}, T('💾 Backups dos usuários', '💾 User backups', '💾 Respaldos de usuarios')));
     const fUser = el('input', { type: 'search', placeholder: T('usuário…', 'user…', 'usuario…'), style: 'width:140px' });
-    const fQ = el('input', { type: 'search', placeholder: T('nome do arquivo…', 'file name…', 'nombre de archivo…'), style: 'width:160px' });
+    // `q` casa o nome do arquivo OU a observação que o competidor escreveu (16/12/2026)
+    const fQ = el('input', { type: 'search', placeholder: T('arquivo ou observação…', 'file or note…', 'archivo u observación…'), style: 'width:200px' });
+    const NOWRAP = 'white-space:nowrap';
     const body = el('div', {});
     async function run() {
       body.innerHTML = '';
@@ -94,12 +96,14 @@ export function makeAuditTab(CONTEST) {
       if (!items.length) { body.append(el('div', { class: 'muted' }, T('Nada encontrado.', 'Nothing found.', 'No se encontró nada.'))); return; }
       const tb = el('tbody');
       items.forEach((b) => tb.append(el('tr', {},
-        el('td', {}, b.login), el('td', {}, b.name),
-        el('td', { class: 'small' }, Math.max(1, Math.round((b.size || 0) / 1024)) + ' KB'),
-        el('td', { class: 'small' }, fmtDate(b.time)),
-        el('td', {}, el('a', { href: '#', onclick: (e) => { e.preventDefault(); downloadAuthed(CONTEST, '/contest/backup-file?contest=' + enc(CONTEST) + '&login=' + enc(b.login) + '&id=' + enc(b.id), b.name); } }, T('⬇ baixar', '⬇ download', '⬇ descargar'))))));
+        // só a observação quebra linha: login, arquivo, tamanho, data e o link ficam inteiros
+        el('td', { style: NOWRAP }, b.login), el('td', { style: NOWRAP }, b.name),
+        el('td', { style: 'overflow-wrap:anywhere; min-width:14rem' }, typeof b.note === 'string' ? b.note : ''),
+        el('td', { class: 'small', style: NOWRAP }, Math.max(1, Math.round((b.size || 0) / 1024)) + ' KB'),
+        el('td', { class: 'small', style: NOWRAP }, fmtDate(b.time)),
+        el('td', { style: NOWRAP }, el('a', { href: '#', onclick: (e) => { e.preventDefault(); downloadAuthed(CONTEST, '/contest/backup-file?contest=' + enc(CONTEST) + '&login=' + enc(b.login) + '&id=' + enc(b.id), b.name); } }, T('⬇ baixar', '⬇ download', '⬇ descargar'))))));
       body.append(el('div', { class: 'chart-wrap' }, el('table', { class: 'moj' },
-        el('thead', {}, el('tr', {}, el('th', {}, T('Usuário', 'User', 'Usuario')), el('th', {}, T('Arquivo', 'File', 'Archivo')), el('th', {}, T('Tam.', 'Size', 'Tam.')), el('th', {}, T('Enviado', 'Uploaded', 'Subido')), el('th', {}, ''))), tb)));
+        el('thead', {}, el('tr', {}, el('th', {}, T('Usuário', 'User', 'Usuario')), el('th', {}, T('Arquivo', 'File', 'Archivo')), el('th', {}, T('Observação', 'Note', 'Observación')), el('th', {}, T('Tam.', 'Size', 'Tam.')), el('th', {}, T('Enviado', 'Uploaded', 'Subido')), el('th', {}, ''))), tb)));
     }
     [fUser, fQ].forEach((i) => i.addEventListener('change', run));
     box.append(el('div', { class: 'row', style: 'margin-bottom:.4rem' }, el('span', { class: 'small muted' }, T('Filtros:', 'Filters:', 'Filtros:')), fUser, fQ,

@@ -1,5 +1,6 @@
-# GET /contest/admin/backups?contest=<c>[&user=<substr>&q=<name-substr>]  (admin DO contest)
-# Lista TODOS os backups de TODOS os usuários (filtra por login e/ou nome) + resumo por usuário.
+# GET /contest/admin/backups?contest=<c>[&user=<substr>&q=<substr>]  (admin DO contest)
+# Lista TODOS os backups de TODOS os usuários (filtra por login e/ou texto) + resumo por usuário.
+# `q` casa o NOME do arquivo OU a observação (`note`, 16/12/2026) que o competidor escreveu.
 require_method GET
 contest="$(param contest)"
 [[ -n "$contest" ]] || fail 400 "Missing contest" "contest_missing"
@@ -24,7 +25,7 @@ done
 shopt -u nullglob
 all="$( ((${#items[@]})) && printf '%s\n' "${items[@]}" | jq -cs '.' || echo '[]')"
 out="$(jq -c --arg u "$uq" --arg q "$nq" '
-  [ .[] | select(($u=="" or (.login|ascii_downcase|contains($u))) and ($q=="" or (.name|ascii_downcase|contains($q)))) ]
+  [ .[] | select(($u=="" or (.login|ascii_downcase|contains($u))) and ($q=="" or (.name|ascii_downcase|contains($q)) or ((.note // "")|ascii_downcase|contains($q)))) ]
   | sort_by(-.time)' <<<"$all")"
 users="$(jq -c 'group_by(.login) | map({login:.[0].login, count:length, bytes:(map(.size)|add)}) | sort_by(.login)' <<<"$all")"
 # a lista de backups cresce com nº de contas × salvamentos: --slurpfile (teto de 128KiB do

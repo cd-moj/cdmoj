@@ -349,8 +349,14 @@ Em **Meus pedidos** você acompanha o status de cada pedido: pendente, processad
 
 O backup é um espaço privado para você guardar versões das suas soluções.
 
-- **Não conta como submissão** e só você vê o que está lá.
+- **Não conta como submissão**. Só você e a organização do contest veem o que está lá.
 - Você envia um arquivo (até 10 MB) e pode baixar ou apagar quando quiser.
+- Junto com o arquivo, você pode escrever uma **observação** de uma linha (até 120 caracteres),
+  como a mensagem de um commit: "versão com BIT, passou nos exemplos". Na lista, a observação
+  vem em destaque e o nome do arquivo, o tamanho e a hora vão embaixo: é ela que separa as várias
+  versões de `A.cpp`. A observação não muda depois do envio; para trocá-la, envie de novo.
+- Pelo terminal, use a CLI: `moj-comp backup put A.cpp -m "versão com BIT"` guarda, `moj-comp backup ls`
+  lista, e `get`/`rm` baixam e apagam. O guia está em `/contest/cli.html`.
 - **Não é automático**: o que você não subir, não está guardado. É a gaveta para a versão que
   estava funcionando antes de você reescrever tudo, e para a máquina que resolve morrer no
   minuto 150. Quem baixa de volta a solução **enviada** é o link `cód` da lista de submissões —

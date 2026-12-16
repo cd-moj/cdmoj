@@ -1038,6 +1038,17 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   nunca (403 `role_forbidden`), admin/juiz/chefe sempre. Rota nova de escrita do competidor chama
   a guarda. Leitura (listar/baixar backup, ler clarifications) segue livre. Testes:
   `smoke-contest-backup.sh`, seção "janela" do `smoke-contest-clar.sh`.
+- **OBSERVAÇÃO NO BACKUP (16/12/2026; pedido de competidores)**: o POST do `/contest/backup` aceita `note`, UMA linha
+  como a mensagem de um commit. O servidor troca controle e marcas de direção (`\u202e`…) por espaço, apara e CORTA em
+  120 caracteres (nunca recusa — o arquivo é o que importa); vai só no `.meta` (ausente quando vazia) e o audit leva
+  `note=1`, nunca o texto. O NOME do arquivo também tem teto (120, mantém a extensão: o ZIP o usa como nome de
+  arquivo, NAME_MAX 255) e a LISTA do competidor sai por `ok_json_slurp` (com a observação, 400 envios passam de
+  128 KiB; o teste roda com `JQ_SAFE=0`). Telas (texto SEMPRE como text node): o competidor vê a observação como título da linha e o
+  arquivo embaixo (`backup.js`); o admin, numa coluna, e o `q` do `admin/backups` casa nome OU observação. O ZIP do
+  admin numera pela HORA de envio (antes, pela ordem do id, aleatória) e leva `000_observacoes.txt` no `LOCALE`
+  (`notes`/`observaciones`). Não é editável depois (como um commit). Testes: `smoke-contest-backup.sh` (seções
+  observação/admin/ZIP), `smoke-backup-note.gjs.sh` (a página). Empate no MESMO segundo no ZIP = a hora de gravação
+  do `.meta` (um `find -printf`), depois o id. CLI: `moj-comp backup ls|put -m|get|rm` (moj-cli `test/comp-backup.sh`).
 - **ALERTA DA ORGANIZAÇÃO em qualquer página** (`web/shared/staff-alert.js` + `GET /contest/staff-alerts`, 03/10/2026;
   pedido do juiz-chefe do TCP 2026): faixa no topo + som + `(N)` no título p/ clarification sem resposta
   (juiz/chefe/admin/`.mon`), voto pendente do PRÓPRIO login (juiz/chefe/admin, só com `MANUAL_VERDICT=1`) e conflito
