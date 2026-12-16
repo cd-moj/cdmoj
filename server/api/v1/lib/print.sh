@@ -618,7 +618,7 @@ _pr_test_band() {
 _pr_render() {  # <c> <id> <src> <meta> <cache>
   local c="$1" id="$2" src="$3" meta="$4" cache="$5"
   local work; work="$(mktemp -d)" || return 1
-  trap 'rm -rf "$work"' RETURN
+  trap 'rm -rf "$work"; trap - RETURN' RETURN   # se desarma: senão segue armada e dispara de novo no retorno de quem chamou (sem o $work)
   local doc="$work/doc.pdf" docok=0 mime enc fn ext inp errf foot lg sq L
   L="$(pr_lang "$c")"
   # o stderr das conversões vai para <id>.err quando algo falha — antes ia todo p/ /dev/null,
@@ -1002,7 +1002,7 @@ A3794D marrom brown marrón'
 _pr_render_balloon() {
   local c="$1" id="$2" meta="$3" cache="$4"
   local work; work="$(mktemp -d)" || return 1
-  trap 'rm -rf "$work"' RETURN
+  trap 'rm -rf "$work"; trap - RETURN' RETURN   # se desarma: senão segue armada e dispara de novo no retorno de quem chamou (sem o $work)
   local seq team univ login short colorhex colorname FB FR L
   L="$(pr_lang "$c")"
   seq="$(jq -r '.seq // 0' "$meta")"

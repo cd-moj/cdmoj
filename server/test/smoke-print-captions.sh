@@ -46,7 +46,10 @@ mkball(){ # <id> — folha de balão, com a faixa de PRIMEIRO DA SEDE (os letrei
 render(){ pr_build_pdf pr "$1" >/dev/null; }
 pdf(){ printf '%s' "$D/$1.combined.pdf"; }
 # AE = nº de pixels diferentes entre a página <p> de dois PDFs (rasterizados a 150 dpi)
-ae(){ magick compare -metric AE <(magick -density 150 "$1[$3]" png:- 2>/dev/null) <(magick -density 150 "$2[$3]" png:- 2>/dev/null) null: 2>&1 | awk '{print $1+0}'; }
+# (arquivos, não <(…): o ImageMagick 7.1.2 recusa ler /dev/fd/* pela política de segurança — a comparação saía vazia)
+ae(){ local d; d="$(mktemp -d)"
+  magick -density 150 "$1[$3]" "$d/a.png" 2>/dev/null; magick -density 150 "$2[$3]" "$d/b.png" 2>/dev/null
+  magick compare -metric AE "$d/a.png" "$d/b.png" null: 2>&1 | awk '{print $1+0}'; rm -rf "$d"; }
 ntiles(){ find "$RUNDIR/print-cap" -maxdepth 1 -name '*.png' 2>/dev/null | wc -l; }
 
 echo "== capa + código: via inline × via tiles =="
