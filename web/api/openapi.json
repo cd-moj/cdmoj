@@ -9051,7 +9051,7 @@
             "description": "não encontrado (nunca distingue 'inexistente' de 'privado alheio')"
           }
         },
-        "description": "docs_files = round-trip das imagens de docs/ ([{name,content_b64}]); examples[].explanation vive em docs/notes/<sample>.md (legado sample-notes.json só leitura)."
+        "description": "docs_files = round-trip das imagens de docs/ ([{name,content_b64}]); examples[].explanation vive em docs/notes/<sample>.md (legado sample-notes.json só leitura). Bytes dos testes (tests/examples): novo ou alterado = exatamente um \\n no fim; o mesmo texto do pacote (a menos dos \\n do fim) fica com os bytes de antes; a saída esperada vazia de teste existente fica, e a de teste novo é gravada quando o pacote tem saída esperada."
       }
     },
     "/problems/history": {

@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:ad4c63944c0cc613f1df1c03b5d962a698c83629 -->
+<!-- i18n-source: PACOTE.md blob:332f37f28349e7337f37435e9c708b1a28fa1549 -->
 # MOJ: the problem package (canonical format)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -254,6 +254,15 @@ The samples are all the files whose names start with `sample`, sorted by `ls -1v
 before `sample10`, not after it). The prefix `sample` is literal. Do not translate it. Validation requires **at least one sample**, or the declaration that
 the problem has no samples (`SAMPLE=no`, below). **A hidden test never appears as a sample**, not
 even when `sample*` is missing.
+
+**Test bytes in the editor and in `moj push`.** A new or changed test is saved with exactly one `\n` at
+the end. A test that arrives with the same text that is already in the package (except for the `\n` at
+the end) keeps its old bytes: pushing an untouched clone changes no test, and an input without a final
+`\n` stays without it. An **empty expected output** stays (a test that prints nothing is legitimate),
+and a new test with an empty output gets the file when the package has expected outputs (not in an
+interactive problem without any). To change only the bytes at the end of a test, send the package
+(`moj upload`), which saves byte for byte. If the expected output of a test is missing anyway, the judge
+compares it as empty (it used to give Judge Error); validation still fails a test without its pair.
 
 #### Problem without samples: `SAMPLE=no`
 

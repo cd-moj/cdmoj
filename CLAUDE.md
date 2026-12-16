@@ -2340,6 +2340,15 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   exemplos, prontidão "Sem exemplos"). A linha NÃO entra no tl-checksum (não recalibra). Pacotes antigos:
   `server/bin/sample-flag-migrate.sh [--apply]` (dry-run; põe a linha no COMEÇO do conf, tira o `samples`,
   commita como `moj` e reindexa). Teste: `smoke-sample-flag.sh` + seção SAMPLE=no do `smoke-statement-langs.sh`.
+- **OS BYTES DOS TESTES NO EDIT** (16/12/2026; achado da sessão do artigo: o `xor` perdeu num push a saída VAZIA do
+  teste N=0 — todo envio deu Judge Error — e o `base32-riscv` ganhou `\n` em 20 entradas): o `apply_problem_fields`
+  tirava o teste velho do lugar ANTES de perguntar se a saída existia. Hoje exemplos e ocultos passam pelo staging
+  (`$_t/oldsin|oldsout`, `$_t/oldin|oldout`) e pelo `_put_test`: o MESMO texto do pacote (a menos dos `\n` do fim,
+  `_same_nl`) = `mv` do arquivo velho, bytes intactos (decisão do Ribas: push de clone intocado não muda teste); novo ou
+  alterado = normalizado (`nl1`); saída vazia de teste que existia fica, e a de teste novo é gravada quando o pacote tem
+  saída esperada (`_PT_HAS_OUT`, medido ANTES do staging; interativo sem nenhuma = não). O renome por grupo lê o
+  staging pelo nome de ANTES (`onm`). Do lado do juiz, saída ausente = vazia (mojtools `build-and-test.sh`). Teste:
+  `smoke-problem-edit-bytes.sh`.
 - **TESTE COM ENTRADA EM DIRETÓRIO** (`tests/input/<nome>/` + `tests/output/<nome>`, lido pelo `run.sh` do pacote;
   08/12/2026, PDDL/SAS de compiladores#*; formato no `docs/PACOTE.md`): o juiz sempre julgou; o EDIT apagava. O
   `apply_problem_fields` movia todo `tests/input/*` p/ o staging e só restaurava ARQUIVO — um Salvar do editor (que

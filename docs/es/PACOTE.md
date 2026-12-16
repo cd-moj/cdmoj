@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:ad4c63944c0cc613f1df1c03b5d962a698c83629 -->
+<!-- i18n-source: PACOTE.md blob:332f37f28349e7337f37435e9c708b1a28fa1549 -->
 # MOJ: el paquete de problema (formato canónico)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -252,6 +252,15 @@ Los ejemplos son todos los archivos que empiezan con `sample`, ordenados por `ls
 `sample2` viene antes de `sample10`, y no después). El prefijo `sample` es literal: no lo traduzcas. La validación exige **al menos un ejemplo**, o la
 declaración de que el problema no tiene ejemplo (`SAMPLE=no`, abajo). **Una prueba oculta nunca aparece
 como ejemplo**, ni siquiera cuando falta `sample*`.
+
+**Los bytes de las pruebas en el editor y en `moj push`.** Una prueba nueva o modificada se guarda con
+exactamente un `\n` al final. Una prueba que llega con el mismo texto que ya está en el paquete (salvo los
+`\n` del final) se queda con los bytes de antes: el push de un clon intacto no toca ninguna prueba, y una
+entrada sin `\n` final sigue sin él. La **salida esperada vacía** se queda (una prueba que no imprime nada
+es legítima), y una prueba nueva con salida vacía recibe el archivo cuando el paquete tiene salidas
+esperadas (en el interactivo sin ninguna, no). Para cambiar solo los bytes del final de una prueba, envía
+el paquete (`moj upload`), que guarda byte a byte. Si aun así falta la salida esperada de una prueba, el
+juez la compara como vacía (antes daba Judge Error); la validación sigue reprobando la prueba sin par.
 
 #### Problema sin ejemplo: `SAMPLE=no`
 

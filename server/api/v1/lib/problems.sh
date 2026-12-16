@@ -695,6 +695,33 @@ problem_owner(){
 # O caminho quente (apply_problem_fields) NÃO o usa mais — normaliza no próprio jq (`nl1`), com o
 # mesmo resultado byte-a-byte e sem um fork por arquivo. Fica p/ quem grava 1 arquivo avulso.
 _putfile(){ local f="$1" c; c="$(cat)"; if [[ -n "$c" ]]; then printf '%s\n' "$c" > "$f"; else : > "$f"; fi; }
+# _same_nl <arquivo> <conteúdo JÁ normalizado pelo nl1> — rc 0 se nl1(arquivo) == conteúdo, isto é, o teste que o cliente
+# mandou é o MESMO do arquivo, a menos dos \n do fim. É o "teste intocado" do edit: ele volta com os bytes de antes (uma
+# entrada sem \n final segue sem, decisão do Ribas 16/12/2026; o base32-riscv ganhou \n em 20 entradas num push de clone
+# intocado). O `$(< f)` corta TODOS os \n do fim = o rtrim do nl1; o nl1 de "" é "", e o de um arquivo não vazio termina
+# em exatamente um \n.
+_same_nl(){
+  local f="$1" new="$2" old
+  [[ -f "$f" ]] || return 1
+  if [[ -z "$new" ]]; then [[ ! -s "$f" ]]; return; fi
+  [[ -s "$f" ]] || return 1
+  old="$(< "$f")"
+  [[ "$old" == "${new%$'\n'}" ]]
+}
+# _put_test <velho-in> <velho-out> <novo-in> <novo-out> <entrada> <saída> — grava UM teste do edit (exemplo ou oculto); entrada
+# e saída já vêm pelo nl1. Teste intocado (_same_nl) volta do staging com os bytes de antes. A saída esperada é gravada quando
+# não é vazia, quando já existia (mesmo VAZIA: N=0 sem nada a imprimir é teste legítimo — o `xor` perdeu a dele e todo envio
+# deu Judge Error) ou quando o pacote tem saída esperada (`_PT_HAS_OUT`, do apply_problem_fields: medido ANTES do staging);
+# vazia num pacote sem saída nenhuma (interativo: o árbitro corrige) não cria arquivo.
+_put_test(){
+  local oi="$1" oo="$2" ni="$3" no="$4" inp="$5" outp="$6"
+  if _same_nl "$oi" "$inp"; then mv -f "$oi" "$ni"; else printf '%s' "$inp" > "$ni"; fi
+  if [[ -f "$oo" ]]; then
+    if _same_nl "$oo" "$outp"; then mv -f "$oo" "$no"; else printf '%s' "$outp" > "$no"; fi
+  elif [[ -n "$outp" || "${_PT_HAS_OUT:-0}" == 1 ]]; then
+    printf '%s' "$outp" > "$no"
+  fi
+}
 
 # IDIOMAS DO ENUNCIADO (2026-09-15): a descoberta de arquivo por idioma (docs/enunciado.<lang>.md,
 # docs/notes/<sample>.<lang>.md, docs/solucao.<lang>.md, titles do meta) é a do
@@ -860,26 +887,34 @@ apply_problem_fields(){  # <pkgdir> <body-json-FILE>
   (( HAS_TAGS ))   && printf '%s' "$S_TAGS"   > "$pkg/tags"
   (( HAS_CONF ))   && printf '%s' "$S_CONF"   > "$pkg/conf"
 
+  # o pacote tem saída esperada? (o _put_test decide por ela se cria a saída VAZIA de um teste novo) — no disco ANTES do
+  # staging, ou uma saída não vazia no PRÓPRIO corpo (problema novo / 1º push: o disco ainda não tem nenhuma)
+  local _PT_HAS_OUT=0
+  if (( HAS_EXAMPLES || HAS_TESTS )); then
+    if [[ -n "$(find "$pkg/tests/output" -maxdepth 1 -type f -print -quit 2>/dev/null)" ]] \
+       || jq -e '[(.examples // [])[]?, (.tests // [])[]?] | any(.output? | type == "string" and . != "")' \
+            < "$bodyf" >/dev/null 2>&1; then
+      _PT_HAS_OUT=1
+    fi
+  fi
+
   # ---------- exemplos ----------
   if (( HAS_EXAMPLES )); then
     # só ARQUIVO: exemplo em diretório é recusado antes (pkg_dir_clash); aqui a rede de segurança — o `find -name
     # sample*` de antes apagava a saída esperada de um exemplo em diretório e deixava a entrada órfã
-    find "$pkg/tests/input" -maxdepth 1 -type f -name 'sample*' -delete 2>/dev/null
+    # os velhos vão p/ o staging (não somem): o exemplo intocado volta com os bytes de antes e a saída VAZIA que existia
+    # é recriada — o `-e` de antes olhava o pacote DEPOIS de apagar e nunca a via (a saída vazia sumia a cada push)
+    mkdir -p "$_t/oldsin" "$_t/oldsout"
+    find "$pkg/tests/input" -maxdepth 1 -type f -name 'sample*' -exec mv -f -t "$_t/oldsin" {} + 2>/dev/null
     set +o noglob; local _so
-    for _so in "$pkg/tests/output"/sample*; do [[ -f "$_so" && ! -d "$pkg/tests/input/${_so##*/}" ]] && rm -f "$_so"; done
+    for _so in "$pkg/tests/output"/sample*; do [[ -f "$_so" && ! -d "$pkg/tests/input/${_so##*/}" ]] && mv -f "$_so" "$_t/oldsout/"; done
     set -o noglob
     jq --raw-output0 "$JQNL"'.examples[]? | (.input // "" | nl1), (.output // "" | nl1)' \
       < "$bodyf" > "$_t/ex.nul" 2>/dev/null
     local i=0 inp='' outp=''
     while IFS= read -r -d '' inp && IFS= read -r -d '' outp; do
       i=$((i+1))
-      printf '%s' "$inp"  > "$pkg/tests/input/sample$i"
-      # output VAZIO + arquivo AUSENTE = não cria: interativo puro não tem tests/output/* e o
-      # push materializava vazios — mudava o tl-checksum e disparava recalibração espúria.
-      # Arquivo existente segue recebendo (vazio legítimo/limpeza intencional preservados).
-      if [[ -n "$outp" || -e "$pkg/tests/output/sample$i" ]]; then
-        printf '%s' "$outp" > "$pkg/tests/output/sample$i"
-      fi
+      _put_test "$_t/oldsin/sample$i" "$_t/oldsout/sample$i" "$pkg/tests/input/sample$i" "$pkg/tests/output/sample$i" "$inp" "$outp"
     done < "$_t/ex.nul"
     # explicação por exemplo -> docs/notes/sample<N>.md (1 arquivo MARKDOWN por exemplo —
     # o formato de autoria; o autor nunca edita JSON). Escrever aqui REMOVE o legado
@@ -1006,11 +1041,12 @@ apply_problem_fields(){  # <pkgdir> <body-json-FILE>
     shopt -u nullglob; set -o noglob
     jq --raw-output0 "$JQNL"'.tests[]? | (.name // ""), (.group // ""), (if .keep == true then "1" else "0" end), (.input // "" | nl1), (.output // "" | nl1)' \
       < "$bodyf" > "$_t/tests.nul" 2>/dev/null
-    local i=0 nm='' tgrp='' tkeep='' gpre n cand
+    local i=0 nm='' tgrp='' tkeep='' gpre n cand onm
     while IFS= read -r -d '' nm && IFS= read -r -d '' tgrp && IFS= read -r -d '' tkeep && IFS= read -r -d '' inp && IFS= read -r -d '' outp; do
       i=$((i+1))
       nm="${nm//[^A-Za-z0-9._-]/}"; [[ -n "$nm" ]] || nm="$i"
       [[ "$nm" == sample* ]] && nm="t$nm"   # nomes sample* são reservados aos exemplos
+      onm="$nm"                             # o nome de ANTES de um renome por grupo: é com ele que o teste está no staging
       # teste em diretório: fica como está (keep:true com o nome dele é o caso legítimo; conteúdo com o nome dele já foi
       # recusado pelo pkg_dir_clash). Sem isto o keep caía na gravação e TRUNCAVA a saída esperada dele.
       [[ -d "$pkg/tests/input/$nm" ]] && continue
@@ -1029,11 +1065,7 @@ apply_problem_fields(){  # <pkgdir> <body-json-FILE>
           else n=1; while cand="${gpre}$(printf '%02d' "$n")"; [[ -e "$pkg/tests/input/$cand" ]]; do n=$((n+1)); done; nm="$cand"; fi
         fi
       fi
-      printf '%s' "$inp"  > "$pkg/tests/input/$nm"
-      # mesma regra dos samples: vazio + ausente = não cria (interativo sem tests/output/*)
-      if [[ -n "$outp" || -e "$pkg/tests/output/$nm" ]]; then
-        printf '%s' "$outp" > "$pkg/tests/output/$nm"
-      fi
+      _put_test "$_t/oldin/$onm" "$_t/oldout/$onm" "$pkg/tests/input/$nm" "$pkg/tests/output/$nm" "$inp" "$outp"
     done < "$_t/tests.nul"
   fi
 
