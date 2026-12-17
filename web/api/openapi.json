@@ -2104,7 +2104,7 @@
         "tags": [
           "submission"
         ],
-        "summary": "Log do julgamento (report.html; expõe input+diff de todos os testes — dono vê conforme o SHOWLOG efetivo: explícito manda, ausente = oculto em modo icpc)",
+        "summary": "Log do julgamento (report.html; expõe a entrada e o diff ou mensagem do checker de todos os testes e, nos que falharam, a saída do programa e a esperada — dono vê conforme o SHOWLOG efetivo: explícito manda, ausente = oculto em modo icpc)",
         "security": [
           {
             "bearerAuth": []
