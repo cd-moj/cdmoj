@@ -54,12 +54,12 @@ pass=0; fail=0; ck(){ if eval "$2"; then echo "  ok: $1"; ((pass++)); else echo 
 cell(){ jq -c --arg l "$1" --arg p "$2" '.runs[$l][$p] // null' <<<"$BODY"; }
 
 # PONTA A PONTA: o placar congelado e o completo DE VERDADE (build.sh) + a rota, pela máquina de estados da cerimônia
-# (web/contest/score/reveal-model.js, no gjs). Se a contagem do congelado (F/-?) e o pre/post da rota não fecharem, o
+# (web/contest/score/reveal-model.js, no node). Se a contagem do congelado (F/-?) e o pre/post da rota não fecharem, o
 # modelo cai em silêncio no passo único — os testes de cada lado passariam e a cerimônia nunca abriria envio por envio.
 # model_check <rótulo> <logins:letras que têm de virar fila, separados por espaço> [logins:letras em passo único]
 WEBS="$ROOT/../web/contest/score"
 model_check(){
-  command -v gjs >/dev/null 2>&1 || { echo "  (gjs ausente: ponta a ponta pulado)"; return; }
+  local JSRUN; JSRUN="$(dirname "$(readlink -f "$0")")/js-run"; command -v node >/dev/null 2>&1 || { echo "  (node ausente: ponta a ponta pulado)"; return; }
   local fz fu rr T; T="$(mktemp -d)"
   call /contest/score t-rr.admin 'contest=rr&view=public'; fz="$BODY"
   call /contest/score t-rr.admin 'contest=rr'; fu="$BODY"
@@ -88,7 +88,7 @@ S.teams.forEach((t) => { const f = full.teams.find((z) => z.username === t.usern
 print(bad.length ? bad.join(' ') : 'OK');
 JS
   } | sed 's/^export //' > "$T/t.js"
-  local r; r="$(gjs -m "$T/t.js" 2>&1 || gjs "$T/t.js" 2>&1)"; rm -rf "$T"
+  local r; r="$("$JSRUN" "$T/t.js" 2>&1)"; rm -rf "$T"
   ck "ponta a ponta ($1): $r" '[[ "$r" == OK ]]'
 }
 

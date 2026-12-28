@@ -1,4 +1,4 @@
-// treino/admin/nav.js — a NAVEGAÇÃO do painel do treino em GRUPOS (16/10/2026). Puro e sem DOM (testável em gjs).
+// treino/admin/nav.js — a NAVEGAÇÃO do painel do treino em GRUPOS (16/10/2026). Puro e sem DOM (testável em node).
 // O painel abria na aba Sessões, com o "todos" à mão — foi por ali que um clique deslogou 1.310 contas. Agora abre em
 // Visão geral › Estatísticas, e a aba fica no #endereço (`#grupo/painel`): recarregar mantém onde você estava.
 // Os ids antigos de aba (`#sessions`, `#judges`…) seguem valendo pelo ALIAS. Rótulos são fábrica preguiçosa: T() no

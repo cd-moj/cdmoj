@@ -1,6 +1,6 @@
 #!/bin/bash
 # i18n-coverage.sh — a interface é TRILÍNGUE (pt/en/es; docs/I18N.md) e este teste é a porta:
-#   1. toda chamada T(…) do web/ tem 3 argumentos (pt, en, es) — lido pelo AST (gjs), não por regex:
+#   1. toda chamada T(…) do web/ tem 3 argumentos (pt, en, es) — lido pelo AST (o acorn que vem no node), não por regex:
 #      template com ${T('a','b')} dentro, chamada multilinha e concatenação enganam grep;
 #   2. todo data-en[-html|-ph|-title|-doctitle] do HTML tem o data-es correspondente NA MESMA TAG;
 #   3. o espanhol não traz marca de português (ã, õ, ç, "não", "você", "-ção"…) — o sintoma de
@@ -9,12 +9,13 @@
 #      só usam os helpers trilíngues (add3/_add com 3 idiomas) — o antigo `add` só-PT sumiu;
 #   5. link para doc TRADUZIDO (docs/i18n.sh) abre no idioma da tela: data-en-href/data-es-href no
 #      HTML, docHref() no JS — link novo não nasce só-PT.
-# Roda sem subir nada. Precisa de gjs e python3 (os outros *.gjs.sh já precisam).
+# Roda sem subir nada. Precisa de node e python3. O acorn sai por --expose-internals (não há npm no projeto): se um node futuro
+# o tirar de lá, o teste REPROVA ("extrator AST rodou"), não pula.
 set -u
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
 pass=0; fail=0
 ck(){ if eval "$2"; then echo "  ok: $1"; ((pass++)); else echo "  FAIL: $1"; [[ -n "${3:-}" ]] && printf '%s\n' "$3" | head -20 | sed 's/^/        /'; ((fail++)); fi; }
-command -v gjs >/dev/null 2>&1 || { echo "SKIP: sem gjs"; exit 0; }
+command -v node >/dev/null 2>&1 || { echo "SKIP: sem node"; exit 0; }
 command -v python3 >/dev/null 2>&1 || { echo "SKIP: sem python3"; exit 0; }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 cd "$ROOT" || exit 1
@@ -23,7 +24,7 @@ git ls-files 'web/*.html' 'web/**/*.html' | grep -v '^web/shared/vendor/' | sort
 
 # --- 1+3 (JS): cada T(…) pelo AST ------------------------------------------------------------
 cat > "$T/t.js" <<'EOF'
-const GLib = imports.gi.GLib;
+const fs = require('fs'), acorn = require('internal/deps/acorn/acorn/dist/acorn');
 const bad = [], es = [];
 function walk(n, f, src) {
   if (!n || typeof n !== 'object') return;
@@ -33,19 +34,18 @@ function walk(n, f, src) {
     else {
       const a = n.arguments[2];
       if (a.type === 'Literal' && typeof a.value === 'string') es.push({ w: f + ':' + a.loc.start.line, s: a.value });
-      else if (a.type === 'TemplateLiteral') es.push({ w: f + ':' + a.loc.start.line, s: a.elements.filter(e => e.type === 'Literal').map(e => e.value).join(' ') });
+      else if (a.type === 'TemplateLiteral') es.push({ w: f + ':' + a.loc.start.line, s: a.quasis.map(q => q.value.cooked).join(' ') });
     }
   }
   for (const k in n) if (k !== 'loc') walk(n[k], f, src);
 }
-const [, list] = GLib.file_get_contents(ARGV[0]);
-for (const f of new TextDecoder().decode(list).split('\n').filter(Boolean)) {
-  const [, b] = GLib.file_get_contents(f); const src = new TextDecoder().decode(b);
-  try { walk(Reflect.parse(src, { target: 'module' }), f, src); } catch (e) { bad.push(f + ': SINTAXE ' + e.message); }
+for (const f of fs.readFileSync(process.argv[2], 'utf8').split('\n').filter(Boolean)) {
+  const src = fs.readFileSync(f, 'utf8');
+  try { walk(acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module', locations: true }), f, src); } catch (e) { bad.push(f + ': SINTAXE ' + e.message); }
 }
-print(JSON.stringify({ bad, es }));
+console.log(JSON.stringify({ bad, es }));
 EOF
-gjs "$T/t.js" "$T/js.txt" > "$T/js.json" 2>"$T/js.err"
+node --expose-internals "$T/t.js" "$T/js.txt" > "$T/js.json" 2>"$T/js.err"
 ck "extrator AST rodou" '[[ -s "$T/js.json" ]]' "$(cat "$T/js.err")"
 BAD="$(python3 -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1]))["bad"]))' "$T/js.json" 2>/dev/null)"
 ck "toda chamada T(…) do web/ tem 3 argumentos (pt, en, es)" '[[ -z "$BAD" ]]' "$BAD"

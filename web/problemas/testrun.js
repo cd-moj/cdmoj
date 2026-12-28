@@ -3,8 +3,8 @@
 // no servidor, fora do pacote, do histórico e do placar. É o `moj testrun <id> <arquivo>` da CLI na web
 // (pedido do Ribas, 24/09/2026). A API está em server/api/v1/handlers/problems/test-run.sh.
 //
-// O módulo não conhece o editor: recebe tudo por `ctx` (é o que deixa testar no gjs com API falsa —
-// server/test/smoke-testrun-panel.gjs.sh). Regras que ele segue:
+// O módulo não conhece o editor: recebe tudo por `ctx` (é o que deixa testar no node com API falsa —
+// server/test/smoke-testrun-panel.js.sh). Regras que ele segue:
 //   · a lista de execuções é lembrada POR PROBLEMA no localStorage (até 10; o servidor guarda 7 dias);
 //   · os cartões se atualizam EM LUGAR (chave = id do run; nó e <details> preservados — a regra do
 //     auto-refresh da casa): um cartão só é refeito quando o conteúdo muda;

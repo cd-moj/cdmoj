@@ -109,7 +109,7 @@ vr_problems_json(){
 # ---- classificador de veredicto: Y aceito · N conta tentativa · X não conta · ? pendente --------
 # ⚠ ESPELHO do `counts`/`ac`/`prov` de metrics_recompute (lib/users.sh). Não dá p/ extrair de lá
 # sem mexer no caminho quente; a paridade é garantida pelo teste diferencial
-# (smoke-virtual-board.gjs.sh: motor em t=∞ == var/placar.txt, com CE não-penalizante na fixture).
+# (smoke-virtual-board.js.sh: motor em t=∞ == var/placar.txt, com CE não-penalizante na fixture).
 vr_deny(){   # <cid> — códigos canônicos que NÃO penalizam, separados por TAB (= users.sh)
   local pv code deny=""
   if grep -q '^PENALTY_VERDICTS=' "$CONTESTSDIR/$1/conf" 2>/dev/null; then

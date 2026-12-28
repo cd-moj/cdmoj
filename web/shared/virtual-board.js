@@ -1,6 +1,6 @@
 // shared/virtual-board.js — MOTOR do placar da Participação Virtual (e do modo Replay).
-// PURO: sem import, sem DOM, sem rede — é o que deixa o teste diferencial rodar em gjs
-// (server/test/smoke-virtual-board.gjs.sh: este motor em t=∞, só com fantasmas, tem de dar o
+// PURO: sem import, sem DOM, sem rede — é o que deixa o teste diferencial rodar em node
+// (server/test/smoke-virtual-board.js.sh: este motor em t=∞, só com fantasmas, tem de dar o
 // MESMO placar que o servidor gravou em var/placar.txt).
 //
 // Entrada:

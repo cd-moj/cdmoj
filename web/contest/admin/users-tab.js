@@ -18,7 +18,7 @@ const COLL = new Intl.Collator('pt', { numeric: true, sensitivity: 'base' });
 
 // Ordena as contas (no lugar) por login/fullname/email. Vazio vai SEMPRE para o fim, nas duas
 // direções: muita conta não tem email, e elas não podem tomar o topo quando se inverte a ordem.
-// Teste: server/test/smoke-users-sort.gjs.sh.
+// Teste: server/test/smoke-users-sort.js.sh.
 export function sortUsers(items, key, dir) {
   return items.sort((a, b) => {
     const va = a[key] || '', vb = b[key] || '';

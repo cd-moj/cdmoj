@@ -2,7 +2,7 @@
 // produção, <ID>.moj.charge.naquadah.com.br em teste) e, desde 16/10/2026, TIME só entra por ele: a API recusa sessão de
 // time fora dele (403 host_required, server/api/v1/lib/team-host.sh) e a página de contest aberta no site principal
 // pula p/ o subdomínio (subdomainRedirect, chamado no contest-guard.js). Funções PURAS (o `loc` é opcional, default
-// `location`): o smoke-team-host.gjs.sh as extrai e testa sem navegador.
+// `location`): o smoke-team-host.js.sh as extrai e testa sem navegador.
 
 // o id que pode ser rótulo de DNS sob o certificado curinga — a MESMA regra do th_subdomainable (lib/team-host.sh)
 export const SUBDOMAINABLE = /^[a-z0-9][a-z0-9_-]{0,62}$/;

@@ -8,7 +8,7 @@
 // sempre o `parsed` do servidor, intocado — a classificação que fica na tela é a dele, nunca a desta conta.
 //
 // Ordem: as mudanças sem acerto novo (tentativa, congelado) saem juntas no 1º quadro — não movem linha nenhuma —;
-// as com acerto saem na ordem do instante do acerto (probSecs). Função PURA (sem DOM): smoke-score-steps.gjs.sh.
+// as com acerto saem na ordem do instante do acerto (probSecs). Função PURA (sem DOM): smoke-score-steps.js.sh.
 import { numberICPC } from './score-icpc.js';
 import { numberOBI } from './score-obi.js';
 

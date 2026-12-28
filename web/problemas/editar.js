@@ -151,7 +151,7 @@ function confToFields(text) {
 // do escalonador no servidor). Acima da máquina = nenhum juiz comporta, as submissões dariam Judge Error;
 // acima de UM slot = cada teste ocupa mais slots e espera mais na fila. Incidente de 30/09/2026: 15 problemas
 // com MEMLIMITMB=262144 (KB digitado no campo de MB) travaram uma lista, e nada avisava o autor.
-// (JCAP mora AQUI, dentro do bloco de conf que o smoke-limits-tab.gjs.sh recorta e roda no gjs.)
+// (JCAP mora AQUI, dentro do bloco de conf que o smoke-limits-tab.js.sh recorta e roda no node.)
 let JCAP = null;    // judge_capacity do /problems/status: o que os juízes de hoje comportam
 function limitsWarn() {
   const put = (id, list) => {

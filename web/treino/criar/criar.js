@@ -232,7 +232,7 @@ async function boot() {
       ...(o.penalty_minutes !== undefined ? { penalty_minutes: o.penalty_minutes } : {}),
       ...(o.penalty_verdicts !== undefined ? { penalty_verdicts: o.penalty_verdicts } : {}),
       // Todo campo do passo 5 (o editor de Opções) vai no pedido de criação: o que a tela mostra e não vai ao servidor
-      // é opção que não faz nada. Guarda: smoke-wizard-spec.gjs.sh (cada chave do getValue() tem de sair aqui).
+      // é opção que não faz nada. Guarda: smoke-wizard-spec.js.sh (cada chave do getValue() tem de sair aqui).
       ...((o.languages || []).length ? { languages: o.languages } : {}),
       ...(o.tz ? { tz: o.tz } : {}),
       ...(o.verdict_rule ? { verdict_rule: o.verdict_rule } : {}),

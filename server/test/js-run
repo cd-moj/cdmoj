@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+// js-run — roda no node o JavaScript da interface FORA do navegador (os testes *.js.sh; docs/PULL-REQUESTS.md).
+//   js-run arquivo.js     |     js-run -c 'código'
+// O teste monta um arquivo com um DOM/API falsos + o código REAL recortado do web/ e o roda aqui como SCRIPT CLÁSSICO, igual a
+// um <script> da página: `function`/`var` do topo viram globais e `window` é o próprio objeto global. Por isso não é `node arquivo.js`
+// (lá cada arquivo é um módulo). Exceção ou promessa rejeitada sem tratamento = rc 1.
+// Uma promessa que NUNCA resolve faz o node sair calado com rc 0: por isso é rc 1 também o script que não imprime nada, ou que
+// imprime checagens ("ok: …"/"FAIL: …") e termina sem o resumo ("RESULT: …" ou "N ok, M falhas").
+// Ao que o node já tem (process.exit, console, URL, timers…) soma-se só o `print(...)`.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const [a, b] = process.argv.slice(2);
+if (!a || (a === '-c' && b === undefined)) { console.error("uso: js-run arquivo.js | js-run -c 'código'"); process.exit(2); }
+const file = a === '-c' ? '[-c]' : path.resolve(a), code = a === '-c' ? b : fs.readFileSync(file, 'utf8');
+// o que é DO NAVEGADOR o teste fornece; o do node some, senão o código testado tomaria um pelo outro
+for (const k of ['navigator', 'localStorage', 'sessionStorage']) delete globalThis[k];
+globalThis.window = globalThis;
+let said = false, checks = false, summary = false;
+globalThis.print = (...x) => {
+  const l = x.map(String).join(' '); console.log(l);
+  said = true; if (/^\s*(ok|FAIL)\b/.test(l)) checks = true; if (/^RESULT:|\d+ ok, \d+ falha/.test(l)) summary = true;
+};
+process.on('exit', (rc) => {
+  if (rc || (said && (summary || !checks))) return;
+  console.error('js-run: o script terminou sem ' + (said ? 'o resumo (RESULT:)' : 'imprimir nada') + ' — promessa que nunca resolve?');
+  process.exitCode = 1;
+});
+vm.runInThisContext(code, { filename: file });

@@ -2,7 +2,7 @@
 // Final Brasileira E à PDA mostra os dois). O texto vem do servidor (/contest/classification): `chip` e os
 // rótulos de via (`labels`, pt/en/es, do catálogo score/classify-catalog.json) — nada de mapa fixo aqui.
 // Times de fora do placar (chave `ext:`) não chegam pela rota; o filtro abaixo é a 2ª trava. Puro: testado
-// por smoke-score-classified.gjs.sh.
+// por smoke-score-classified.js.sh.
 import { T } from '/shared/i18n.js';
 
 // pickLabel({pt,en,es}|texto) — o rótulo no idioma da interface (es ausente cai no en, en no pt)

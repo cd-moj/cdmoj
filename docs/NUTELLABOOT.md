@@ -76,7 +76,7 @@ máquina↔time** (roster/binding).
   antes perdia as listas; qualquer teto faria o mesmo num patamar maior, porque JSON cortado não se lê, e o `nb_curl`
   já traz o corpo para a memória); 2xx que não se lê = `unreadable:true` e a tela avisa. Forçar = a ação na máquina (`…/machines/{mac}/unlock`).
   O serviço também passou a mandar os alertas `disk.home_low`/`disk.root_low` (chegam pelo `alert.raised`). Testes:
-  `smoke-contest-nutella.sh` (o mock simula o disco baixo: `lowdisk.<img>.json`), `smoke-mlinux-lowdisk.gjs.sh`.
+  `smoke-contest-nutella.sh` (o mock simula o disco baixo: `lowdisk.<img>.json`), `smoke-mlinux-lowdisk.js.sh`.
 - **`precontest` = "Iniciar prova" e APAGA**: limpa as homes, liga o firewall, zera os editores e trava a tela no
   servidor; nada destrava sozinho depois. `cleanhomenow` também apaga. No painel os dois pedem o id da sede
   DIGITADO (o `confirm` comum é fácil de aceitar sem ler).
@@ -176,7 +176,7 @@ máquina↔time** (roster/binding).
   `sedes[].machines[]` ganha `model`, `oom`, `agent_new`. Na view: seção **🩺 Saúde das máquinas na prova**
   (só com `health.agent_new > 0`), "Modelo do equipamento" em Hardware, gráfico e colunas de PSI em Pressão,
   alertas POR TIPO em Atenção e as definições no "Como ler" — cache antigo rende exatamente a tela de antes
-  (`smoke-mlinux-view.gjs.sh` renderiza os dois, pt e en).
+  (`smoke-mlinux-view.js.sh` renderiza os dois, pt e en).
   A **view** (`web/lib/mlinux-view.js`) infere fabricante/família/ano do modelo de CPU
   (`cpuInfo`, tabelas de ano dos scripts do artigo da Revista Maratona) e escreve as
   observações automáticas em STE pt/en. **Ranks** por sede: posição no país e no geral em RAM
@@ -283,7 +283,7 @@ papel tentando roubar o vínculo, adoção/perfis/pressão/rank_ed, privacidade 
 fallback sem a rota de lote reagregando IGUAL, roster VAZIO (sedes pelo UA do login · imagem listada à
 mão · erro claro sem nada), sede recusada ⇒ `skipped` e serviço mudo ⇒ falha, catálogo, gates de
 comando, trava de tela (`lock`/`unlock` por sede, por máquina e em todas as sedes; o mock recusa lista de MACs
-como o serviço) e push-roster. Os botões 🔒/🔓 e o catálogo rotulado do painel, no `admin-inplace.gjs.sh`. A view tem o seu: `smoke-mlinux-view.gjs.sh` (DOM falso no gjs, do jeito que o
+como o serviço) e push-roster. Os botões 🔒/🔓 e o catálogo rotulado do painel, no `admin-inplace.js.sh`. A view tem o seu: `smoke-mlinux-view.js.sh` (DOM falso no node, do jeito que o
 relatório a inlina; cache novo × antigo, pt × en). O elo pelo MAC (clone de machine_id + reboot) e o
 binding de reserva estão no `smoke-contest-nutella.sh`; a publicação no login tem o `smoke-nutella-bind.sh`
 (o que publica e o que NÃO, dedup, reboot, 404 do roster, 503 ⇒ retry, replay, e o caminho DESTACADO de

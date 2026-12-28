@@ -122,7 +122,7 @@ velho que isso não segura a finalização).
     se comparar com ela. Para tirar os virtuais da tela, use "Virtuais: nenhum".
 - Sem run (ou depois dela) a página oferece o **Replay**: um controle de tempo sobre o mesmo motor.
 - Duas implementações da regra ICPC (bash e JS) ⇒ teste **diferencial**
-  `smoke-virtual-board.gjs.sh`: motor em `t=∞` == `placar.txt`; motor em `t=T` == placar de history truncado.
+  `smoke-virtual-board.js.sh`: motor em `t=∞` == `placar.txt`; motor em `t=T` == placar de history truncado.
 
 - **Freeze como na prova** (10/11/2026): o feed traz `freeze_rel`, o freeze em segundos desde o início, lido de
   `var/freeze-final.json` (o "Encerrar evento" o grava antes de zerar o `FREEZE_TIME`). Com a run **rodando**, o motor
@@ -162,7 +162,7 @@ Ribas está em `.claude/prototipos/2026-11-10/virtual/`.
   - Não dá para perguntar, porque ninguém responde. A aba ganha um contador de novidades, como no contest.
 - Run **desistida** não vê nada disso; ao largar de novo, volta tudo.
 - Testes: `smoke-virtual-contest.sh` (rotas e cortes), `smoke-virtual-leak.sh` (as rotas novas na matriz do portão),
-  `smoke-virtual-board.gjs.sh` (o freeze).
+  `smoke-virtual-board.js.sh` (o freeze).
 
 ## 6. Painel do dono e moderação
 

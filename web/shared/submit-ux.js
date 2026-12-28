@@ -9,7 +9,7 @@
 //   O servidor NÃO barra conteúdo: há quem reenvie o mesmo código de propósito (heurística aleatória).
 // O estado é POR PROBLEMA: os botões ligados ao mesmo fluxo (a linha e o editor do contest) compartilham a
 // máquina — clique num enquanto o outro envia é ignorado. A lógica (makeSubmitFlow, codeHash, submitErrorText)
-// não toca no DOM e é testada no gjs (server/test/smoke-submit-ux.gjs.sh); o DOM fica em attachSubmitButton.
+// não toca no DOM e é testada no node (server/test/smoke-submit-ux.js.sh); o DOM fica em attachSubmitButton.
 // Strings sempre pelo T() NA HORA (nunca no topo do módulo: congelaria o idioma antes do LOCALE do contest).
 import { el } from '/shared/dom.js';
 import { T, uiLocale } from '/shared/i18n.js';

@@ -262,6 +262,6 @@ Testes: `server/test/smoke-classify-br.sh` (motor, relatório com dois estágios
 `smoke-classify-pda.sh` (o motor da PDA passo a passo, `--check`, `--geo`, lista de espera, `promote_next`, reserva,
 trava com 8 escritas em paralelo), `smoke-classify-mundial.sh` (campeões, 1 por instituição, região sem time → geral,
 medalhas com empate), `smoke-classify-manual.sh` (placar, promoção sem motivo, `slots_full`, desfazer, vias com rótulo, `relabel`),
-`smoke-score-classified.gjs.sh` (chips do placar), `smoke-classify-tab.gjs.sh` (o painel: grupos, ações no estágio
+`smoke-score-classified.js.sh` (chips do placar), `smoke-classify-tab.js.sh` (o painel: grupos, ações no estágio
 certo, nova etapa, editor JSON), `smoke-contest-modules.sh` (catálogo × allowlist, spec com
 `stages[]`).

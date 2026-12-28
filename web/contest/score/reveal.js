@@ -6,7 +6,7 @@
 //   · time sem mais nada a revelar = posição FIXADA: a TELA DA FOTO (foto do time; sem foto, o brasão da instituição;
 //     sem os dois, o nome), com a posição final, os números e a linha dele embaixo, tocando a música do time (a padrão
 //     do contest se o time não mandou). Espaço fecha e o cursor sobe. No Auto a foto espera a música, até 15 s.
-// A lógica (ordem, posições, o que cada passo abre) é PURA e testada: reveal-model.js (smoke-reveal-model.gjs.sh).
+// A lógica (ordem, posições, o que cada passo abre) é PURA e testada: reveal-model.js (smoke-reveal-model.js.sh).
 // Esta página só desenha e marca o tempo de cada evento.
 // .cstaff (chefe de sede): tudo com &scope=mine — a API recorta as duas visões e a sequência aos times da sede e só
 // libera o completo depois que o contest termina para TODAS as sedes e, com o telão do Animeitor em uso, depois que o

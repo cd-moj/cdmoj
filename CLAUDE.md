@@ -207,8 +207,8 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   usa a `photo_url` do `/auth/status` (no contest, a foto do TIME por `/contest/team-photo`; o `avatarEl` só cai no
   perfil do treino sem `src`), e o `contest-guard.js`, depois de redirecionar, PARA a página (`await` que nunca
   termina: segura todo módulo que importa o `api.js` — a home no subdomínio chamava `index/*` antes de ir embora).
-  Guarda no `smoke-team-host.gjs.sh` (grep em `web/contest/`). Testes: `smoke-team-host.sh`,
-  `smoke-team-host.gjs.sh`, casos no `smoke-porteiro.sh`, moj-cli `test/comp-host.sh`.
+  Guarda no `smoke-team-host.js.sh` (grep em `web/contest/`). Testes: `smoke-team-host.sh`,
+  `smoke-team-host.js.sh`, casos no `smoke-porteiro.sh`, moj-cli `test/comp-host.sh`.
 - **Auth**: `Authorization: Bearer <token>` → sessão em `run/sessions/` (700), gravada com
   `printf %q` (é *sourced*). **A sessão vale enquanto a CONTA existir** (`_session_account_alive`
   no `load_session`): sessão do MOJ não expira por tempo, então a conferência do `account.json` é
@@ -245,7 +245,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   `var/`; ponto de commit = tirar `USERS_FROM` (retomável: conta com `converted_at` não ganha outra senha).
   Nada de processo por conta (2000 contas ≈ 4 s no smoke). Teste: `smoke-users-convert.sh`.
   Clientes: cartão **🔗 Contas compartilhadas** em Pessoas › Contas (`web/contest/admin/users-convert.js`,
-  teste `smoke-users-convert-card.gjs.sh`), `moj-contest users convert [--apply]`; o wizard só cria
+  teste `smoke-users-convert-card.js.sh`), `moj-contest users convert [--apply]`; o wizard só cria
   compartilhado com o ☐ "Entendi" (5 consequências, `steps/usuarios.js`); Central = item `shared_users`;
   Inscrições avisam o roster arquivado (`converted` no GET).
   Rename no treino leva o dir de TODO contest compartilhado (`shared_rename_login`, + as sessões dele;
@@ -614,14 +614,14 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   boot que falhou (`teams`, `regions`, `balloons`…) é pedida de novo no próximo poll bem-sucedido (`BOOT_RETRY`) — menos a
   que voltou 401/403 (`bootRetryable`, 15/11/2026: abas da LATAM com a sessão derrubada pediam o `navbuttons` ~1.800×/dia cada). Contest
   secreto com 401/403 = convite ao login, sem reagendar. O `judge.js` (`review/list`) idem, parando só em 401/403. Poll
-  NOVO segue a mesma regra: erro reagenda, nunca para. Testes: `smoke-score-poll.gjs.sh`, `smoke-judge-poll.gjs.sh`.
+  NOVO segue a mesma regra: erro reagenda, nunca para. Testes: `smoke-score-poll.js.sh`, `smoke-judge-poll.js.sh`.
 - **PLACAR ANÔNIMO É CORTADO NA API** (`SCORE_ANON=1`, 03/10/2026, decisão do Ribas; era só a TELA — o TXT com nomes ia
   a todos): fora da ORGANIZAÇÃO (o conjunto da estatística: admin, chefe, juiz, `.mon`, `.animeitor`) o `/contest/score`
   responde o agregado `var/placar-anon.json` (`X-MOJ-Anon: 1`; `gen_anon` no `build.sh`, do placar PÚBLICO; antes do
   início `placar-prestart-anon.json`, só `n`) — `SCORE_FULL_USERS`, coorte e `scope=mine` não furam; porteiro espelha.
   As outras portas do placar fecham: relatório/rodada publicados (409 `score_anon`), site da rodada (404), classificação
   pública (vazia), virtual (portão `score_anon`). `aggregateOf` (score.js) é o gêmeo do `gen_anon` p/ o "Anônimo" local
-  da organização — mexeu num, mexa no outro (`smoke-score-anon.gjs.sh` compara). Teste: `smoke-score-anon.sh`.
+  da organização — mexeu num, mexa no outro (`smoke-score-anon.js.sh` compara). Teste: `smoke-score-anon.sh`.
 - **O PLACAR É SERVIDO PRÉ-COMPRIMIDO**: o `build.sh` grava um `.gz` ao lado de cada
   `placar*.txt` (mesma receita do `/contest/problems`) e o handler o serve direto — 175 KB por
   requisição, no corpo mais servido do dia, é 7% da vazão da rota em recompressão do MESMO
@@ -633,7 +633,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   intocado — a ordem do meio é só encenação) desenhados por FLIP (`score-motion.js`: linha desliza por `data-u`, célula
   muda por `data-sn`/`data-v`, balão sobe no acerto, líder dourado `lead-row`). Só o poll anima; filtro/busca/caixa
   desenham direto. Classe nova do movimento = prefixo `mo-` (o `ui.css` vai inlinado no relatório). Placar grande = menos
-  quadros (> 800 linhas: um). Teste: `smoke-score-steps.gjs.sh`. Doc: `docs/SCOREBOARD.md` "Movimento do placar ao vivo".
+  quadros (> 800 linhas: um). Teste: `smoke-score-steps.js.sh`. Doc: `docs/SCOREBOARD.md` "Movimento do placar ao vivo".
 - **CERIMÔNIA DE REVELAÇÃO = UM ENVIO POR ESPAÇO + TELA DA FOTO** (15/12/2026, `reveal.html`/`reveal.js`, visual de telão):
   a LÓGICA é pura em `reveal-model.js` (ordem `sortICPC`+`numberICPC`, as do placar ao vivo; a foto anuncia a posição
   FINAL do completo; no fim cada time encaixa nos números do completo) e a página só desenha e marca o tempo. A
@@ -641,7 +641,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   dado pós-freeze herda ESSE gate, papel a papel, testado contra o `X-MOJ-Frozen` no `smoke-reveal-runs.sh`) e só vale
   onde fecha com o par congelado × completo; senão a célula abre num passo. A contagem "a revelar" é a do CONGELADO
   (`F − pre`): encolher antes da hora entrega o acerto. Nos passos a tabela NÃO é refeita (célula, linha, coluna #;
-  600 times). Testes: `smoke-reveal-model.gjs.sh`, `smoke-reveal-runs.sh`. Doc: `docs/SCOREBOARD.md` "Cerimônia de
+  600 times). Testes: `smoke-reveal-model.js.sh`, `smoke-reveal-runs.sh`. Doc: `docs/SCOREBOARD.md` "Cerimônia de
   revelação".
   **MEDALHAS** (mesmo dia): números = a ÚLTIMA colocação de cada medalha; Geral = o placar `view:public` da mesa do
   telão lido CRU (`md_geral`, nunca o `an_cfg`, que inventa 1/2/3); por sede = `site-medals.json` (a mesa define, o
@@ -650,7 +650,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   vivo, que só mostra no FINAL (`final` do servidor; o pedido roda DEPOIS do desenho, nunca segura o poll, e a medalha
   nunca entra num quadro do meio da sequência). A cerimônia relê os números a cada 15 s até o 1º passo (a mesa muda
   depois que a página abriu; a caixa do chefe não pisa no que ele digita). O `.diretor` nunca tem medalha (revela o
-  RECORTE). Testes: `smoke-medals.sh`, `smoke-score-medals.gjs.sh`.
+  RECORTE). Testes: `smoke-medals.sh`, `smoke-score-medals.js.sh`.
 - **Placar NUNCA rola para o lado** (contest, revelação e relatório usam o MESMO CSS em
   `ui.css`): `table-layout:fixed` + `<colgroup>` com frações (`score-cols.js` carimba
   `--nprob`; o CSS divide), número da célula em `.pv` com fonte menor, e no celular (≤640px)
@@ -744,7 +744,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   contest, com o microcache e o freio do treino. **CORS (08/11/2026, revelação da LATAM):** os 4 blocos e o `@moj_media` mandam `Access-Control-Allow-Origin: *` (`always`) e o padrão/bash expõem `X-MOJ-Photo`/`X-MOJ-Music` — o Animeitor lê a mídia no NAVEGADOR com `crossOrigin`/fetch (a `<img>` comum não precisa; a mídia nunca levou o cabeçalho e a revelação quebrou com "erro de CORS"); a API comum segue sem CORS. Mudou um desses templates ⇒ reinstalar o nginx no deploy (e rodar os
   smokes de nginx NO SERVIDOR: lá os `include /etc/nginx/moj-*` casam arquivos reais). Testes:
   `smoke-team-media-nginx.sh` (nginx de teste com o snippet e o bloco REAIS; `fastcgi_pass` vira um eco da rota),
-  `smoke-contest-teams.sh` (`logo_v`), `smoke-score-flag-title.gjs.sh` (a URL), `smoke-animeitor.sh` (a miniatura).
+  `smoke-contest-teams.sh` (`logo_v`), `smoke-score-flag-title.js.sh` (a URL), `smoke-animeitor.sh` (a miniatura).
   **O `/contest/teams` É CACHEADO POR ASSINATURA** (05/11/2026, véspera da LATAM: 168 ms com 625 contas, 363 ms com
   2.331, e toda carga do placar o pede): o `find` de sempre (login, arquivo, mtime e TAMANHO de cada
   `account.json`/foto/brasão) + o `CH_JSON` + o `CH_WANT` viram um md5; igual ao `var/teams-cache/v<visão>.sig` = serve o
@@ -792,7 +792,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   calibração sozinho nos juízes que o tinham calibrado e estão online (nenhum = um juiz livre): `recalibIfOutdated`, que
   compara com o `calib` que o próprio `loadValidation` pós-save buscou (um poll atrasado sobrescreve o LASTCALIB). O
   servidor e a CLI não mudaram (o `problem_commit` segue pedindo só ao virar kattis sem a metade); enunciado e
-  `TLMETHOD` não mudam a versão. Teste: `smoke-save-recalib.gjs.sh`. Testes: `smoke-tl-sim.sh`, `smoke-tl-sim.gjs.sh`; (3) **test-run** (`/problems/test-run`, `moj testrun`) roda solução
+  `TLMETHOD` não mudam a versão. Teste: `smoke-save-recalib.js.sh`. Testes: `smoke-tl-sim.sh`, `smoke-tl-sim.js.sh`; (3) **test-run** (`/problems/test-run`, `moj testrun`) roda solução
   avulsa no juiz com o contest **sentinela `_testrun`** (id de contest criável começa com
   `[a-z0-9]` — sentinela inatingível), desviado p/ `run/testrun/` no `ingest_result` — nunca
   history. Gate de tudo: `require_problem_edit`. Testes: `smoke-{tl-override,calib-sols,testrun}.sh`.
@@ -814,7 +814,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   `tle_unmeasured`); linha sem o juízo = `unmeasured` (fora do sumário). O `problem_commit` só marca o sumário velho
   se a VERSÃO do pacote mudou — senão RECALCULA (`calx_summary_write`). O `/judge/calib-report` JUNTA por
   categoria/arquivo na mesma versão. Testes: `smoke-tl-method.sh`, `smoke-calib-expect.sh` (1b), `smoke-sched-width.sh`,
-  `smoke-limits-tab.gjs.sh`, `smoke-sols-expect.gjs.sh`; mojtools `make test-calib test-kattis`.
+  `smoke-limits-tab.js.sh`, `smoke-sols-expect.js.sh`; mojtools `make test-calib test-kattis`.
 - **RELÓGIO DO TL (05/11/2026; pedido do Roberto/Ribas: TL de CPU p/ problema ICPC, a parede como teto maior)** — formato
   em `docs/PACOTE.md` §10 "Relógio do TL", motor no mojtools (`build-and-test.sh`, `test-tl-clock.sh`). `TLCLOCK=wall|cpu`
   (padrão `wall`: nada muda) e `WALLTL=<s>` (mínimo do teto de parede) no conf. É o CONTRÁRIO do `TLMETHOD`: as duas
@@ -833,7 +833,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   `wk` = o menor `tl` com que um teste morreu pela parede) o conta como TLE certo em todo TL ≤ wk e "não medido" acima, e
   o juízo do Kattis (`calx`, `$wallk`) como lento de verdade; o editor (`testsTable`) e o `moj calib` marcam "parede".
   Sem isso a `slow` que dorme dava "nenhum fator serve" (achado no E2E de 05/11/2026). Testes: `smoke-tl-clock.sh`,
-  `smoke-limits-tab.gjs.sh`, `smoke-preflight.sh`, `smoke-statement-langs.sh` (o `/contest/problems`).
+  `smoke-limits-tab.js.sh`, `smoke-preflight.sh`, `smoke-statement-langs.sh` (o `/contest/problems`).
 - **TL ÚNICO (05/11/2026; pedido do Roberto p/ a LATAM)** — formato em `docs/PACOTE.md` §10 "TL único", motor no mojtools
   (`tl_unify_table`). `TLUNIFIED=y` no conf = o mesmo TL em toda linguagem = o MÁX da tabela do método (as fórmulas
   crescem com o W; a tabela dos juízes segue por linguagem). No servidor é UM ponto: `tl_conf_mods` leva `unified: true`
@@ -844,7 +844,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   "todas as linguagens" só quando todos os valores são iguais (ajuste por linguagem desfaz a igualdade e volta aos chips
   de sempre). Editor `cf_tlunified` (`CF_YN`, padrão n); Painel pílula "TL único". DENTRO do tl-checksum (ligar
   recalibra). Testes: `smoke-tl-unified.sh`, `smoke-tl-sim.sh`, `smoke-tl-mods.sh` (a cópia literal),
-  `smoke-limits-tab.gjs.sh`, `smoke-statement-langs.sh`.
+  `smoke-limits-tab.js.sh`, `smoke-statement-langs.sh`.
 - **CALIBRAÇÃO INCREMENTAL (10/11/2026; pedido do Ribas: "aproveitar resultados que já tinham calculado", OPT-IN,
   desligado por padrão, sempre dá p/ rodar tudo)**: `/problems/request-calibration {reuse:true}` → o update/comando leva
   `reuse` (`cal_request` 4º arg, `cmd_request` 5º = objeto extra; o extra nunca sobrescreve os campos próprios) → o
@@ -853,7 +853,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   os botões, o "Calibrar" e o recalibrar do Salvar; lembrado no localStorage), selo "♻ reaproveitado" na solução
   (`sols[].reused_at`, que o `/judge/calib-report` agora passa — junto com o `tests[].wall`, que a projeção fechada
   DESCARTAVA desde o TLCLOCK=cpu: a simulação só via a morte pela parede no teste, que grava o arquivo do host direto).
-  CLI `moj calibrate --reuse`. Testes: `smoke-calib-queue.sh`, `smoke-calib-expect.sh`, `smoke-save-recalib.gjs.sh`;
+  CLI `moj calibrate --reuse`. Testes: `smoke-calib-queue.sh`, `smoke-calib-expect.sh`, `smoke-save-recalib.js.sh`;
   mojtools `test-calib-memo.sh`, judge `test/agent.sh`, moj-cli `test/calibrate-reuse.sh`.
 - **LOCKS do store de TL e da calibração (26/10/2026)**: todo ler-e-regravar de `run/tl/<id>.json` passa por
   `_tl_locked <id>` (`lib/tl-store.sh`: `run/tl/<id>.lock`, `flock -w 10`, rc 75 ⇒ o tl-report responde 500) — dois
@@ -887,7 +887,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   aceita `?id=`. Web: `web/problemas/readiness.js` só TRADUZ os códigos (o `solOk` do editor saiu — ele
   lia a string do veredicto); publicar com pendência pede confirmação (editor, Painel e `moj public on`),
   nada bloqueia (decisão do Ribas). ⚠ O jq mora em variável: rode `smoke-calib-expect.sh` também com o
-  jq 1.7. Testes: `smoke-calib-expect.sh`, `smoke-sols-expect.gjs.sh`.
+  jq 1.7. Testes: `smoke-calib-expect.sh`, `smoke-sols-expect.js.sh`.
   **Tolerância (drift)**: o `over_tl` compara com TL efetivo + tolerância do conf (`calx_drift`, grep de
   `TLMOD[<lang>.drift]` › `TLMOD[default.drift]`) — a MESMA conta do `mojtools/build-and-test.sh`; mexeu
   numa, mexa na outra. Na tabela de testes do editor (`testsTable`) e no `report.html`, teste aceito acima
@@ -905,7 +905,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   iria ao juiz); sumário `problem-issues-summary.json` p/ o Painel; gate `require_problem_edit` (404 igual
   ao de inexistente); move/delete chamam `pi_move`/`pi_drop`. O `by` é texto histórico e NÃO entra na
   cascata de rename (não concede acesso — como o autor de um commit). Texto do usuário só por arquivo no
-  jq; na tela, `textContent`. Testes: `smoke-problem-issues.sh`, `smoke-issues-panel.gjs.sh`.
+  jq; na tela, `textContent`. Testes: `smoke-problem-issues.sh`, `smoke-issues-panel.js.sh`.
   **Validador de ENTRADA** (`scripts/validator.cpp`, testlib): quem roda é o juiz, na calibração completa
   (`mojtools/testlib/validator-run.sh`); a linha `category:"validator"` chega no `sols` do calib-report (o
   agente não mudou) e o `calib-expect.sh` a separa (`hosts[].validator`, `summary.validator`, `inputs` do
@@ -1052,7 +1052,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   arquivo embaixo (`backup.js`); o admin, numa coluna, e o `q` do `admin/backups` casa nome OU observação. O ZIP do
   admin numera pela HORA de envio (antes, pela ordem do id, aleatória) e leva `000_observacoes.txt` no `LOCALE`
   (`notes`/`observaciones`). Não é editável depois (como um commit). Testes: `smoke-contest-backup.sh` (seções
-  observação/admin/ZIP), `smoke-backup-note.gjs.sh` (a página). Empate no MESMO segundo no ZIP = a hora de gravação
+  observação/admin/ZIP), `smoke-backup-note.js.sh` (a página). Empate no MESMO segundo no ZIP = a hora de gravação
   do `.meta` (um `find -printf`), depois o id. CLI: `moj-comp backup ls|put -m|get|rm` (moj-cli `test/comp-backup.sh`).
 - **ALERTA DA ORGANIZAÇÃO em qualquer página** (`web/shared/staff-alert.js` + `GET /contest/staff-alerts`, 03/10/2026;
   pedido do juiz-chefe do TCP 2026): faixa no topo + som + `(N)` no título p/ clarification sem resposta
@@ -1067,7 +1067,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   de um gesto na página (o banner mostra "🔇 ativar som"); mudo por contest no localStorage; lembrete a cada 2 min
   enquanto houver pendência; notificação do sistema opt-in, só quando nenhuma aba está visível; toca UMA vez por
   navegador (a aba visível, ou a líder). Ação que muda a pendência (responder/reservar/votar) chama
-  `pokeStaffAlert()`. Teste da tela: `smoke-staff-alert.gjs.sh` (inclui duas abas). Ligar no nginx:
+  `pokeStaffAlert()`. Teste da tela: `smoke-staff-alert.js.sh` (inclui duas abas). Ligar no nginx:
   `molde-route.sh add contest/staff-alerts`.
 - Clarifications: o **asker é anônimo** p/ `.judge`/`.mon` (handler corta `.login`); o
   **juiz-chefe/admin veem `login` + `asker_name`** (mapa login→fullname em UMA varredura, por
@@ -1269,7 +1269,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   rota e o nginx respondia **404**: quem criou um contest e clicou em "Admin do contest" batia num
   beco (relato do Arthur Botelho). Fonte única: **`contestLoginHref(contest, next)`** +
   `hereAsNext()` em `web/shared/contest-guard.js` — página nova de contest que precise de login usa
-  o helper, nunca monta a URL à mão (o teste `smoke-contest-login-link.gjs.sh` proíbe a string
+  o helper, nunca monta a URL à mão (o teste `smoke-contest-login-link.js.sh` proíbe a string
   `/contest/login/` em todo o `web/`). O `?next=` é honrado depois do login por **`safeNext`**
   (`contest.js`, função PURA e testada): só caminho começando em `/contest/`, sem `//host`, sem
   esquema, sem `..` — em caso de dúvida, `location.reload()` como antes. Duas armadilhas que vêm
@@ -1294,7 +1294,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   `moj-prod*.conf.in`. O editor abre com ≤5 pedidos em paralelo; a CLI (`_api_retry_429`, moj-cli `lib/core.sh`) repete o
   429 do NGINX (corpo não-JSON) em 1, 2, 4, 8 s — o 429 da API (JSON) nunca — e a WEB também, só na autoria
   (`timedFetch` do `web/shared/api.js`: `/api/v1/problems/*`, 0,5/1/2/4 s; duas abas do editor abrindo juntas passam de 6;
-  fora da autoria o 429 é o quebra-circuito do contest e quem pola já espera sozinho; teste `smoke-api-retry.gjs.sh`). Teste: `smoke-problems-limit.sh` (nginx de
+  fora da autoria o 429 é o quebra-circuito do contest e quem pola já espera sozinho; teste `smoke-api-retry.js.sh`). Teste: `smoke-problems-limit.sh` (nginx de
   teste com upstream lento); os outros smokes de nginx incluem o bloco.
 - **`/robots.txt` POR HOST** (30/10/2026; robôs eram ~11% dos pedidos, 84% deles nos subdomínios de contest): o `web/`
   é o mesmo em todo host, então a `location = /robots.txt` do `moj-app.conf.in` entrega `web/robots-contest.txt`
@@ -1305,7 +1305,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   do `index.json` à mão (UF só com prefixo `br-`; `sc` solto É Seychelles) e `flagEl` sem `title`
   já mostra o nome. No placar a regra por regex do `teams-meta` (`country`) é **FALLBACK**: a bandeira do
   próprio time vence (a regra da sede "CA" = Central America pôs "Canada" no tooltip de times CR/GT na LATAM 2026;
-  teste `smoke-score-flag-title.gjs.sh`). **★ do placar** é `position:absolute` na célula (issue #24) — não volte a
+  teste `smoke-score-flag-title.js.sh`). **★ do placar** é `position:absolute` na célula (issue #24) — não volte a
   pô-la inline. **Seletor de arquivo do envio** é input escondido + botão + nome + `accept` das
   linguagens do problema (issue #23) — o padrão das outras telas.
 - **Dificuldade e dirt de problema — FONTE ÚNICA** (issue #30, 2026-09-15): `lib/difficulty.sh`
@@ -1328,7 +1328,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   notícias no tempo RELATIVO, cortado no SERVIDOR; depois do fim só com a run terminada), `news-file`, `docs`/`doc` (o
   publicado com PDF desde a largada; editorial só no fim). O feed leva `freeze_rel` (do `var/freeze-final.json`) e o
   motor congela os outros até a run terminar. Rota nova do virtual ⇒ entra na matriz do `smoke-virtual-leak.sh`. Testes:
-  `smoke-virtual-contest.sh`, `smoke-virtual-board.gjs.sh`. Doc: `docs/VIRTUAL.md` §5½.
+  `smoke-virtual-contest.sh`, `smoke-virtual-board.js.sh`. Doc: `docs/VIRTUAL.md` §5½.
 - **Sorteio com PRIVADOS = opt-in (PR #35, 2026-09-29)**: `include_private=1` nas 5 rotas do banco
   (`/contest/admin/draw`, `/contest/admin/bank?meta=1`, `/treino/contest-create/{draw,tags,collections}`);
   **padrão = só públicos**, porque sortear por tag/coleção pode puxar a prova em elaboração de um colega
@@ -1346,7 +1346,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   painel confirma o "+ adicionar todos" com privado no meio e avisa quando a meta dos privados falha.
   Limitação conhecida (anterior, fora do PR): despublicado recém segue "público" p/ os outros até o
   cache público (`var/problems.json`, TTL) se refazer. Testes:
-  `smoke-draw-private.sh`, `smoke-bank-panel-private.gjs.sh`. Futuro possível: flag por org
+  `smoke-draw-private.sh`, `smoke-bank-panel-private.js.sh`. Futuro possível: flag por org
   (`drawable`, no molde do `public_allowed`) p/ separar banco de aula de prova em elaboração.
 - **ENUNCIADO EM VÁRIOS IDIOMAS (2026-09-15)** — é OUTRO eixo que o `i18n.js` (interface pt|en|es):
   o eixo dos DOCUMENTOS (pt/en/es). Fonte única da descoberta de arquivo: `mojtools/statement-langs.sh`
@@ -1378,8 +1378,8 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   sempre, byte a byte**: o `moj-comp` instalado nas máquinas dos alunos e as abas antigas a leem. Web: `treinoStatements`
   + `treinoStmtChips` (`shared/statement-langs.js`, fonte única das duas páginas; entendem a resposta completa do servidor
   antigo; o clique mais novo vence; falha mantém o texto e avisa). Testes: `smoke-treino-problem-lang.sh`,
-  `smoke-treino-statement.gjs.sh`, moj-cli `test/comp-statement.sh`.
-  Teste: `smoke-statement-langs.sh` (69) + `smoke-statement-chips.gjs.sh` (os chips VOLTAM ao idioma de partida — o clique lê o ativo do DOM, nunca do parâmetro inicial). Regra: **idioma sem tradução cai no PT** em toda ponta;
+  `smoke-treino-statement.js.sh`, moj-cli `test/comp-statement.sh`.
+  Teste: `smoke-statement-langs.sh` (69) + `smoke-statement-chips.js.sh` (os chips VOLTAM ao idioma de partida — o clique lê o ativo do DOM, nunca do parâmetro inicial). Regra: **idioma sem tradução cai no PT** em toda ponta;
   a CLI nunca adivinha idioma — só pede o que `statement_langs` listou.
 - **Rodadas do contest** (`lib/contest-rounds.sh` + `handlers/contest/{admin/rounds,rounds,round,
   admin/round-archive}.sh`): **aquecimento → prova oficial NO MESMO contest** (mesma URL, mesmo
@@ -1555,7 +1555,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   direto) e a rota pandoc guarda o ODT dela (`_doc_html2odt` = a metade pandoc, a MESMA do miolo); o do
   caderno traz a capa editável (Title/Subtitle/Center) + os enunciados. Templates (capa, info sheet) no
   editor do MOJ com aba por idioma; salvar o texto IGUAL ao padrão (ou só espaço) apaga a cópia do
-  contest. Testes: `render-docs.sh` (real), `smoke-contest-docs.sh`, `smoke-docs-tab.gjs.sh`. **O corpo TAMBÉM segue o idioma do documento** (2026-09-15, revoga o "PT/EN é só o
+  contest. Testes: `render-docs.sh` (real), `smoke-contest-docs.sh`, `smoke-docs-tab.js.sh`. **O corpo TAMBÉM segue o idioma do documento** (2026-09-15, revoga o "PT/EN é só o
   chrome"): `_doc_probs_l`/`_doc_stmt_file` pegam `enunciados/<skey>.<lang>.html|pdf` › tradução do
   banco › PT, o editorial lê `docs/solucao.<lang>.md` › `solucao.md`, o título vem de
   `titles[<lang>]` — idioma sem tradução CAI NO PT, nunca sai só a capa localizada.
@@ -1589,7 +1589,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   promoção de rodada (destacado) e ~15 min antes do início (judged `prestart_warm_sweep`, um `grep` p/ todos os
   confs, carimbo `var/.warm-prestart`; `AUTO_WARM_JUDGES=0` desliga e o `test/fixture.sh` o exporta — o processo
   destacado usaria o run/ real; teste `smoke-warm-auto.sh`); botão fixo também na Situação; teste `smoke-judge-warm.sh` + caso `central` do
-  `admin-inplace.gjs.sh`).
+  `admin-inplace.js.sh`).
 - **MÓDULOS DO CONTEST (`lib/modules.sh`, 2026-09-05)** — grupos de recursos que o admin LIGA por
   contest (`CONTEST_MODULES=a,b` no conf, `%q` escapa a vírgula ⇒ `mod_raw` tira as barras; ausente
   = nenhum). Catálogo ÚNICO `MODULES=(sedes maquinas rodadas documentos baloes coortes inscricoes
@@ -1666,7 +1666,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   warn em ICPC e com Java `public class` (o editor envia `solution.java`). ⚠ ARG_MAX: esqueletos somam centenas de
   KB — o export (`cc_modules_spec`/`cc_export_spec`) e o GET de template passaram a levar módulos/templates por
   ARQUIVO (`--slurpfile`/`ok_json_slurp`); seção nova grande em spec segue o mesmo caminho. Testes:
-  `smoke-esqueletos.sh` (36), `smoke-esqueletos.gjs.sh`. Doc: `MANUAL-ADMIN` §1½ (pt/en/es).
+  `smoke-esqueletos.sh` (36), `smoke-esqueletos.js.sh`. Doc: `MANUAL-ADMIN` §1½ (pt/en/es).
 - **FUSO (2026-08-06)**: a imagem é debian-slim **sem TZ** ⇒ o servidor rodava em UTC e TUDO que
   ele escrevia p/ humano saía 3 h adiantado (DM do convite, preflight, caderno, relatório). Hoje
   `lib/common.sh` faz `export TZ="$MOJ_TZ"` (default `America/Sao_Paulo`, em `etc/common.conf`) e
@@ -1680,7 +1680,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   `tzdata.zi`. `MOJ_ZONEINFO` (default `/usr/share/zoneinfo`) é a árvore que valida (o teste usa uma falsa).
   Na tela, as sugestões são `tzSuggestions()` (`settings-editor.js`): todos os fusos do navegador, o dele em
   1º — a lista fixa de 11 fusos do Brasil fez o organizador do Chile (TCP 2026) usar `America/Belem`. Testes:
-  `smoke-contest-tz.sh`, `smoke-settings-groups.gjs.sh`.
+  `smoke-contest-tz.sh`, `smoke-settings-groups.js.sh`.
 - `contests/<c>/conf` é *sourced* → criação/edição escreve com `printf %q`.
 - **Contest de DEMONSTRAÇÃO (`DEMO=1`) e o `/contest/admin/seed`** (2026-08-24): quem desenvolve
   cliente de placar (o **Animeitor**) precisava de uma prova acontecendo p/ ter dado — o juiz mock
@@ -1747,7 +1747,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   (um GET por sede não pode segurar o relógio dos outros contests). ⚠ Campo com regex/nome indo de jq p/ bash: **nunca
   `@tsv`** (ele escapa a barra invertida e o `\-` do login escapado virava `\\-` — a sede não casava ninguém e a
   conferência dizia "ok, 0 conferidas"): `@base64` por campo. Testes: `smoke-animeitor-verify.sh`,
-  `smoke-animeitor-key-verify.gjs.sh`. ⚠ URL de botão da nav NÃO leva `#hash` (o `navHref` cola `?c=` depois) — use query. Armadilhas pagas aqui: `for b in "$W"/b.*` não expande (os handlers rodam com `noglob` ⇒ `find`);
+  `smoke-animeitor-key-verify.js.sh`. ⚠ URL de botão da nav NÃO leva `#hash` (o `navHref` cola `?c=` depois) — use query. Armadilhas pagas aqui: `for b in "$W"/b.*` não expande (os handlers rodam com `noglob` ⇒ `find`);
   `awk 'NR==FNR{…}' vazio arquivo` casa o 2º arquivo inteiro (1º arquivo por `getline`); `> "$f.tmp.$BASHPID"` num
   pipeline expande no FILHO (resolver o nome ANTES). Mock ESTRITO `animeitor-mock.py`; servidor real só em evento
   de teste próprio, apagado no fim.
@@ -1779,7 +1779,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   `limit=5000` ⇒ sem reamostragem; fallback por máquina no 404; o leitor junta os DOIS leiautes de bruto e
   o `--reaggregate` do bruto antigo tem de dar o MESMO cache), cadência pelo `interval_s`, e a telemetria
   do agente novo (`health{…}` com `agent_new` de DENOMINADOR, `psi_*`, `model_tm`, `alert_kinds`) — tudo
-  SOMA+N e tudo OPCIONAL do coletor à tela (frota mista é o caso real; `smoke-mlinux-view.gjs.sh` prende
+  SOMA+N e tudo OPCIONAL do coletor à tela (frota mista é o caso real; `smoke-mlinux-view.js.sh` prende
   cache novo × antigo). Sedes da coleta = times do roster ∪ logins com o UA da imagem ∪ imagens listadas à
   mão (o roster do serviço pode estar VAZIO — estava, em todas, em 21/09). ⚠ Lição: **filtro que descarta
   o vazio esconde a falha** — "nenhuma sede casa" mascarava serviço mudo/URL errada; hoje sede sem resposta
@@ -1929,7 +1929,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   em rota que serve dado; (3) regra de desistência (≤15 min OU 0 AC; máx. 2; 3ª largada definitiva;
   0 AC no fim = descarte) mora em `vr_can_discard`/`vr_refresh`; (4) **duas implementações da regra
   ICPC** — `VR_FLAG_JQ` espelha o `counts` de `metrics_recompute` e `web/shared/virtual-board.js`
-  espelha `updatescore-icpc.sh`: mexeu numa, rode o **diferencial** `smoke-virtual-board.gjs.sh`
+  espelha `updatescore-icpc.sh`: mexeu numa, rode o **diferencial** `smoke-virtual-board.js.sh`
   (motor em t=∞ == `placar.txt`); (5) times do feed = as LINHAS do `placar.txt` público final (truque
   do webcast-gen: coorte/desclassificado/papel já filtrados); (6) rename de conta leva o snapshot
   (`vr_rename_login`, com `find` — a API roda `noglob`); (7) **os filtros do placar virtual SÃO os do
@@ -1948,7 +1948,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   (oráculo) e o rename reescreve as listas que citam o login antigo; (8) `reset` no painel do dono devolve
   a tentativa (estado posto de lado, não apagado). Rota nova do virtual ⇒ `vr_gate` na 1ª linha
   **e** uma linha na matriz `smoke-virtual-leak.sh`. Testes: `smoke-virtual{,-leak}.sh`,
-  `smoke-virtual-board.gjs.sh`. Fora do v1: times, OBI, rodadas arquivadas, `moj-comp --virtual`.
+  `smoke-virtual-board.js.sh`. Fora do v1: times, OBI, rodadas arquivadas, `moj-comp --virtual`.
 - **FONTE, REPORT e RESUMO de uma submissão = DONO ou JUIZ/ADMIN, sempre** (`submission/{source,log,summary}.sh`).
   A opção `SHOWCODE`/`show_code` ("mostrar o código das submissões a todos") foi **REMOVIDA em 2026-09-18**:
   abria, só pela API, fonte+report+resumo de TODO MUNDO a qualquer login do contest; ninguém soube dizer
@@ -1957,7 +1957,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   aceita-e-ignora a chave; spec de criação com `showcode` idem). Não reintroduza um "abrir soluções" sem
   um pedido explícito. ⚠ A tela **Regras** agrupa os campos do `settings-editor.js` por ÍNDICE: tirar um
   campo do MEIO desloca −1 todos os seguintes no `GROUPS` de `settings-tab.js` (guarda:
-  `smoke-settings-groups.gjs.sh` monta o editor e confere seção por seção). Teste:
+  `smoke-settings-groups.js.sh` monta o editor e confere seção por seção). Teste:
   `smoke-submission-access.sh` (parte do conf LEGADO com `SHOWCODE=1`).
   **O ASSISTENTE DE CRIAÇÃO LEVA TODO CAMPO DO PASSO 5** (16/11/2026; relato de um professor, lista `ta-fac-t4-202602`): o
   passo Opções é o MESMO `settings-editor.js`, mas o `buildSpec` (`web/treino/criar/criar.js`) escolhe campo a campo o
@@ -1967,7 +1967,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   `balloon_style`/`review_judges` (o export/template os levam; o template também passou a guardar o `judges`). Campo
   novo no editor ⇒ entra em CINCO lugares: `buildSpec` e `applyExport`/`applyTemplate` (web) e, em
   `lib/contest-create.sh`, a validação do `cc_create`, o `cc_settings_conf_lines`, as variáveis + o jq do export
-  (`cc_export`) e o `pick` do `cc_tpl_relativize`. O `smoke-wizard-spec.gjs.sh` monta o editor de verdade e FALHA com
+  (`cc_export`) e o `pick` do `cc_tpl_relativize`. O `smoke-wizard-spec.js.sh` monta o editor de verdade e FALHA com
   chave do `getValue()` sem caso; o lado do servidor está no `smoke-contest-create.sh`/`smoke-contest-templates.sh`.
 - **`ALLOWLATEUSER`/`allow_late` ("Permitir auto-cadastro de novos usuários (late users)") REMOVIDA em
   2026-09-28**, mesmo molde: era o `adduser` do bot do MOJ antigo (`mojinho.sh`, gitignorado — só o ramo
@@ -1975,7 +1975,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   aceitam e ignoram a chave; a linha do conf sai no primeiro save. Quem entra num contest compartilhado
   é decidido pela INSCRIÇÃO (módulo `inscricoes`), não por ela.
 - **SEDE (time → sede) = UMA regra** (28/09/2026): `server/api/v1/lib/regions.sh` (jq + gawk) e o gêmeo
-  `web/shared/regions-match.js` — mudou um, muda o outro no MESMO commit; `smoke-regions-match.gjs.sh`
+  `web/shared/regions-match.js` — mudou um, muda o outro no MESMO commit; `smoke-regions-match.js.sh`
   compara os dois (rode com `MOJ_REGIONS_EXTRA=<dir>` apontando árvores reais de produção, que NÃO vão
   para o repo). Gravada vence (órfã vira sede sintética), senão a regex mais FUNDA (pai perdia para a
   folha: o gate de UA dava "Brasil" p/ teamsp01), pai = soma dos filhos (exceto recorte→nó comum), nó
@@ -1992,7 +1992,7 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   (`teams_idx.rs`), Nutella, classificação, Animeitor e capa do caderno. F3c: relatório (`RTREE` com `i` + `RMEM`,
   sem regex no HTML). F4: placar ao vivo/virtual (`score-filters.js` › `regionOptions` com `_mem` + memo),
   prévia de escopo das Tarefas, listas de sede de Times/Máquinas/semear (a árvore inteira, não só o topo).
-  F5: painel de sedes em 3 MODOS (`sites-tab.js` + modelo puro `sites-model.js`; gjs `smoke-sites-model`/
+  F5: painel de sedes em 3 MODOS (`sites-tab.js` + modelo puro `sites-model.js`; node `smoke-sites-model`/
   `smoke-sites-tab`): a árvore é a verdade, modo = vista; `rule` no nó é SÓ p/ a interface (descartado se não
   gera mais a regex exata); prévia = rgAssign sobre `?map=1` + pendências; renomear leva os times GRAVADOS
   (delta visível antes de salvar) e, pelo `renames` do POST, as REFERÊNCIAS pelo nome (`region:` do staff-filters,
@@ -2102,7 +2102,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   `web/shared/statement-samples.js`, que também põe o botão **Copiar** em cada `h3+pre` dos
   `.moj-exemplo` — decorador idempotente chamado após cada `innerHTML` do enunciado) e o
   `moj-comp samples`/`fetch`. Testes: `smoke-statement-langs.sh` (campo + rota + hidden),
-  `smoke-contest-statement.sh` (gates), `smoke-statement-samples.gjs.sh` (decorador + zip validado pelo python).
+  `smoke-contest-statement.sh` (gates), `smoke-statement-samples.js.sh` (decorador + zip validado pelo python).
 - **`/contest/problems` tem CACHE POR VARIANTE** (2026-08-20): a rota monta o mesmo payload p/ todo
   time (~79 processos com 12 problemas) e 2000 deles a pedem no segundo em que a prova abre. O
   cache é `var/problems-cache.<author|noauthor>.json`, e a **variante é regra de segurança**: o
@@ -2192,7 +2192,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   Contest existente: item **`prob_names`** da Central + `apply_titles` (`cc_title_fixes`: só nome IGUAL a um
   título do banco em outro idioma, havendo o do idioma da prova; o nome salvo pelo `rename` vai p/
   `var/problem-names-chosen.json` e não volta a ser acusado). CLI: `problems titles`/`apply-titles`. Testes:
-  `smoke-problem-title-lang.sh`, `smoke-problem-titles.gjs.sh`, `smoke-contest-problem-title.sh` e a seção
+  `smoke-problem-title-lang.sh`, `smoke-problem-titles.js.sh`, `smoke-contest-problem-title.sh` e a seção
   "sem name" do `smoke-contest-create.sh`.
 - **CARIMBO DO CHECKSUM FRESCO (`tl_fresh_*`, `lib/tl-store.sh`, 2026-09-18)** — o `tl_checksum` do índice de
   donos só se refaz em background (30 min + a varredura); entre "editei + recalibrei" e o índice alcançar,
@@ -2257,7 +2257,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   devolve `being_calibrated`+`calibrating[]` e é com ISSO que o editor espera a calibração terminar,
   nunca com o relógio — ele desistia em 80 s e uma calibração leva 3 a 7 min, então o aviso sumia, o
   polling parava p/ sempre e o autor clicava de novo achando que não pegou (relatos do José Leite e do
-  Arthur Botelho, 21/09/2026; `smoke-calib-poll.gjs.sh` tranca as invariantes da tela: sem âncora de
+  Arthur Botelho, 21/09/2026; `smoke-calib-poll.js.sh` tranca as invariantes da tela: sem âncora de
   relógio, erro de rede não apaga os cartões, poll serializado, re-arme no `visibilitychange`). A
   calibração DIRIGIDA aparece pelo **marcador** que a entrega do comando deixa em
   `run/updates/inprogress/<host>/cmd-*.json` — o comando some do diretório ao ser entregue e sem ele o
@@ -2338,7 +2338,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   `#revConflict` com Recarregar / Salvar por cima → `force:true`; `ApiError.data` traz o `error`
   inteiro) e `moj-cli` (`push`/`upload` + `--overwrite`, `moj pull`). Testes: `smoke-problem-rev.sh`
   (inclui a corrida de dois edits com o mesmo `base_rev`: um 200, um 409) e
-  `smoke-editor-conflict.gjs.sh`; ponta a ponta: `moj-cli/test/pull-push.sh`.
+  `smoke-editor-conflict.js.sh`; ponta a ponta: `moj-cli/test/pull-push.sh`.
 - **Histórico git por problema** (`/problems/history` lista/diff, `/problems/download?sha=` versão
   antiga via `git archive`, `/problems/restore` = **commit NOVO por cima** — história nunca é
   reescrita e o `.moj-meta.json` é PRESERVADO no restore, senão um meta antigo republicaria prova
@@ -2384,7 +2384,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   em que o aluno escreve o programa inteiro. O `mojtools/gen-problem-json.sh` a serve como `function_langs` (ids
   canônicos) e o editor do aluno abre VAZIO nessas linguagens: treino (`problema.js`) e o contest com o módulo
   `esqueletos`, pelas funções puras de `web/shared/editor-skeleton.js` (fonte única da regra; teste
-  `smoke-esqueletos.gjs.sh`). O `/contest/problems` a repassa do json servível, como o `has_samples` (a rota não abre o
+  `smoke-esqueletos.js.sh`). O `/contest/problems` a repassa do json servível, como o `has_samples` (a rota não abre o
   pacote). Quem grava: `moj fn`/`install-fn.sh`, o template "Submissão de função" do editor web (`function:true` no
   `template.json`, repassado pelo `/problems/script-templates`) e o campo da aba Limites (`cf_fnlangs`). O validador
   reprova linguagem sem driver (`conf_function_sane`); a heurística `mojtools/fn/driver-langs.sh` só avisa e alimenta a
@@ -2451,22 +2451,22 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
 - Editar e recarregar vale na hora (sem bundler). Validar: `node --check web/**/<arquivo>.js`.
 - Editor de problema: `web/problemas/editar.{html,js}` (abas; chama `/problems/*`).
   **🧪 testar no juiz** (2026-09-24): sub-aba de Soluções & Correção = o `moj testrun` na web — módulo
-  `web/problemas/testrun.js` (`makeTestRun(ctx)`; API injetada por `ctx`, testável no gjs:
-  `smoke-testrun-panel.gjs.sh`), painel `#trunPanel` fora do `#solsWrap` como o `#scrPanel`; arquivo
+  `web/problemas/testrun.js` (`makeTestRun(ctx)`; API injetada por `ctx`, testável no node:
+  `smoke-testrun-panel.js.sh`), painel `#trunPanel` fora do `#solsWrap` como o `#scrPanel`; arquivo
   escolhido e não editado vai com os BYTES (`fileToBase64`), colado vai como texto; lista de runs por
   problema no `localStorage` (`moj_testruns_<id>`), cartões EM LUGAR, poll serializado; o 🧪 de cada
   solução testa a versão do editor sem salvar. `testsTable` (tabela `soltests`) é a fonte única da tabela
   de testes — o `solsBlock` da calibração usa a mesma. **Editorial por idioma**: a barra da aba Resolução
   tem os chips "+ EN/+ ES" (`renderEdLangBar` → `addTransLang`) sem exigir enunciado traduzido — o
   servidor grava só `docs/solucao.<l>.md`; "✕ remover o editorial em X" zera só o editorial
-  (`smoke-editorial-langs.gjs.sh`).
+  (`smoke-editorial-langs.js.sh`).
 - **Aba Limites do editor = TRI-ESTADO (24/09/2026)**: `CF_YN = [[id, chave, default]]` — chave AUSENTE
   no conf = o default do juiz (`ALLOWPARALLELTEST`/`TLERERUN` ausentes = ligados; `STOPWHEN_*`/`SAMENUMA`
   ausentes = desligados); o checkbox mostra o EFETIVO e salvar só escreve a chave quando difere do default
   ou já existia. Antes um `ALLOWPARALLELTEST` ausente aparecia desmarcado e qualquer clique gravava todos
   os checkboxes como `=y/=n`. Linha com o MESMO valor (aspas à parte) fica byte a byte (`confUpsert`, 08/12/2026:
   `.05+1` virava `".05+1"` — outro tl-checksum, recalibração a cada Salvar sem ter mexido). Card **🧩 Problemas paralelos** (`CPUNEEDED`, `SAMENUMA`). Teste:
-  `smoke-limits-tab.gjs.sh`. **Máquinas** (treino/admin): linha da política global de testes em paralelo
+  `smoke-limits-tab.js.sh`. **Máquinas** (treino/admin): linha da política global de testes em paralelo
   (`host:"*"`), `P≤` = `parallel_max` por juiz, largura/SMT/nó/hold na célula de slots.
 - **i18n pt/en/es (mecanismo ÚNICO, `shared/i18n.js`; doc + GLOSSÁRIO do espanhol em
   `docs/I18N.md`)**: `T('texto pt','text en','texto es')` é o jeito canônico de escrever QUALQUER
@@ -2480,7 +2480,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   (`es-*` ⇒ es, outro não-pt ⇒ en). Os botões PT · EN · ES são **`shared/lang-toggle.js`** (fonte única): no
   `site-header.js` recarregam a página; nos **tutoriais de papel** (`contest/ajuda/_tutorial.js`) trocam EM
   LUGAR (o `i18n-dom.js` é reversível) — e o `?lang=` da URL acompanha o clique, senão um reload com
-  `?lang=en` na barra desfaria o PT escolhido (teste `smoke-lang-toggle.gjs.sh`). Dentro do contest o
+  `?lang=en` na barra desfaria o PT escolhido (teste `smoke-lang-toggle.js.sh`). Dentro do contest o
   `LOCALE` fixa o idioma e não há seletor. O **`?lang=`** (2026-08-24) é para o link que alguém
   MANDA — e-mail de convocação p/ sede de fora, tutorial passado adiante: sem ele quem escreve o
   e-mail não tem como garantir a versão que o destinatário vai abrir. Ele **grava** (senão o
@@ -2498,7 +2498,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   do editor manda SÓ o editor. A resposta do `/submit` (`epoch/lang`) vira linha OTIMISTA em
   `makeSubmissionsTable().addPending` + `load({fresh:true})` (parâmetro anti-microcache); a janela ⧉ avisa a
   principal por `BroadcastChannel` (`submitChannel`). Tabela/histórico com pendente re-armam o poll quando o GET
-  falha (morria calado). Testes: `smoke-submit-ux.gjs.sh`, `smoke-contest-submit.gjs.sh` (fatia o
+  falha (morria calado). Testes: `smoke-submit-ux.js.sh`, `smoke-contest-submit.js.sh` (fatia o
   `renderSubmitInline` REAL do contest.js — mudou a assinatura dele, ajuste o teste).
 - **AUTO-REFRESH É EM LUGAR — a página NUNCA pode parecer que recarregou** (regra do Ribas,
   2026-09-02; já tinha acontecido antes e voltou no painel Sessões & anomalias, que fechava os
@@ -2511,7 +2511,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   `status-tab.js` (esqueleto + `swapIf` por seção), `anomalies-tab.js` (`sig()` sem `computed_at`),
   `tasks.js` (ADIA o re-render enquanto um textarea está sujo/focado), `mlinux-tab.js` (na coleta só
   a caixa da coleta troca), `central-tab.js` (só "Ao vivo" se refaz). O `review-board.js` (12 s)
-  ainda refaz o DOM — pendente. **Teste**: `server/test/admin-inplace.gjs.sh` (FakeNode + dom.js +
+  ainda refaz o DOM — pendente. **Teste**: `server/test/admin-inplace.js.sh` (FakeNode + dom.js +
   admin-ui.js + o painel sem imports; `load()` 2× com o mesmo dado mantém a identidade dos nós,
   `<details>` aberto e o texto digitado) — painel novo com timer ganha um caso lá.
 - **CONTAGEM DE PROVA CONTA PELO RELÓGIO DO SERVIDOR** (`web/shared/server-clock.js`, 18/10/2026; relato do Daniel Saad na
@@ -2519,7 +2519,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   do computador). Toda resposta da API passa pelo `timedFetch` do `api.js`, que lê o cabeçalho `Date` e alimenta a
   estimativa servidor − navegador (mediana das últimas 15; sem requisição a mais). Comparar com horário que veio da API
   (início, fim, freeze, idade de tarefa/voto) = **`serverNow()`/`serverNowMs()`**, NUNCA `Date.now()` — que fica só p/
-  intervalo local e cache-buster. Guarda: `smoke-server-clock.gjs.sh` (3 máquinas com relógios diferentes mostram o mesmo
+  intervalo local e cache-buster. Guarda: `smoke-server-clock.js.sh` (3 máquinas com relógios diferentes mostram o mesmo
   tempo; grep em `web/contest/`). A participação virtual tem o seu (`m.now`) e o `moj-comp` mede o desvio no login.
 - **Toda tela/string nova NASCE nos TRÊS idiomas** (`T('pt','en','es')` no JS, `data-en` + `data-es` no
   HTML; espanhol latino-americano neutro, glossário em `docs/I18N.md`) — deixar só em PT é **bug**, igual
@@ -2544,7 +2544,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   não o da interface (o `lang` do documento não governa o `Intl`), e um contest em espanhol aberto
   num navegador em inglês mostrava data americana.
 - **Painel de admin do contest = SHELL + nav por MÓDULOS + painéis.** `web/contest/admin/admin.js`
-  só renderiza; a navegação vive em **`nav.js`** (puro, testável em gjs): `GROUPS()` (4 grupos
+  só renderiza; a navegação vive em **`nav.js`** (puro, testável em node): `GROUPS()` (4 grupos
   comuns `central|prova|pessoas|operacao` + os de EVENTO `evento|maquinas`, que só aparecem com
   módulo ligado, depois de `span.groupbar-sep`), `PANEL_MODULE` (painel → módulo que o liga; ids de
   painel são ÚNICOS no painel inteiro), `ALIAS` com TODOS os hashes antigos — 1ª geração (13 abas)
@@ -2570,6 +2570,9 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
 
 ## Testar / rodar
 
+- **Interface fora do navegador = `server/test/*.js.sh`** (58): recortam o código REAL do `web/`, põem DOM/API falsos na frente
+  e rodam no node pelo `server/test/js-run` (script clássico, `print(...)`; `process.exit(1)` na falha; quem imprime `ok:`/`FAIL:`
+  tem de fechar com `RESULT: …`, senão reprova: promessa pendurada sai calada). Sem node eles PULAM com rc 0: olhe a saída.
 - `bash -n server/**/<arquivo>.sh`; `node --check web/**/<arquivo>.js`.
 - Round-trip de pacote: `source server/api/v1/lib/problems.sh` e exercite
   `apply_problem_fields`/`read_problem_source` num diretório de scratch (defina `RUNDIR`,
@@ -2663,7 +2666,7 @@ mexa na outra. O índice separa as coleções por `\u001f` (nome é texto livre:
   nascimento entra na trilha (`via=criação`). A banda muda só p/ os envios seguintes. Clientes: bloco no FIM do
   `settings-editor.js` (índices 35–37 no GROUPS; vai no `getValue()` só quando MUDA), coluna no painel do treino,
   `moj-contest settings set priority=…` e `moj-contest priority <cid> <p>`. Testes: `smoke-contest-priority.sh`,
-  `smoke-settings-groups.gjs.sh`, `moj-cli/test/contest-priority.sh`.
+  `smoke-settings-groups.js.sh`, `moj-cli/test/contest-priority.sh`.
 - **NOME DE ARQUIVO DO ALUNO É ENTRADA HOSTIL, e ele viaja até um `/bin/sh`.** O `filename` do
   `/submit` vai no job, o agente do juiz materializa a fonte **preservando o nome**, o
   `build-and-test.sh` a copia p/ dentro da jaula e o `mojtools/lang/*/compile.sh` monta um

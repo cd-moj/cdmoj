@@ -1,6 +1,6 @@
 #!/bin/bash
 # smoke-regions-lib.sh — lib/regions.sh como os consumidores vão usá-la (o casamento em si é o
-# smoke-regions-match.gjs.sh, que compara com o gêmeo JS). Afirma:
+# smoke-regions-match.js.sh, que compara com o gêmeo JS). Afirma:
 #   • 2000 contas × 60 nós: mapa em < 2 s (o jq recompilava a regex por login: 1,4 s só p/ um consumidor);
 #   • população = os DIRS (participante compartilhado sem account.json entra), sem contas de papel e sem
 #     .removed-users;

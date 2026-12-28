@@ -22,7 +22,7 @@ export function makeSettingsTab(CONTEST, opts = {}) {
   // rótulo + índices dos filhos do editor (modo admin) + começa aberta?
   // (2026-09-18: a caixa "mostrar o código a todos" — antigo índice 6 — foi REMOVIDA; tudo acima dele desceu 1)
   // (2026-09-28: a caixa "auto-cadastro (late users)" — antigo índice 5 — foi REMOVIDA; idem, desceu 1.
-  //  smoke-settings-groups.gjs.sh confere que cada campo cai na seção certa e nenhum sobra)
+  //  smoke-settings-groups.js.sh confere que cada campo cai na seção certa e nenhum sobra)
   const GROUPS = () => [
     // 26,27,28 = o bloco do FUSO da prova, acrescentado no fim do editor (ver a nota lá:
     // campo novo entra no fim justamente para não deslocar estes índices)

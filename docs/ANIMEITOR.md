@@ -288,7 +288,7 @@ chega ao `.cstaff`/`.staff` assim (decisões do Ribas, 21/09/2026):
   publicação idempotente SEM `PUT` e com os salts preservados, evento alheio intocado, delta de runs
   com id estável, relógio negativo/teto, alimentador (`--once`: relógio, só-o-que-mudou, time tardio,
   serviço fora do ar, instância única, conferência em curso não segura a trava da passada seguinte, desliga em 24 h), rodada nova = evento novo, links, reveleitor nas sedes (antes/depois da liberação, region:, escopo por regex, sem sede, sede renomeada, recolher, botão na barra), reset. `smoke-animeitor.sh` prende
-  a paridade do pacote BOCA e o mapa de ids. `admin-inplace.gjs.sh`: o estado ao vivo atualiza EM
+  a paridade do pacote BOCA e o mapa de ids. `admin-inplace.js.sh`: o estado ao vivo atualiza EM
   LUGAR sem reconstruir a tabela em edição.
 - `server/test/smoke-animeitor-verify.sh` (56): chave do MOJ (padrão invisível, própria vence, apagar volta, nunca
   vai a outra URL), registro de posse (`event_taken` sem request, `adopt_forbidden`, própria pode, reset libera),
@@ -296,7 +296,7 @@ chega ao `.cstaff`/`.staff` assim (decisões do Ribas, 21/09/2026):
   segue, reset ⇒ prefixo, 422 acima de 64, `feeding` pelo nome efetivo sem meia troca, `event_prefix_required`),
   conferência (antes do início, ok, perdida/diferente/a mais/removida reparadas e 2ª conferência ok, mesmo regex =
   1 consulta, final × pendente, `final_at` estável, reveleitor da sede, alimentador destacado, nada secreto em disco).
-  `smoke-animeitor-key-verify.gjs.sh`: a mesa (chave do MOJ × própria × URL fora do padrão, estado da conferência,
+  `smoke-animeitor-key-verify.js.sh`: a mesa (chave do MOJ × própria × URL fora do padrão, estado da conferência,
   aviso do prefixo, "conferir agora", conferência antes de liberar) e o selo da sede. `smoke-preflight.sh`: o item `telao`.
 - Servidor real: só num evento de teste próprio, apagado no fim. **Nunca** tocar evento alheio.
 

@@ -6,7 +6,7 @@
 // A verdade é a ÁRVORE (sites-model.js); os modos são vistas dela e um modo só abre se a árvore couber
 // (senão o botão diz por quê). A PRÉVIA roda aqui mesmo, com o gêmeo JS da regra única de sedes
 // (web/shared/regions-match.js › rgAssign) sobre o mapa do servidor (GET /contest/admin/regions?map=1) +
-// as atribuições pendentes — é o MESMO resultado que o servidor calcula (smoke-regions-match.gjs.sh).
+// as atribuições pendentes — é o MESMO resultado que o servidor calcula (smoke-regions-match.js.sh).
 // Salvar = UM POST /contest/admin/regions {tree, assign, mode, expect_sig}: 409 se outra aba/CLI mudou.
 // Países e escolas (teams-meta) e a ⏱ prorrogação por sede seguem aqui embaixo, como antes.
 import { el } from '/shared/ui.js';

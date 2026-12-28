@@ -1,6 +1,6 @@
 // shared/editor-skeleton.js — o ESQUELETO de código que o editor do aluno mostra ao abrir e ao trocar de
 // linguagem. Funções PURAS (sem DOM): treino (web/treino/problema/problema.js) e contest (web/contest/
-// contest.js, módulo `esqueletos`) decidem com elas, e o smoke-esqueletos.gjs.sh as exercita.
+// contest.js, módulo `esqueletos`) decidem com elas, e o smoke-esqueletos.js.sh as exercita.
 // Desenho original de Alex Orozco (IFSul, issue #40); aqui ganhou o esqueleto POR CONTEST.
 //
 // cfg = { templates: {<lang>: '<código>'}, off: ['<lang>'], functionLangs: ['<lang>'] }

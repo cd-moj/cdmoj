@@ -3,7 +3,7 @@
 # Até aqui ~30 consumidores casavam time→sede cada um do seu jeito (4 famílias de regra, 3 dialetos de
 # regex, maiúsculas às vezes sim, às vezes não; o gate de UA/materialize davam "Brasil" p/ teamsp01 —
 # o pai casava antes da folha). Esta lib é a regra; o gêmeo em JS é web/shared/regions-match.js e o
-# smoke-regions-match.gjs.sh roda os DOIS sobre as mesmas árvores (as reais de produção inclusive) e
+# smoke-regions-match.js.sh roda os DOIS sobre as mesmas árvores (as reais de produção inclusive) e
 # exige saída idêntica. Mudou a regra aqui? Mude lá no mesmo commit.
 #
 # A ÁRVORE: regions.json = lista de nós {name, regex?, subregions?, view?}. Achatada em PRÉ-ORDEM; a

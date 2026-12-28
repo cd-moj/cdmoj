@@ -2,7 +2,7 @@
 # smoke-name-colon.sh — NOME com ':' (time, escola): todo caminho que grava troca ':' por '∶' (U+2236, igual na
 # tela) e avisa; senha/email seguem sem ':'. Relato do TCP 2026 (04/10/2026): `localhost:6767` era recusado no
 # lote (pulado sem dizer por quê), perdia o ':' no editor de Times e no placar; `HelloWorld"(print)"` perdia as
-# aspas no CSV (web — smoke-users-batch.gjs.sh). O placar e o relatório são TXT separados por ':' — é por isso.
+# aspas no CSV (web — smoke-users-batch.js.sh). O placar e o relatório são TXT separados por ':' — é por isso.
 # Roda também em locale POSIX (como a imagem de produção): `LANG= LC_ALL= bash smoke-name-colon.sh`.
 set -u
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; ROUTER="$ROOT/api/v1/router.sh"

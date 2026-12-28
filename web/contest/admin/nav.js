@@ -1,6 +1,6 @@
 // contest/admin/nav.js — a NAVEGAÇÃO do painel de admin, PURA (sem DOM, sem importar painel):
 // grupos × painéis, qual MÓDULO cada painel exige, o ALIAS de todo hash antigo e a resolução de um
-// hash contra os módulos ligados. É o que o admin.js renderiza e o que os testes (gjs /
+// hash contra os módulos ligados. É o que o admin.js renderiza e o que os testes (node /
 // smoke-admin-nav.sh) verificam — rótulo, ordem e alias vivem aqui e só aqui.
 //
 // Regras:

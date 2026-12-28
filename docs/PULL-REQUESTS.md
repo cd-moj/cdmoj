@@ -94,7 +94,8 @@ Quem **envia** um PR: veja [Para quem contribui](#para-quem-contribui) no fim.
     - ⚠ o worktree não tem o `../mojtools` irmão: exporte `MOJTOOLS_DIR=<workspace>/mojtools`;
   - `bash server/test/jq-portability.sh server` nos dois jq;
   - `node --check` numa cópia `.mjs` de cada `.js` mudado (sem a cópia, o erro de ESM passa em falso);
-  - os `*.gjs.sh`.
+  - os `*.js.sh` (a interface fora do navegador, com DOM e API falsos; só precisam do node: quem roda o JS é o
+    `server/test/js-run`). Sem node no PATH eles se dizem pulados e saem com 0: confira que RODARAM.
 - **Interface se confere no navegador.**
   - Uma ponte HTTP→CGI local roda o `router.sh`, com `CONTESTSDIR` de fixture: master (antes) ×
     integração (depois), Firefox headless com perfil novo.
@@ -129,7 +130,7 @@ Um PR entra mais rápido quando:
   [I18N.md](I18N.md).
 - **Atualiza a doc no mesmo commit** quando muda rota, campo, formato ou fluxo: [API.md](API.md) e
   `web/api/openapi.json`, [PACOTE.md](PACOTE.md), [OVERVIEW.md](OVERVIEW.md), [FLOW.md](FLOW.md).
-- **Traz teste**: um `server/test/smoke-*.sh`, ou um `*.gjs.sh` para lógica de interface. O teste falha
+- **Traz teste**: um `server/test/smoke-*.sh`, ou um `*.js.sh` para lógica de interface. O teste falha
   sem a mudança e passa com ela.
 - **Não reescreve regra de acesso.** Reusa o predicado que já existe (`owners_visible`,
   `problems_denied_for`).

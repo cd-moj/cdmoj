@@ -14,7 +14,7 @@
 export const TAB_INDENT = '    ';
 
 // tabEdit(doc, from, to, shift, mode) -> {from, to, insert, selFrom, selTo} — UMA troca de [from,to)
-// por `insert` e a seleção depois dela. Pura (server/test/smoke-editor-tab.gjs.sh).
+// por `insert` e a seleção depois dela. Pura (server/test/smoke-editor-tab.js.sh).
 export function tabEdit(doc, from, to, shift, mode = 'indent') {
   const unit = mode === 'literal' ? '\t' : TAB_INDENT;
   if (from > to) [from, to] = [to, from];

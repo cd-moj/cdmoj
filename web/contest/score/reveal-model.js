@@ -1,6 +1,6 @@
 // contest/score/reveal-model.js — a CERIMÔNIA DE REVELAÇÃO como máquina de estados PURA (sem DOM; 15/12/2026).
 // A tela (reveal.js) só desenha e marca o tempo de cada evento; a ordem, as posições e o que cada passo abre moram
-// aqui, testados no gjs (server/test/smoke-reveal-model.gjs.sh).
+// aqui, testados no node (server/test/smoke-reveal-model.js.sh).
 //
 // VERDADE = o par congelado × completo do /contest/score. O que a rota /contest/reveal-runs acrescenta é só QUANTOS
 // passos a célula tem: `pre` (tentativas que contam antes do freeze) e `post` (os envios depois dele, N/Y, parando no

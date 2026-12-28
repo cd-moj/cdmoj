@@ -3,8 +3,8 @@
 // server/api/v1/handlers/problems/issues.sh (GET lista, POST open|comment|close|reopen); quem vê a aba é
 // quem edita o problema — o servidor corta o resto com 404.
 //
-// O módulo não conhece o editor: recebe tudo por `ctx` (testável no gjs com API falsa —
-// server/test/smoke-issues-panel.gjs.sh). Regras:
+// O módulo não conhece o editor: recebe tudo por `ctx` (testável no node com API falsa —
+// server/test/smoke-issues-panel.js.sh). Regras:
 //   · texto do usuário é TEXTO (textContent + pre-wrap), nunca HTML — título e corpo vêm de qualquer
 //     membro da org;
 //   · recarregar a lista preserva o que estava aberto (<details> por número) e o que estava sendo

@@ -220,7 +220,7 @@ values, mudou com o usuário interagindo ⇒ adia p/ o próximo ciclo (`renderFi
 `#scoreStale` e tenta de novo com espera crescente (10–20, 20–40, teto 30–60 s); antes o placar virava "Falha ao
 carregar" e o poll parava até o F5. O disparo do início da prova sai com dispersão de até 1,5 s, e a peça do boot que
 falhou (`/contest/teams`, regiões, balões…) é pedida de novo no próximo poll bem-sucedido. Teste:
-`smoke-score-poll.gjs.sh`.
+`smoke-score-poll.js.sh`.
 
 ### Balão × visibilidade (a célula "resolveu")
 
@@ -335,7 +335,7 @@ inteiro e sem quebra; no celular a ★ some e a informação fica no `title`.
 
 Até 28/09/2026 uns 30 consumidores do `regions.json` casavam time→sede cada um do seu jeito (4 famílias
 de regra, 3 dialetos de regex, maiúsculas às vezes). A regra agora é uma só, com dois corpos — bash
-(jq + gawk) e JS — que o `smoke-regions-match.gjs.sh` compara sobre as mesmas árvores (as reais da
+(jq + gawk) e JS — que o `smoke-regions-match.js.sh` compara sobre as mesmas árvores (as reais da
 Maratona inclusive, com `MOJ_REGIONS_EXTRA`) exigindo saída idêntica:
 
 - **Árvore** achatada em pré-ordem; nó identificado pelo **índice** (nomes se repetem). Nó com
@@ -365,7 +365,7 @@ CLASSIFICAÇÃO: zero diferença na LATAM), Animeitor (times de cada nó; o Gera
 do caderno. F3c: o relatório offline embute a árvore com o índice de cada nó (`RTREE`, sem regex) e
 `RMEM` (login → nós, calculado no servidor); placar, runs, staff e a análise da estatística filtram por eles.
 F4 (28/09): o placar ao vivo, a participação virtual, a prévia de escopo das Tarefas e as listas de
-sede (Times, Máquinas, semear escopo) usam a mesma regra (`smoke-score-regions.gjs.sh`). F5 (28/09): o painel
+sede (Times, Máquinas, semear escopo) usam a mesma regra (`smoke-score-regions.js.sh`). F5 (28/09): o painel
 **Evento › Sedes & escolas** em três modos — Simples (lista + "começa com" + atribuir colando), Intermediário
 (grupos › sedes, regras começa/contém/termina/lista) e Avançado (a árvore) —, vistas da MESMA árvore
 (`web/contest/admin/sites-model.js`, modo que não cabe fica desabilitado com o motivo; a regex é a verdade e o
@@ -449,8 +449,8 @@ Em 28/09/2026, sobre os dados de produção (LATAM, mdp-teste e esquenta): **zer
   filtro, busca, ordenação, anônimo e a caixa redesenham direto e matam a sequência em curso; não anima no 1º render,
   com a aba oculta, com `prefers-reduced-motion`, nem quando muda a coorte/modo/problemas. "Desabilitar animação"
   (`moj_score_noanim_<contest>` no localStorage) vale em TODOS os modos. CSS no `ui.css` (bloco "MOVIMENTO DO
-  PLACAR", tudo `mo-*`: o ui.css vai inlinado no relatório, que não tem as classes). Testes: `smoke-score-steps.gjs.sh`
-  (o planejador) e os do placar (`smoke-score-poll.gjs.sh` etc.); o movimento em si foi conferido no Chrome e no Firefox.
+  PLACAR", tudo `mo-*`: o ui.css vai inlinado no relatório, que não tem as classes). Testes: `smoke-score-steps.js.sh`
+  (o planejador) e os do placar (`smoke-score-poll.js.sh` etc.); o movimento em si foi conferido no Chrome e no Firefox.
 - **Cerimônia de revelação (`reveal.html`, 15/12/2026; mesmo protótipo aprovado)**: visual de TELÃO (escuro, fontes do
   sistema) e o MESMO movimento do placar ao vivo (`score-motion.js`, agora com a opção `view`: a caixa com rolagem da
   cerimônia no lugar da janela). Revela de baixo para cima, **um envio por Espaço**: o 1º Espaço destaca a célula
@@ -471,7 +471,7 @@ Em 28/09/2026, sobre os dados de produção (LATAM, mdp-teste e esquenta): **zer
   completo), e a célula cuja sequência não fecha com as duas visões (ou com `?`, ou sem a rota) abre num passo só, como
   antes. Nos passos a tabela não é refeita: muda a célula, a linha que sobe e a coluna # (cerimônia inteira com 600
   times no Chrome: as tarefas longas, acima de 50 ms, caíram de 1.454, mediana 152 ms, para 8). Célula resolvida nas
-  duas visões que difere só pela ★ (a estrela depende da visão) não é passo: vale o completo desde o início. Testes: `smoke-reveal-model.gjs.sh` (ordem e posições finais = completo, uma foto por time, convidado sem
+  duas visões que difere só pela ★ (a estrela depende da visão) não é passo: vale o completo desde o início. Testes: `smoke-reveal-model.js.sh` (ordem e posições finais = completo, uma foto por time, convidado sem
   posição, contagem pelo congelado, passo único, ★), `smoke-reveal-runs.sh` (a rota: mesma decisão do placar papel a
   papel, regras da sequência, recortes, > 128 KiB, e PONTA A PONTA: os placares do `build.sh` + a rota pelo modelo, sem
   nenhuma célula cair no passo único, também com `PENALTY_VERDICTS` próprio); a tela foi conferida no Chrome e no Firefox (14 e 600 times).
@@ -495,8 +495,8 @@ Em 28/09/2026, sobre os dados de produção (LATAM, mdp-teste e esquenta): **zer
   o placar do servidor) —, no modo ICPC, na classificação oficial (padrão, `geral`, `oficial`; placar paralelo de coorte não),
   nunca para o `.diretor`; com filtro, a medalha segue a posição oficial (o title diz qual). A regra de quem leva é UMA
   função, `medalOf` (`reveal-model.js`), usada pelas duas telas. Fora: o relatório offline. Testes: `smoke-medals.sh`
-  (a rota: Geral cru, `final`, sede do chefe, escrita, validação, audit), `smoke-reveal-model.gjs.sh` (empate, convidado,
-  a medalha fica, números do início), `smoke-score-medals.gjs.sh` (quando o placar ao vivo mostra); as telas foram
+  (a rota: Geral cru, `final`, sede do chefe, escrita, validação, audit), `smoke-reveal-model.js.sh` (empate, convidado,
+  a medalha fica, números do início), `smoke-score-medals.js.sh` (quando o placar ao vivo mostra); as telas foram
   conferidas no Chrome (14 e 600 times).
 - **Modo anônimo** (`SCORE_ANON=1` no conf, ou toggle local): esconde o desempenho individual e
   mostra agregado — participantes, **quartis** por nº de problemas resolvidos, distribuição e
@@ -505,7 +505,7 @@ Em 28/09/2026, sobre os dados de produção (LATAM, mdp-teste e esquenta): **zer
   (`var/placar-anon.json`, `X-MOJ-Anon: 1`; antes do início `var/placar-prestart-anon.json`, só `n`) — nunca o TXT
   com logins e nomes; `SCORE_FULL_USERS`, coorte e `scope=mine` não furam. O `build.sh` gera o agregado do placar
   PÚBLICO (`gen_anon`, mesmo parser do `sc_board_rows`); o `aggregateOf` do `score.js` é o gêmeo p/ o "Anônimo" local
-  da organização (`smoke-score-anon.gjs.sh` compara os dois). Fecham junto: relatório publicado e rodada (409
+  da organização (`smoke-score-anon.js.sh` compara os dois). Fecham junto: relatório publicado e rodada (409
   `score_anon`), site da rodada arquivada (404 fora da organização), classificação pública (vazia) e participação
   virtual (portão `score_anon`). O porteiro espelha (`smoke-porteiro.sh`). Teste: `smoke-score-anon.sh`.
 - **Cores dos balões** (`balloons.json`, `GET /contest/balloons`): mapa letra→cor (default ICPC

@@ -26,7 +26,7 @@ const CONTEST = (window.__MOJ_CONTEST || qs.get('c') || '');
 
 // safeNext(raw) — p/ onde voltar depois do login (`?next=`). SÓ caminho absoluto do PRÓPRIO site e
 // dentro de /contest/: recusa `//host` (protocolo-relativo), `http:`, `javascript:`, `/../` e
-// qualquer outra área. Função pura de propósito: é o que o smoke-contest-login-link.gjs.sh exercita.
+// qualquer outra área. Função pura de propósito: é o que o smoke-contest-login-link.js.sh exercita.
 export function safeNext(raw) {
   const v = String(raw || '');
   if (!v.startsWith('/') || v.startsWith('//') || v.includes('\\')) return '';

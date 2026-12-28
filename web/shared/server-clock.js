@@ -7,7 +7,7 @@
 // por `noteServerDate`. O `Date` tem resolução de 1 s; cada amostra estima a diferença servidor − navegador pelo meio
 // daquele segundo contra o meio da ida e volta, e vale a MEDIANA das últimas 15 (um valor fora da curva — rede lenta, um
 // proxy — não puxa a estimativa). Erro típico abaixo de ~1 s: é o que uma contagem em segundos precisa.
-// Funções PURAS + um estado de módulo; `noteServerDate` aceita os relógios por parâmetro (testável no gjs).
+// Funções PURAS + um estado de módulo; `noteServerDate` aceita os relógios por parâmetro (testável no node).
 
 const MAX_SAMPLES = 15;
 let samples = [];

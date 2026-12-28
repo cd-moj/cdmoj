@@ -1,7 +1,7 @@
 // shared/regions-match.js — a REGRA ÚNICA de sede (time → sede), gêmea de server/api/v1/lib/regions.sh.
 // A regra está descrita lá (cabeçalho). Este arquivo existe para a interface calcular o MESMO que o
 // servidor (prévia do painel de sedes, filtros do placar) sem reimplementar nada; o
-// server/test/smoke-regions-match.gjs.sh roda os dois sobre as mesmas árvores e exige saída idêntica.
+// server/test/smoke-regions-match.js.sh roda os dois sobre as mesmas árvores e exige saída idêntica.
 // Mudou a regra lá? Mude aqui no mesmo commit.
 //
 //   rgKey(s)            nome → chave (minúsculas ASCII, sem espaço nas pontas)

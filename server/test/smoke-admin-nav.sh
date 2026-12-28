@@ -2,7 +2,7 @@
 # smoke-admin-nav.sh — a NAVEGAÇÃO do painel de admin do contest é consistente:
 #   1. o catálogo de módulos do bash (lib/modules.sh MODULES=) == o do JS (modules.js MODULE_IDS);
 #   2. PANEL_MODULE só cita módulos do catálogo e painéis que existem em GROUPS;
-#   3. todo alvo do ALIAS resolve p/ o painel declarado com tudo ligado (gjs);
+#   3. todo alvo do ALIAS resolve p/ o painel declarado com tudo ligado (node);
 #   4. toda âncora `#grupo/painel` do web/ (JS e HTML) e todo `Grupo › Painel` do MANUAL-ADMIN
 #      resolvem p/ um painel existente com tudo ligado — e os comuns também sem módulo nenhum;
 #   5. todo TARGET da Central aponta p/ [grupo, painel] existente;
@@ -10,7 +10,7 @@
 #   7. higiene: nenhum T('x','x') (mesmo texto nas duas línguas = tradução esquecida) nos painéis,
 #      e painel com timer (everyVisible/setInterval) tem no máximo UM `panel.innerHTML = ''`
 #      (o do esqueleto/erro inicial — regra do auto-refresh em lugar).
-# Precisa de gjs p/ (3)-(5); sem ele essas partes são puladas (o resto é bash+python3).
+# Precisa de node p/ (3)-(5); sem ele essas partes são puladas (o resto é bash+python3).
 set -u
 source "$(dirname "$(readlink -f "$0")")/fixture.sh"   # run/ isolado: nunca o do checkout (ver o cabeçalho dela)
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; W="$ROOT/../web"; A="$W/contest/admin"
@@ -24,8 +24,9 @@ ck "MODULES (bash) == MODULE_IDS (js)" '[[ -n "$BASH_MODS" && "$BASH_MODS" == "$
 CAT_JS="$(grep -oE "^\s*\{ id: '[a-z]+', icon:" "$A/modules.js" | grep -o "'[a-z]*'" | tr -d "'" | sort | tr '\n' ' ')"
 ck "MODULES() do js tem os mesmos ids (sem preset)" '[[ "$CAT_JS" == "$JS_MODS" ]]' "cat=[$CAT_JS]"
 
-echo "== 2-6. nav.js (gjs) =="
-if command -v gjs >/dev/null; then
+echo "== 2-6. nav.js (node) =="
+JSRUN="$(dirname "$(readlink -f "$0")")/js-run"
+if command -v node >/dev/null; then
   { printf 'function T(pt,en){ return pt; }\n'
     sed -E '/^import /d; s/^export (async )?(function|const|let|class) /\1\2 /' "$A/nav.js"
     # TARGET da Central e PANEL_MODULE/ids p/ o teste
@@ -57,7 +58,7 @@ print('ids=' + ids.join(','));
 print('labels=' + GROUPS().flatMap(g => g.panels.map(p => g.label.replace(/^\S+\s/, '') + ' › ' + p.label)).join('|'));
 JS
   } > "$T/nav.js"
-  gjs "$T/nav.js" > "$T/nav.out" 2>"$T/nav.err" || { echo "  gjs falhou:"; tail -3 "$T/nav.err"; }
+  "$JSRUN" "$T/nav.js" > "$T/nav.out" 2>"$T/nav.err" || { echo "  o JS falhou:"; tail -3 "$T/nav.err"; }
   kv(){ grep "^$1=" "$T/nav.out" | cut -d= -f2-; }
   ck "ids de painel únicos"                         '[[ "$(kv unique_ids)" == true ]]'
   ck "PANEL_MODULE cita painéis e módulos existentes" '[[ "$(kv panel_module_ok)" == true ]]'
@@ -87,7 +88,7 @@ PY
 )"
   ck "admin.js MK tem exatamente os painéis do nav.js" '[[ "$MK" == "$(tr "," "\n" <<<"$IDS" | sort | paste -sd,)" ]]' "mk=$MK ids=$IDS"
 else
-  echo "  (sem gjs: partes 2-6 puladas)"
+  echo "  (sem node: partes 2-6 puladas)"
 fi
 
 echo "== 7. higiene dos painéis =="
