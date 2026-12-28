@@ -1,6 +1,6 @@
 # cdmoj/deploy/Containerfile — imagem da plataforma MOJ (API bash + daemon de julgamento).
 #
-# CONTEXTO DE BUILD = a RAIZ do workspace (/home/ribas/moj): a imagem precisa de cdmoj/ E
+# CONTEXTO DE BUILD = a RAIZ do workspace (o diretório que contém cdmoj/): a imagem precisa de cdmoj/ E
 # de mojtools/ (o servidor shella out p/ render-statement/validate/gen-*). Construa com:
 #   podman build --ignorefile cdmoj/deploy/.containerignore -f cdmoj/deploy/Containerfile \
 #     -t localhost/moj-server:prod  .

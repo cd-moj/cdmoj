@@ -9,7 +9,8 @@
 # DRY-RUN por padrão (só mede); --apply comprime; --jobs N roda N gzip em paralelo (máquina ociosa). Atômico por arquivo: gzip grava <f>.gz.tmp e
 # renomeia; o .html só sai depois do .gz pronto. Arquivo com .gz já existente é pulado.
 set -uo pipefail
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 APPLY=0; ONLY=""; ALL=0; JOBS=1
 while [[ $# -gt 0 ]]; do case "$1" in
   --apply) APPLY=1;; --contest) ONLY="${2:-}"; shift;; --all) ALL=1;; --jobs|-j) JOBS="${2:-1}"; shift;;

@@ -9,7 +9,7 @@ no(){ printf '  [\033[31m--\033[0m] %s\n' "$1"; }
 
 echo "MOJ status:"
 [ -S "$RUNDIR/fcgiwrap.sock" ] && ok "fcgiwrap socket ($RUNDIR/fcgiwrap.sock)" || no "fcgiwrap socket ausente — server/bin/start-fcgiwrap.sh"
-pgrep -x nginx >/dev/null 2>&1 && ok "nginx rodando" || no "nginx parado (dev: ~/nginx-proxy/proxy.sh start; prod: systemctl start nginx)"
+pgrep -x nginx >/dev/null 2>&1 && ok "nginx rodando" || no "nginx parado (dev: ${MOJ_NGINX_PROXY:-$(cd "$ROOT/../.." && pwd)/nginx-proxy}/proxy.sh start; prod: systemctl start nginx)"
 # judged: processo local OU heartbeat (ele pode estar em outro container — ver lib/common.sh)
 if pgrep -f 'server/daemons/judged.sh' >/dev/null 2>&1; then ok "judged daemon rodando"
 elif [ -f "$RUNDIR/judged.alive" ] && [ $(( $(date +%s) - $(stat -c %Y "$RUNDIR/judged.alive") )) -le "${JUDGED_ALIVE_TTL:-120}" ]; then
@@ -25,6 +25,6 @@ n="$(curl -s --max-time 5 -H "$H" "$B/api/v1/treino/problems" 2>/dev/null | jq '
 [ -n "$n" ] && ok "treino/problems: $n problemas" || no "treino/problems falhou"
 echo ""
 echo "Teste no navegador (com DNS/hosts apontando o domínio):"
-echo "  https://moj.charge.naquadah.com.br:8443/            (home)"
-echo "  https://moj.charge.naquadah.com.br:8443/treino/     (problemas)"
+echo "  https://${MOJ_HOST:-moj.charge.naquadah.com.br}:8443/            (home)"
+echo "  https://${MOJ_HOST:-moj.charge.naquadah.com.br}:8443/treino/     (problemas)"
 echo "  sandbox de submissão: crie o contest 'zzdemo' (demo/demo) — receita em docs/DEPLOY.md"

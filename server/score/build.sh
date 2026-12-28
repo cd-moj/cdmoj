@@ -15,7 +15,7 @@
 # Prints the path of the generated board.
 #
 # Env:
-#   CONTESTSDIR   base dir of contests (default: /home/ribas/moj/contests)
+#   CONTESTSDIR   base dir of contests (default: $MOJ_WORKROOT/contests)
 #   CONTEST_TYPE  may be exported to override the conf value (used for testing)
 #
 set -u
@@ -24,7 +24,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # --- base dir of contests (env override allowed) --------------------------
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 export CONTESTSDIR
 
 die() { echo "build.sh: $*" >&2; exit 1; }

@@ -22,7 +22,8 @@
 #   cs_bank_langs <bankjson>      -> idiomas com html no json ("pt en")
 #   cs_bank_title <bankjson> <lang> -> title do idioma ("" se não há)
 #   cs_bank_title_or_pt <bankjson> <lang> -> title do idioma, senão o PT
-declare -F stmt_langs_all >/dev/null || source "${MOJTOOLS_DIR:-/home/ribas/moj/mojtools}/statement-langs.sh"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+declare -F stmt_langs_all >/dev/null || source "${MOJTOOLS_DIR:-$MOJ_WORKROOT/mojtools}/statement-langs.sh"
 
 _cs_clean(){ local raw="${1:-}"; raw="${raw//\\/}"; raw="${raw//,/ }"; raw="${raw//\'/}"; raw="${raw//\"/}"; printf '%s' "${raw,,}"; }
 cs_mode(){

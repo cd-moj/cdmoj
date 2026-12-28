@@ -34,7 +34,7 @@ MOJ_API="http://127.0.0.1:8080/api/v1"          # base da API REST
 MOJ_HOST="moj.charge.naquadah.com.br"           # Host: que o nginx roteia
 MOJ_WEB="https://moj.charge.naquadah.com.br"    # base pública (links de acesso)
 MOJ_CONTEST="treino"                            # contest do treino livre
-BOT_TOKEN_FILE="/home/ribas/moj/run/secrets/bot.token"   # token mojb_ (bot<->API)
+BOT_TOKEN_FILE="${BOTDIR%/*/*}/run/secrets/bot.token"   # token mojb_ (bot<->API), no run/ do workspace
 BOT_TOKEN=""                                    # ou defina direto no bot.conf
 ALERT_GROUP_CHAT=""                             # chat de grupo p/ broadcast de alertas
 ALERT_POLL_SECS=25                              # cadência do poll de alertas (= timeout do getUpdates)

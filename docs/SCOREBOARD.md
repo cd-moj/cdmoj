@@ -289,7 +289,7 @@ antigo e mostrou os segundos como minutos ("1/17029", issue #22). Regra: o nginx
 estático de `web/` com `Cache-Control: no-cache, must-revalidate` (`server/etc/nginx/
 moj-app.conf.in`, `location /`): o navegador revalida a cada uso (304 quando nada mudou) e um
 deploy nunca deixa módulo velho falando com TXT novo. Depois de mudar o `.conf.in`, reinstale
-o nginx (`server/bin/install-nginx.sh` ou `~/nginx-proxy/proxy.sh reload`).
+o nginx (`server/bin/install-nginx.sh` ou `proxy.sh reload`, no dev).
 
 ## Layout: o placar NUNCA rola para o lado
 

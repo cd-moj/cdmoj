@@ -20,7 +20,8 @@
 # `|| fallback` não disparava e um cache de 0 BYTE ia p/ o ar (200 com corpo vazio no painel).
 set -u -o pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh)
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 
 C="${1:-}"; OUT="${2:-}"
 [[ -n "$C" && -n "$OUT" ]] || { echo "uso: treino-response-gen.sh <contest> <outfile>" >&2; exit 1; }

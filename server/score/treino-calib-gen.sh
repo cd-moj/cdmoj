@@ -7,7 +7,8 @@
 # Ressalva: run/ NÃO é versionado e pode rotacionar -> cobertura histórica parcial.
 set -u -o pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh)
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 LOGDIR="$RUNDIR/updates/log"
 OUT="${1:-}"; [[ -n "$OUT" ]] || { echo "uso: treino-calib-gen.sh <outfile>" >&2; exit 1; }
 mkdir -p "$(dirname "$OUT")" 2>/dev/null

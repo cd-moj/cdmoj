@@ -13,7 +13,8 @@ repo — eles rodam o `judge/` + `mojtools/` e puxam job pela API (modelo pull).
 
 ## Onde vive (workspace multi-repo)
 
-`/home/ribas/moj` **não** é um repositório — é o checkout de dev que junta repos independentes:
+A **raiz do workspace** (o diretório que contém `cdmoj/`, onde você quiser) **não** é um repositório: ela junta
+repos independentes. O código a descobre pela própria posição (`server/api/v1/lib/workroot.sh`).
 
 | Caminho | Papel |
 |---|---|

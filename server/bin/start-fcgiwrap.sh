@@ -4,7 +4,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"   # .../cdmoj
 # RUNDIR (estado de runtime) fica FORA do repo e é configurável; default no workspace.
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 SOCK="${MOJ_FCGI_SOCK:-$RUNDIR/fcgiwrap.sock}"
 # O socket unix nasce com 0777&~umask. Com o default (022) sai 0755 = sem `w` p/ grupo/outros:
 # um nginx que rode como OUTRO usuário (www-data, do nginx do sistema) leva EACCES no connect()

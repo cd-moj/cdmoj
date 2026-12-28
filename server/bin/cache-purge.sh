@@ -8,7 +8,8 @@
 #   • tmp órfãos var/problems-cache.*.tmp.* (bug antigo do ${BASHPID} no redirect).
 # DRY-RUN por padrão; --apply remove. Nunca toca em .src/.json da fila nem em contest vivo.
 set -uo pipefail
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 APPLY=0; PDF_DAYS=7; TRASH_DAYS=60
 while [[ $# -gt 0 ]]; do case "$1" in
   --apply) APPLY=1;; --pdf-days) PDF_DAYS="${2:-7}"; shift;; --trash-days) TRASH_DAYS="${2:-60}"; shift;;

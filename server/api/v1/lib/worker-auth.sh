@@ -6,7 +6,8 @@
 # O segredo fica em $WORKER_TOKEN_FILE (espelhado de judge/etc/worker.token no NFS,
 # modo 600). Reaproveita _bearer_token() de lib/auth.sh.
 
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${WORKER_TOKEN_FILE:=$RUNDIR/secrets/worker.token}"
 
 # comparação em tempo ~constante (não vaza tamanho/posição por timing).

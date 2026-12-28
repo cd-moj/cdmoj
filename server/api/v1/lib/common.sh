@@ -11,13 +11,14 @@ if [[ "${BASH_SOURCE[0]}" == /* && "${BASH_SOURCE[0]}" != *"/./"* && "${BASH_SOU
 else
   _LIBDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
+source "$_LIBDIR/workroot.sh"      # MOJ_WORKROOT: a raiz do workspace, pela posição do checkout
 : "${MOJ_CONF:=$_LIBDIR/../../../etc/common.conf}"
 [[ -f "$MOJ_CONF" ]] && source "$MOJ_CONF"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 # senhas legíveis (palavra + 4 dígitos): a lista viaja com o código (a imagem copia o mojinho-bot/)
 : "${PASSWORD_WORDLIST:=${_LIBDIR%/server/api/v1/lib}/mojinho-bot/palavras-para-senha}"
-: "${SESSIONDIR:=/home/ribas/moj/run/sessions}"
-: "${SPOOLDIR:=/home/ribas/moj/run/spool/submissions}"
+: "${SESSIONDIR:=$MOJ_WORKROOT/run/sessions}"
+: "${SPOOLDIR:=$MOJ_WORKROOT/run/spool/submissions}"
 # defaults DERIVADOS do próprio checkout (_LIBDIR = server/api/v1/lib), nunca caminho de dev
 # hardcoded: na imagem de produção (/opt/moj/cdmoj) o caminho de dev NÃO EXISTE e o SCOREDIR
 # quebrado fazia TODO regen_locked executar script inexistente, mudo (rc engolido) — os caches
@@ -77,7 +78,7 @@ fmt_epoch(){
 # o processo: o painel o daria por morto e os alertas gritariam "daemon parado" p/ sempre.
 # Por isso o daemon bate um heartbeat em $RUNDIR/judged.alive (que está no volume compartilhado)
 # e aqui aceitamos os dois sinais. Fonte única: usada por /index/status e por lib/alerts.sh.
-: "${RUNDIR:=/home/ribas/moj/run}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${JUDGED_ALIVE_FILE:=$RUNDIR/judged.alive}"
 : "${JUDGED_ALIVE_TTL:=120}"          # s; o daemon re-drena (e bate) a cada WATCH_REDRAIN_SECS=30
 : "${JUDGED_PGREP_PAT:=server/daemons/judged.sh}"   # o teste troca por um padrão impossível p/ simular o daemon morto

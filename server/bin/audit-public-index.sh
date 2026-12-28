@@ -16,12 +16,8 @@
 # segurança: rode depois de migração/importação e periodicamente (cron).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"   # .../cdmoj
-# Defaults RELATIVOS ao checkout (o workspace é o pai do cdmoj) — assim o script funciona em
-# qualquer deploy sem env. Definidos ANTES do common.conf, cujos `:=` não sobrescrevem (senão
-# cairíamos nos caminhos do dev, /home/ribas/moj/…, e a auditoria "não veria" índice nenhum).
-WS="$(cd "$ROOT/.." && pwd)"
-: "${CONTESTSDIR:=$WS/contests}"
-: "${MOJ_PROBLEMS_DIR:=$WS/moj-problems}"
+# Os defaults do common.conf são RELATIVOS ao checkout (MOJ_WORKROOT, lib/workroot.sh): o script funciona em
+# qualquer deploy sem env.
 [[ -f "$ROOT/server/etc/common.conf" ]] && source "$ROOT/server/etc/common.conf"
 
 FIX=0; QUIET=0

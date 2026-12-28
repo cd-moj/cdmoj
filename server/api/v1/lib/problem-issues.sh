@@ -12,7 +12,8 @@
 # O `by` é texto histórico (como o autor de um commit no 🕘 Histórico): não concede acesso, então não
 # entra na cascata de rename de conta.
 # Texto do usuário (título/corpo) só anda por ARQUIVO/stdin no jq, nunca por argv.
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 PI_DIR="$CONTESTSDIR/treino/var/problem-issues"
 PI_SUMMARY="$CONTESTSDIR/treino/var/problem-issues-summary.json"
 PI_TITLE_MAX=200; PI_BODY_MAX=20000; PI_COMMENTS_MAX=200; PI_ISSUES_MAX=500

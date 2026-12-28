@@ -1,6 +1,6 @@
 [Unit]
 Description=MOJ async judging daemon (consome o spool de submissões via inotify)
-Documentation=file:///home/ribas/moj/cdmoj/docs/PLAN.md
+Documentation=file://%h/moj/cdmoj/docs/PLAN.md
 After=network.target
 
 [Service]

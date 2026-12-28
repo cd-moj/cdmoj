@@ -6,11 +6,12 @@
 # hosts (conservador: ninguém é pego por um limite menor que o exibido) p/ o checksum
 # ATUAL do pacote. Se o problema muda (checksum novo), os TLs antigos são DESCARTADOS —
 # voltam a {} até algum juiz recalibrar. Tudo arquivo+jq, atômico (tmp+mv).
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${TL_STORE_DIR:=$RUNDIR/tl}"
-: "${MOJTOOLS_DIR:=/home/ribas/moj/mojtools}"
-: "${MOJ_PROBLEMS_DIR:=/home/ribas/moj/moj-problems}"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+: "${MOJTOOLS_DIR:=$MOJ_WORKROOT/mojtools}"
+: "${MOJ_PROBLEMS_DIR:=$MOJ_WORKROOT/moj-problems}"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 
 tl_store_file(){ printf '%s/%s.json' "$TL_STORE_DIR" "$1"; }   # id tem '#', não tem '/': seguro
 # _tl_locked <id> <comando…> — roda o comando sob o flock POR PROBLEMA do store de TL (run/tl/<id>.lock). Todo

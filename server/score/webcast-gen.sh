@@ -25,7 +25,8 @@
 # A <view> é a visão de coorte (public|all|<id da coorte>): o pacote sai com os times daquela
 # visão — é o análogo do `webcast.sep` do BOCA, que restringia por site/faixa de usuário.
 set -u
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 export CONTESTSDIR
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

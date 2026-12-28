@@ -22,7 +22,8 @@
 # Um por vez: flock em var/.report.lock (o mesmo do download tar.gz).
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh)
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 SELF="$(readlink -f "$0")"; HERE="$(dirname "$SELF")"
 C="${1:-}"; BY="${2:-}"; MODE="${3:-}"
 case "$C" in *[!A-Za-z0-9._-]*|""|*..*) echo "report-publish: contest inválido" >&2; exit 1;; esac

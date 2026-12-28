@@ -3,7 +3,7 @@
 require_method GET
 require_auth
 source "$_DIR/lib/problems.sh"
-: "${RUNDIR:=/home/ribas/moj/run}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 
 id="$(param id)"
 [[ -n "$id" ]] || fail 400 "Missing id" "id_missing"

@@ -10,6 +10,7 @@
 #   • sede e pertença pela regra única (lib/regions.sh rg_map/rg_nodes);
 #   • femininas pela PERTENÇA aos recortes "Times femininos" › "3/2/1 competidoras" (cl_female).
 _CL_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$_CL_HERE/../api/v1/lib/workroot.sh"
 source "$_CL_HERE/score-common.sh"
 source "$_CL_HERE/../api/v1/lib/regions.sh"
 
@@ -18,7 +19,7 @@ source "$_CL_HERE/../api/v1/lib/regions.sh"
 cl_init(){
   C="$1"
   case "$C" in *[!A-Za-z0-9._-]*|""|*..*) echo "classify: contest inválido" >&2; return 1;; esac
-  : "${CONTESTSDIR:=/home/ribas/moj/contests}"
+  : "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
   CD="$CONTESTSDIR/$C"
   BOARD="$CD/var/placar-full.txt"; [[ -s "$BOARD" ]] || BOARD="$CD/var/placar.txt"
   [[ -s "$BOARD" ]] || { echo "classify: sem placar em $CD/var" >&2; return 1; }

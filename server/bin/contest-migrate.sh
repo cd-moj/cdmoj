@@ -134,7 +134,7 @@ do_stage(){
   [[ -n "$CID" ]] || die "conf sem CONTEST_ID"
   (( NP % 5 == 0 )) || die "PROBS com tamanho $NP (não múltiplo de 5)"
   # O id do CONTEST no newmoj precisa ser MINÚSCULO: o contest é servido em <id>.<host> e o
-  # regex do subdomínio (install-nginx.sh:80, moj-subdomains.conf:17) só casa [a-z0-9][a-z0-9._-]*
+  # regex do subdomínio (install-nginx.sh:80, moj-subdomains.conf.in) só casa [a-z0-9][a-z0-9._-]*
   # — e o cc_create:146 impõe o mesmo. O CONTEST_NAME (exibição) e os caminhos-fonte do legado
   # ficam com a caixa original; só o id/diretório vira minúsculo.
   CIDLC="$(printf '%s' "$CID" | tr '[:upper:]' '[:lower:]')"

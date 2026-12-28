@@ -10,7 +10,7 @@
 require_auth
 source "$_DIR/lib/problems.sh"; source "$_DIR/lib/tl-store.sh"
 source "$_DIR/../../judge-gw/sched-lib.sh"
-: "${RUNDIR:=/home/ribas/moj/run}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${TESTRUN_DIR:=$RUNDIR/testrun}"
 : "${TESTRUN_TTL_DAYS:=7}"        # registros/reports somem depois disso (GC preguiçoso)
 : "${TESTRUN_MAX_INFLIGHT:=3}"    # runs "queued" simultâneos por login

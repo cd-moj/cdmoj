@@ -18,9 +18,10 @@ MOJ_CONTEST="treino"
 # --- Token do bot p/ a API (Bearer mojb_…) --------------------------------
 # Segredo compartilhado bot<->API (require_bot). Gere com:
 #   printf 'mojb_%s' "$(head -c24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c32)" \
-#     > /home/ribas/moj/run/secrets/bot.token && chmod 600 /home/ribas/moj/run/secrets/bot.token
-# O bot lê deste arquivo por padrão; ou defina BOT_TOKEN direto aqui.
-BOT_TOKEN_FILE="/home/ribas/moj/run/secrets/bot.token"
+#     > <raiz>/run/secrets/bot.token && chmod 600 <raiz>/run/secrets/bot.token      (<raiz> = o diretório que contém cdmoj/)
+# O bot lê deste arquivo por padrão (acha a raiz pela própria posição). Na jaula (run-caged.sh) não há run/:
+# defina BOT_TOKEN direto aqui.
+# BOT_TOKEN_FILE="/outro/caminho/bot.token"
 # BOT_TOKEN="mojb_..."
 
 # --- Alertas de incidente (a API decide o quê/quando; o bot só entrega) ----

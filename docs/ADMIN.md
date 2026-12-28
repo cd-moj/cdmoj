@@ -18,14 +18,15 @@ aqui a ênfase é a **sequência do zero** e o **bootstrap de dados**.
 | **juízes** | máquinas de correção que **puxam** job por heartbeat (modelo pull) | repo `judge/` (uma ou mais máquinas) |
 | **bot** (opcional) | bot Telegram, cliente da API (cadastro/alertas do treino) | `mojinho-bot/mojinho-api.sh` |
 
-**Workspace multi-repo** (o `/home/ribas/moj` **não** é um repo — junta repos independentes):
+**Workspace multi-repo** (a `<raiz>` **não** é um repo — junta repos independentes):
 o servidor precisa de **`cdmoj/`** (este) + **`mojtools/`** (render/validate/index). `moj-cli/`
 é opcional (gera as CLIs servidas). Dados/estado: `contests/`, `moj-problems/`, `run/`.
 
-> **Caminho de instalação.** Os defaults do código apontam p/ `/home/ribas/moj/…`. Este manual usa
-> esse caminho. Instalando em outro lugar, ajuste os defaults por env (`CONTESTSDIR`, `RUNDIR`,
-> `MOJ_PROBLEMS_DIR`, `MOJTOOLS_DIR`, `NEWSDIR` — ver `server/etc/common.conf`) nos `Environment=`
-> dos units / no `ENV`+volumes dos quadlets.
+> **Caminho de instalação.** Escolha qualquer diretório: este manual o chama de `<raiz>` (ex.: `/home/moj/moj`).
+> O código descobre a raiz pela posição do próprio checkout (`server/api/v1/lib/workroot.sh`) e usa
+> `<raiz>/contests`, `<raiz>/run`, `<raiz>/moj-problems` e `<raiz>/mojtools`. Para pôr dados em outro lugar,
+> defina as variáveis (`CONTESTSDIR`, `RUNDIR`, `MOJ_PROBLEMS_DIR`, `MOJTOOLS_DIR`, `NEWSDIR` — ver
+> `server/etc/common.conf`) nos `Environment=` dos units / no `ENV`+volumes dos quadlets.
 
 ## 1. Pré-requisitos (servidor limpo)
 
@@ -40,15 +41,15 @@ o servidor precisa de **`cdmoj/`** (este) + **`mojtools/`** (render/validate/ind
   `fcgiwrap` (ou o ELF vendorizado em `server/bin/fcgiwrap`), `pandoc`, `inotify-tools` e a stack de
   mídia (`imagemagick ghostscript poppler-utils qpdf paps`); opcionais LibreOffice/JRE. **Lista
   canônica: `deploy/Containerfile`** (não há *doctor* no lado servidor).
-- **Repos** sob um root (ex.: `/home/ribas/moj`):
+- **Repos** sob a mesma `<raiz>`:
   ```bash
-  git clone <cdjudge-cdmoj>   /home/ribas/moj/cdmoj
-  git clone <cdjudge-mojtools> /home/ribas/moj/mojtools
-  git clone <cdjudge-moj-cli>  /home/ribas/moj/moj-cli    # opcional (CLIs /moj*)
+  git clone <cdjudge-cdmoj>    <raiz>/cdmoj
+  git clone <cdjudge-mojtools> <raiz>/mojtools
+  git clone <cdjudge-moj-cli>  <raiz>/moj-cli    # opcional (CLIs /moj*)
   ```
 - **git safe.directory** (o servidor commita nos repos por-problema de dono "estrangeiro"):
   `git config --system --add safe.directory '*'` (a imagem já faz isso).
-- **nginx no host** + **TLS** (o cert vive fora deste repo, no `~/nginx-proxy/`).
+- **nginx no host** + **TLS** (o cert vive fora deste repo, no diretório do nginx).
 
 ## 2. Caminho A — instalação com podman (recomendado)
 
@@ -105,7 +106,7 @@ Agora faça o **bootstrap do treino + admin (§5)** e valide com `make smoke` (�
 ## 3. Caminho B — bare-metal (alternativa / dev)
 
 ```bash
-cd /home/ribas/moj/cdmoj
+cd <raiz>/cdmoj
 bash server/bin/setup.sh                 # cria run/{sessions(700),spool,results} + NEWSDIR; exec bits; instala CLIs se moj-cli existir
 mkdir -p ../run/secrets && chmod 700 ../run/secrets     # setup.sh NÃO cria secrets
 TOK="mojw_$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
@@ -139,7 +140,7 @@ Tokens **compartilhados** (600, sob `run/secrets/`), nunca versionados, nunca na
 - **`bot.token`** (`mojb_…`, **só se usar o bot Telegram**):
   ```bash
   printf 'mojb_%s' "$(head -c24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c32)" \
-    > /home/ribas/moj/run/secrets/bot.token && chmod 600 /home/ribas/moj/run/secrets/bot.token
+    > <raiz>/run/secrets/bot.token && chmod 600 <raiz>/run/secrets/bot.token
   ```
   (O bot ainda precisa do token da API do Telegram em `mojinho-bot/token` e de `mojinho-bot/bot.conf`.)
 - **`animeitor.cred`** (`usuario:token`, **a chave do MOJ no Animeitor**) — quem cria a credencial é o
@@ -178,8 +179,8 @@ sistema cria sozinho, sob demanda.
 não dá p/ criá-lo pela API). O único artefato é o `conf` (5 linhas):
 
 ```bash
-mkdir -p /home/ribas/moj/contests/treino
-cat > /home/ribas/moj/contests/treino/conf <<'EOF'
+mkdir -p <raiz>/contests/treino
+cat > <raiz>/contests/treino/conf <<'EOF'
 CONTEST_ID=treino
 CONTEST_NAME="Treino Livre"
 CONTEST_TYPE=lista-publica
@@ -220,7 +221,7 @@ user_create treino ribas.admin "Bruno Ribas" "TROQUE-esta-senha"
 - O login **tem** que terminar em `.admin` (ex.: `ribas.admin`). A senha **não** pode ser vazia
   nem conter `:` (dois-pontos quebram os TSVs derivados).
 - Cria `contests/treino/users/ribas.admin/account.json` (`login`, `password`, `fullname`, …).
-  Confira: `jq '{login,status}' /home/ribas/moj/contests/treino/users/ribas.admin/account.json`.
+  Confira: `jq '{login,status}' <raiz>/contests/treino/users/ribas.admin/account.json`.
 - Idempotente: se já existir, retorna 2 e **não** sobrescreve. Trocar a senha depois:
   `user_set_password treino ribas.admin "nova"` (mesma lib).
 

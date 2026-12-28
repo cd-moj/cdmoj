@@ -1,7 +1,8 @@
 # lib/problems.sh — apoio aos handlers de gestão de problemas (Meus/Compartilhados/Públicos/
 # Coleções). Serve o índice de donos (contests/treino/var/problem-owners.json) e o regenera
 # em BACKGROUND quando velho (nunca bloqueia o request, exceto na 1ª geração a frio).
-: "${MOJTOOLS_DIR:=/home/ribas/moj/mojtools}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${MOJTOOLS_DIR:=$MOJ_WORKROOT/mojtools}"
 : "${PROBLEM_OWNERS_TTL_MIN:=30}"
 OWNERS_INDEX="$CONTESTSDIR/treino/var/problem-owners.json"
 
@@ -13,7 +14,7 @@ ensure_owners_index(){
   # 0 BYTE ou JSON quebrado contam como AUSENTE. Antes o teste era `[[ ! -f ]]`: um arquivo de 0
   # byte era "presente" e NUNCA regenerava a frio — e o owners_merged o virava em lista vazia.
   if [[ ! -s "$f" ]] || ! jq -e . "$f" >/dev/null 2>&1; then
-    MOJ_PROBLEMS_DIR="$MOJ_PROBLEMS_DIR" CONTESTSDIR="$CONTESTSDIR" RUNDIR="${RUNDIR:-/home/ribas/moj/run}" \
+    MOJ_PROBLEMS_DIR="$MOJ_PROBLEMS_DIR" CONTESTSDIR="$CONTESTSDIR" RUNDIR="${RUNDIR:-$MOJ_WORKROOT/run}" \
       bash "$MOJTOOLS_DIR/gen-problem-owners.sh" >/dev/null 2>&1
     # confere DE VERDADE: o exit code do gerador era descartado, então uma falha dele (MOJTOOLS_DIR
     # errado, var/ não gravável, morto pelo timeout) ficava invisível p/ sempre.
@@ -30,7 +31,7 @@ ensure_owners_index(){
       # só termina quando TODO descritor do socket fecha. Resultado: quem chegasse primeiro
       # depois do TTL de 30 min esperava a varredura INTEIRA (medido: **39,6 s**), mesmo com o
       # handler já tendo respondido. "Regen em background" que o cliente espera não é background.
-      ( MOJ_PROBLEMS_DIR="$MOJ_PROBLEMS_DIR" CONTESTSDIR="$CONTESTSDIR" RUNDIR="${RUNDIR:-/home/ribas/moj/run}" \
+      ( MOJ_PROBLEMS_DIR="$MOJ_PROBLEMS_DIR" CONTESTSDIR="$CONTESTSDIR" RUNDIR="${RUNDIR:-$MOJ_WORKROOT/run}" \
         setsid bash -c 'bash "$1" >/dev/null 2>&1; rmdir "$2" 2>/dev/null' \
           _ "$MOJTOOLS_DIR/gen-problem-owners.sh" "$lock" </dev/null >/dev/null 2>&1 & ) 2>/dev/null
     fi
@@ -203,8 +204,8 @@ owners_emit(){
 # com HTTP 200. Com `-n`, o programa roda uma vez, `inputs` lê o que houver (nada) e sai `[]`.
 # É a mesma família do `grep -c` (imprime 0 e sai 1) — ver CLAUDE.md.
 calibrating_set(){
-  local _ud="${UPDATESDIR:-${RUNDIR:-/home/ribas/moj/run}/updates}"
-  local _cd="${CMDDIR:-${RUNDIR:-/home/ribas/moj/run}/commands}"
+  local _ud="${UPDATESDIR:-${RUNDIR:-$MOJ_WORKROOT/run}/updates}"
+  local _cd="${CMDDIR:-${RUNDIR:-$MOJ_WORKROOT/run}/commands}"
   { find "$_ud/pending" "$_ud/inprogress" -name '*.json' -exec cat {} + 2>/dev/null \
       | jq -r 'select(.kind=="calibrate") | .target // empty'
     find "$_cd" -mindepth 2 -name '*.json' -exec cat {} + 2>/dev/null \
@@ -220,8 +221,8 @@ calibrating_set(){
 # Vale o mesmo aviso do calibrating_set: `jq -n`, senão fila vazia (o normal) devolve "" e estoura
 # no --argjson de quem chama.
 calibrating_for(){
-  local id="$1" _ud="${UPDATESDIR:-${RUNDIR:-/home/ribas/moj/run}/updates}"
-  local _cd="${CMDDIR:-${RUNDIR:-/home/ribas/moj/run}/commands}" d h
+  local id="$1" _ud="${UPDATESDIR:-${RUNDIR:-$MOJ_WORKROOT/run}/updates}"
+  local _cd="${CMDDIR:-${RUNDIR:-$MOJ_WORKROOT/run}/commands}" d h
   [[ -n "$id" ]] || { printf '[]'; return 0; }
   {
     find "$_ud/pending" -maxdepth 1 -name '*.json' -exec cat {} + 2>/dev/null \
@@ -370,8 +371,8 @@ _need_orgs(){ declare -F org_is_member >/dev/null || source "$(dirname "${BASH_S
 # problem_lockfile <pkg> -> o arquivo de lock POR PROBLEMA (o do problem_commit; quem precisa de uma seção
 # crítica maior — conferir o `rev` antes de escrever — pega o MESMO lock e exporta _PC_LOCK_HELD=1)
 problem_lockfile(){
-  mkdir -p "${RUNDIR:-/home/ribas/moj/run}/locks" 2>/dev/null
-  printf '%s/locks/%s.lock' "${RUNDIR:-/home/ribas/moj/run}" "$(printf '%s' "$1" | md5sum 2>/dev/null | cut -c1-24)"
+  mkdir -p "${RUNDIR:-$MOJ_WORKROOT/run}/locks" 2>/dev/null
+  printf '%s/locks/%s.lock' "${RUNDIR:-$MOJ_WORKROOT/run}" "$(printf '%s' "$1" | md5sum 2>/dev/null | cut -c1-24)"
 }
 
 # pkg_rev <pkg> -> a REVISÃO DO CONTEÚDO do pacote (16 hex; vazio sem repo). É a trava de edição
@@ -577,8 +578,8 @@ coll_bulk_retag(){
     # coleções renomeadas ficou com resto de nome velho, 2026-07-22). O newc é recomputado
     # DENTRO do lock (recomputar fora e só escrever dentro perde update do mesmo jeito).
     # NÃO aninhar o problem_commit aqui (mesmo arquivo de lock, open próprio = se bloqueia).
-    mkdir -p "${RUNDIR:-/home/ribas/moj/run}/locks" 2>/dev/null
-    lk="${RUNDIR:-/home/ribas/moj/run}/locks/$(printf '%s' "$pdir" | md5sum 2>/dev/null | cut -c1-24).lock"
+    mkdir -p "${RUNDIR:-$MOJ_WORKROOT/run}/locks" 2>/dev/null
+    lk="${RUNDIR:-$MOJ_WORKROOT/run}/locks/$(printf '%s' "$pdir" | md5sum 2>/dev/null | cut -c1-24).lock"
     rc=0
     (
       flock 9 2>/dev/null
@@ -726,7 +727,7 @@ _put_test(){
 # IDIOMAS DO ENUNCIADO (2026-09-15): a descoberta de arquivo por idioma (docs/enunciado.<lang>.md,
 # docs/notes/<sample>.<lang>.md, docs/solucao.<lang>.md, titles do meta) é a do
 # mojtools/statement-langs.sh — a MESMA que o gen-problem-json/validate usam. Nunca reescreva o glob.
-declare -F stmt_langs_all >/dev/null || source "${MOJTOOLS_DIR:-/home/ribas/moj/mojtools}/statement-langs.sh"
+declare -F stmt_langs_all >/dev/null || source "${MOJTOOLS_DIR:-$MOJ_WORKROOT/mojtools}/statement-langs.sh"
 # _notes_rm_lang <pkg> <lang|pt> — apaga só as notas DO idioma (pt = <sample>.md sem sufixo de
 # idioma; outro = <sample>.<lang>.md). Substitui o `rm -rf docs/notes` que levava as traduções junto.
 _notes_rm_lang(){

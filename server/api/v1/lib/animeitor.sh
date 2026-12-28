@@ -51,7 +51,8 @@ AN_RUNS_SH="$_AN_LIB/../../../score/telao-runs.sh"
 
 an_cfg_file(){ printf '%s/%s/animeitor.json' "$CONTESTSDIR" "$1"; }
 an_credfile(){ printf '%s/%s/secrets/animeitor.cred' "$CONTESTSDIR" "$1"; }     # a PRÓPRIA do contest (escrita)
-an_moj_credfile(){ printf '%s' "${ANIMEITOR_CRED_FILE:-${RUNDIR:-/home/ribas/moj/run}/secrets/animeitor.cred}"; }
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+an_moj_credfile(){ printf '%s' "${ANIMEITOR_CRED_FILE:-${RUNDIR:-$MOJ_WORKROOT/run}/secrets/animeitor.cred}"; }
 # an_cred_source <c> [url] -> contest | moj | none. A do MOJ só vale no servidor padrão.
 an_cred_source(){
   local u="${2:-}"
@@ -104,7 +105,7 @@ an_cfg(){
   # a chave em uso, sem chamar o an_cred_source (ele chama o an_cfg): a do MOJ vale se o contest não tem
   # a própria e a URL é a padrão (esta, o jq confere)
   if [[ -n "${3:-}" ]]; then own="$3"; elif [[ -s "$CONTESTSDIR/$1/secrets/animeitor.cred" ]]; then own=1; fi
-  mk=0; [[ "$own" != 1 && -s "${ANIMEITOR_CRED_FILE:-${RUNDIR:-/home/ribas/moj/run}/secrets/animeitor.cred}" ]] && mk=1
+  mk=0; [[ "$own" != 1 && -s "${ANIMEITOR_CRED_FILE:-${RUNDIR:-$MOJ_WORKROOT/run}/secrets/animeitor.cred}" ]] && mk=1
   mf="$CONTESTSDIR/$1/var/animeitor-managed.json"; [[ -s "$mf" ]] || mf=/dev/null
   { if [[ -n "${2:-}" ]]; then printf '%s' "$2"; elif [[ -s "$f" ]]; then cat "$f"; else printf '{}'; fi; } \
     | _an_cfg_norm "$dflt" "$mk" "$mf" 2>/dev/null \
@@ -378,7 +379,7 @@ _an_managed_save(){ local f="$CONTESTSDIR/$1/var/animeitor-managed.json"; mkdir 
 # reset. É server-side (nenhum cliente o escreve) e vale p/ qualquer chave: um nome de evento de OUTRO
 # contest do MOJ é recusado antes de qualquer request (senão o relógio e as runs de dois contests iriam
 # p/ o mesmo evento).
-an_reg_file(){ printf '%s/animeitor/events.json' "${RUNDIR:-/home/ribas/moj/run}"; }
+an_reg_file(){ printf '%s/animeitor/events.json' "${RUNDIR:-$MOJ_WORKROOT/run}"; }
 an_reg_owner(){ # <url> <evento> -> o contest dono ("" = ninguém do MOJ)
   local f; f="$(an_reg_file)"; [[ -s "$f" ]] || return 0
   jq -r --arg u "${1%/}" --arg e "$2" '.[$u][$e] // empty' "$f" 2>/dev/null

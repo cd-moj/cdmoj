@@ -2,7 +2,7 @@
 # Agrega: fila de submissões (total + por lista), spool, juízes (modelo PULL: registro +
 # heartbeat) e liveness dos daemons locais. Cache de 20s (RUNDIR/status.json). Não expõe
 # hostnames/IPs (só contagens + agregados de capacidade).
-: "${RUNDIR:=/home/ribas/moj/run}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 CACHE="$RUNDIR/status.json"
 now="$EPOCHSECONDS"
 

@@ -12,6 +12,11 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
 
 - `router.sh` — front-controller único: sanitiza segmentos (sem traversal), mapeia
   `/a/b/c → handlers/a/b/c.sh` e faz `source` do handler. `$_DIR` = raiz `api/v1`.
+- **CAMINHOS (28/12/2026): nenhum caminho de máquina no código.** `lib/workroot.sh` deduz `MOJ_WORKROOT` (a raiz do
+  workspace, o diretório que contém `cdmoj/`) da posição do próprio arquivo, e o padrão de `CONTESTSDIR`, `RUNDIR`,
+  `MOJ_PROBLEMS_DIR` e `MOJTOOLS_DIR` sai dela; o ambiente vence (a imagem define todos). Quem usa `$MOJ_WORKROOT` fora
+  dos handlers põe antes a guarda `[[ -n "${MOJ_WORKROOT:-}" ]] || source …/workroot.sh`. Num worktree a raiz é o pai do
+  worktree: rode os testes com `MOJTOOLS_DIR=<mojtools do dev>`. Teste: `smoke-workroot.sh`.
 - **MOLDE (workers bash persistentes, 2026-08-28)**: rotas quentes podem ser servidas por um
   pool de bash PRÉ-CARREGADOS (`molde.sh` sourceia as libs 1× e atende em loop; cada
   requisição roda num subshell `( . router.sh )` — fork sem exec = 0,33 ms vs ~6 ms de

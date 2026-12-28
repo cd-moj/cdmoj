@@ -24,7 +24,8 @@
 #
 # A <view> é a visão de coorte (public|all|<id>): só entram runs de time daquela visão.
 set -u
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 export CONTESTSDIR
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../api/v1/lib/users.sh"     # emit_history_stream

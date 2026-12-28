@@ -31,7 +31,8 @@
 # until antes de recusar — e sai na varredura (`sl_sweep`, o judged a cada SITE_LOCK_SWEEP_EVERY_S) depois de
 # SITE_LOCK_KEEP_EXPIRED_S (7 dias: o painel mostra a vencida no balanço da prova).
 
-sl_dir(){ printf '%s/site-lock' "${RUNDIR:-/home/ribas/moj/run}"; }
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+sl_dir(){ printf '%s/site-lock' "${RUNDIR:-$MOJ_WORKROOT/run}"; }
 sl_file(){ printf '%s/%s' "$(sl_dir)" "$1"; }
 # a trava só vale com o módulo `maquinas` LIGADO (desligar desliga a regra — e o admin/modules solta os IPs presos)
 sl_enabled(){ local v; v="$(conf_value "$1" SITE_LOCK)"; [[ "$v" == 1 || "$v" == y || "$v" == true ]] || return 1

@@ -4,7 +4,7 @@
 # muda (mtime do diretório) — espelha /treino/admin/response-stats.
 require_auth_contest treino
 is_admin || fail 403 "Apenas administradores do treino" "admin_required"
-: "${RUNDIR:=/home/ribas/moj/run}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 
 cache="$CONTESTSDIR/treino/var/calib-activity.cache.json"
 regen_locked "$CONTESTSDIR/treino/var/.calib-activity.lock" \

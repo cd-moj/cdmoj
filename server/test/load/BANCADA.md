@@ -21,7 +21,7 @@ bash server/test/load/bancada.sh prova --teams 300             # + tier web (ngi
 - **esteira**: replay do plano no relógio via `router.sh` direto + juiz mock em PULL
   (exercita `q_claim` e `/judge/result` reais). Fixture inteira em mktemp.
 - **prova**: tudo por HTTP na pilha de dev (`start-fcgiwrap.sh` + nginx do
-  `~/nginx-proxy`, porta 8080), contest DEMO **zz-bancada** no CONTESTSDIR real, com
+  `nginx-proxy/`, porta 8080), contest DEMO **zz-bancada** no CONTESTSDIR real, com
   **guarda de escritor único** (recusa se já houver judged no spool real). Rotas
   `/judge/*` vão no host PRINCIPAL (o vhost de contest as isola).
 

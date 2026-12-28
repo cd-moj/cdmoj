@@ -19,7 +19,8 @@
 # run/alerts/relatorio.log (uma linha por evento) — o sweep deixou de ser mudo.
 #
 # Sourced sob demanda (padrão invite-notify.sh); defaults abaixo p/ teste isolado.
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 : "${REL_CACHE_TTL:=600}"
 [[ -n "${SCOREDIR:-}" ]] || SCOREDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../score" && pwd)"
 
@@ -68,7 +69,7 @@ rel_conf_set(){
 }
 
 # rel_log <texto> — trilha do agendador/entrega (run/alerts/relatorio.log; append, nunca falha)
-rel_log(){ local d="${RUNDIR:-/home/ribas/moj/run}/alerts"; mkdir -p "$d" 2>/dev/null; printf '%s\t%s\n' "$EPOCHSECONDS" "$*" >> "$d/relatorio.log" 2>/dev/null || true; }
+rel_log(){ local d="${RUNDIR:-$MOJ_WORKROOT/run}/alerts"; mkdir -p "$d" 2>/dev/null; printf '%s\t%s\n' "$EPOCHSECONDS" "$*" >> "$d/relatorio.log" 2>/dev/null || true; }
 # _rel_conf_edit <filtro-jq> [args…] — reescreve o relatorio.json sob flock (cria se não existe)
 _rel_conf_edit(){
   local cf filt="$1"; shift; cf="$(rel_conf_file)"; mkdir -p "${cf%/*}" 2>/dev/null

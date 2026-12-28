@@ -28,10 +28,11 @@ JUDGE_GW_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 _COMMON_CONF="$JUDGE_GW_DIR/../etc/common.conf"
 [[ -r "$_COMMON_CONF" ]] && source "$_COMMON_CONF"
 
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$JUDGE_GW_DIR/../api/v1/lib/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${JUDGE_BACKEND:=mock}"
-: "${PROBLEMSDIR:=/home/ribas/moj/judge/judge/problems}"   # pacotes p/ backend local
-: "${MOJTOOLS_DIR:=/home/ribas/moj/mojtools}"
+: "${PROBLEMSDIR:=$MOJ_WORKROOT/judge/judge/problems}"   # pacotes p/ backend local
+: "${MOJTOOLS_DIR:=$MOJ_WORKROOT/mojtools}"
 
 judge_log() { echo "[judge.sh] $*" >&2; }
 

@@ -3,7 +3,7 @@
 # modelo pull, sem master legado. Mantém a forma {machines:[...]} esperada pelo painel.
 require_auth_contest treino
 is_admin || fail 403 "Apenas administradores do treino" "admin_required"
-: "${RUNDIR:=/home/ribas/moj/run}"; : "${REGISTRYDIR:=$RUNDIR/registry}"; : "${REG_TTL:=30}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"; : "${REGISTRYDIR:=$RUNDIR/registry}"; : "${REG_TTL:=30}"
 : "${TL_STORE_DIR:=$RUNDIR/tl}"
 : "${ASSIGNEDDIR:=$RUNDIR/assigned}"; : "${UPDATESDIR:=$RUNDIR/updates}"; : "${CMDDIR:=$RUNDIR/commands}"
 JCONF="${JUDGES_CONFIG_FILE:-$CONTESTSDIR/treino/var/judges-config.json}"   # config fina por juiz

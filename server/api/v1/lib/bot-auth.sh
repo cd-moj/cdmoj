@@ -6,7 +6,8 @@
 # O segredo fica em $BOT_TOKEN_FILE (modo 600). Reaproveita _bearer_token() de lib/auth.sh
 # e a comparação em tempo ~constante de lib/worker-auth.sh (_worker_token_eq).
 
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${BOT_TOKEN_FILE:=$RUNDIR/secrets/bot.token}"
 
 # require_bot — exige Bearer mojb_<token> válido; senão responde e encerra.

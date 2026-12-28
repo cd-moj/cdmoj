@@ -36,7 +36,7 @@ require_auth_contest "$contest"
 source "$_LIBDIR/cohorts.sh"
 source "$_LIBDIR/animeitor.sh"
 cdir="$CONTESTSDIR/$contest"
-ACTIVE="${RUNDIR:-/home/ribas/moj/run}/animeitor/active"
+ACTIVE="${RUNDIR:-$MOJ_WORKROOT/run}/animeitor/active"
 
 _an_state(){   # o estado SEM segredo (o token nunca volta; o usuário sim — é o que o operador digitou)
   local cfg st clk user=""

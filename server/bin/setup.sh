@@ -4,7 +4,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"   # .../cdmoj
 # RUNDIR (estado de runtime) fica FORA do repo e é configurável; default no workspace.
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${NEWSDIR:=$ROOT/server/var/news}"
 mkdir -p "$RUNDIR/sessions" "$RUNDIR/spool/submissions" \
          "$RUNDIR/spool/submissions-done" "$RUNDIR/results" "$NEWSDIR"

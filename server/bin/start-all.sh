@@ -19,7 +19,9 @@ else
 fi
 
 echo ">> nginx test + reload…"
-~/nginx-proxy/proxy.sh test >/dev/null 2>&1 && ~/nginx-proxy/proxy.sh reload || echo "   (verifique o nginx-proxy)"
+# nginx user-space do dev: por padrão, o diretório nginx-proxy/ ao lado da raiz do workspace
+PROXY="${MOJ_NGINX_PROXY:-$(cd "$ROOT/../.." && pwd)/nginx-proxy}/proxy.sh"
+"$PROXY" test >/dev/null 2>&1 && "$PROXY" reload || echo "   (verifique o nginx-proxy)"
 
 if ! pgrep -f 'server/daemons/judged.sh' >/dev/null 2>&1; then
   echo ">> iniciando judged (backend=$BACKEND)…"

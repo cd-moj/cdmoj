@@ -22,6 +22,7 @@
 #   owner_rename_report <login>             só leitura: o que ainda aponta p/ o login (dry-run da bin/).
 # Ferramenta p/ consertar o passado: server/bin/owner-rename.sh (dry-run por padrão).
 
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
 declare -F write_meta >/dev/null || source "$(dirname "${BASH_SOURCE[0]}")/problems.sh"
 : "${CONTEST_PERMS:=$CONTESTSDIR/treino/var/contest-perms.json}"
 
@@ -78,8 +79,8 @@ owner_rename_metas(){
   while IFS= read -r -d '' meta; do
     grep -qF "\"$OR_OLD\"" "$meta" 2>/dev/null || continue
     pdir="${meta%/.moj-meta.json}"; org="${pdir%/*}"; org="${org##*/}"
-    mkdir -p "${RUNDIR:-/home/ribas/moj/run}/locks" 2>/dev/null
-    lk="${RUNDIR:-/home/ribas/moj/run}/locks/$(printf '%s' "$pdir" | md5sum 2>/dev/null | cut -c1-24).lock"
+    mkdir -p "${RUNDIR:-$MOJ_WORKROOT/run}/locks" 2>/dev/null
+    lk="${RUNDIR:-$MOJ_WORKROOT/run}/locks/$(printf '%s' "$pdir" | md5sum 2>/dev/null | cut -c1-24).lock"
     rc=0
     ( flock 9 2>/dev/null
       [[ "$(jq -r '.owner // empty' "$meta" 2>/dev/null)" == "$OR_OLD" ]] || exit 3     # já trocado (retomada)

@@ -33,8 +33,9 @@ SERVER_DIR="$(cd "$DAEMON_DIR/.." && pwd)"                     # .../server
 _COMMON_CONF="$SERVER_DIR/etc/common.conf"
 [[ -r "$_COMMON_CONF" ]] && source "$_COMMON_CONF"
 
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$SERVER_DIR/api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${SPOOLDIR:=$RUNDIR/spool/submissions}"
 : "${SPOOLDONEDIR:=$RUNDIR/spool/submissions-done}"
 : "${SCORE_BUILD:=$SERVER_DIR/score/build.sh}"

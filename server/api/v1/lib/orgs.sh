@@ -4,7 +4,8 @@
 # ficam públicos: camada anti-vazamento de prova). Cada usuário tem uma org IMPLÍCITA <login>
 # (sempre privada). É o motor de permissão de acesso a problema + as coleções-curso.
 # Registro atômico (temp+mv, umask 077), espelhando o padrão de collection_* em lib/problems.sh.
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 ORGS_REGISTRY="$CONTESTSDIR/treino/var/orgs.json"
 
 _orgs_read(){ local c; c="$(cat "$ORGS_REGISTRY" 2>/dev/null)"; [[ -n "$c" ]] || c='{}'; printf '%s' "$c"; }

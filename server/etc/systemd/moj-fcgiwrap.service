@@ -1,6 +1,6 @@
 [Unit]
 Description=MOJ fcgiwrap (executa a API bash atrás do nginx via FastCGI)
-Documentation=file:///home/ribas/moj/cdmoj/docs/PLAN.md
+Documentation=file://%h/moj/cdmoj/docs/PLAN.md
 # Pareado com moj-fcgiwrap.socket (socket-activation). Pode rodar standalone
 # também: o ExecStart abre o próprio socket unix com -s.
 After=network.target

@@ -52,9 +52,9 @@ if [[ "$RIG" == prova ]]; then
   DEVBASE="${BANCADA_BASE:-http://127.0.0.1:8080}"
   DEVHOST="zz-bancada.moj.charge.naquadah.com.br"
   trap '[[ -n "${JPIDS[*]:-}" ]] && kill "${JPIDS[@]}" 2>/dev/null; [[ -n "${MPID:-}" ]] && kill "$MPID" 2>/dev/null; [[ -n "${PPID_POLLER:-}" ]] && kill "$PPID_POLLER" 2>/dev/null' EXIT
-  RC="${CONTESTSDIR:-$HOME/moj/contests}"; RR="${RUNDIR:-$HOME/moj/run}"
+  source "$ROOT/api/v1/lib/workroot.sh"; RC="${CONTESTSDIR:-$MOJ_WORKROOT/contests}"; RR="${RUNDIR:-$MOJ_WORKROOT/run}"
   curl -s -o /dev/null -m 3 "$DEVBASE/api/v1/index/status" -H "Host: moj.charge.naquadah.com.br" \
-    || { echo "pilha web de dev fora do ar (start-fcgiwrap.sh + nginx do ~/nginx-proxy)"; exit 1; }
+    || { echo "pilha web de dev fora do ar (start-fcgiwrap.sh + o nginx user-space)"; exit 1; }
   # ESCRITOR ÚNICO: recusa se já há um judged preso ao spool REAL
   for p in $(pgrep -f 'bash judged.sh' 2>/dev/null); do
     if tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | grep -q "^SPOOLDIR=$RR/spool"; then

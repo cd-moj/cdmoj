@@ -348,7 +348,7 @@ check "problemtl 200 + time_limits field" 'okstatus && jvalid && (printf "%s" "$
 
 echo "== ops/updateproblemset (admin, best-effort) =="
 # usa uma ORG real do store de problemas (pós-migração p/ orgs não existe mais "moj-problems")
-REPO="$(ls "${MOJ_PROBLEMS_DIR:-/home/ribas/moj/moj-problems}" 2>/dev/null | head -1)"
+REPO="$(ls "${MOJ_PROBLEMS_DIR:-$ROOT/../../moj-problems}" 2>/dev/null | head -1)"
 if [[ -n "$REPO" ]]; then
   call "/ops/updateproblemset" POST "" "$TTOK" '{"repo":"'"$REPO"'"}'
   check "updateproblemset 200 + success" 'okstatus && jvalid && (printf "%s" "$BODY" | jq -e ".success==true" >/dev/null)'

@@ -7,10 +7,11 @@
 #   3) regenera o índice de donos.
 # Preserva id/layout, contests, históricos e usuários. Idempotente (pula problema que já tem .git).
 set -uo pipefail
-: "${MOJ_PROBLEMS_DIR:=/home/ribas/moj/moj-problems}"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
-: "${RUNDIR:=/home/ribas/moj/run}"
-: "${MOJTOOLS_DIR:=/home/ribas/moj/mojtools}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${MOJ_PROBLEMS_DIR:=$MOJ_WORKROOT/moj-problems}"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
+: "${MOJTOOLS_DIR:=$MOJ_WORKROOT/mojtools}"
 ORGS="$CONTESTSDIR/treino/var/orgs.json"
 REPOS="$CONTESTSDIR/treino/var/problem-repos.json"
 now="$(date +%s)"

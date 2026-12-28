@@ -2,7 +2,7 @@
 # TEMPLATE: gerado em /etc/nginx/conf.d/moj.conf por `server/bin/install-nginx.sh --cert <nome>`.
 # Sem certificado ainda? o installer usa o moj-prod-http.conf.in (HTTP-only) — ver DEPLOY.md.
 # O modelo DEV (nginx user-space, como o próprio usuário, em 8080/8443) é outro:
-# moj-subdomains.conf + ~/nginx-proxy/. Não misture os dois.
+# moj-subdomains.conf.in + o diretório nginx-proxy/. Não misture os dois.
 #
 # UM server block serve o site principal E os subdomínios de contest: o `map` abaixo extrai o
 # <id> de <id>.<host> e o passa em CONTEST_HOST (vazio no site principal). O router.sh impõe

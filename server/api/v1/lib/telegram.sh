@@ -8,7 +8,8 @@
 # 1 Telegram = no máx 1 conta (anti-duplicata). telegram_id imutável (troca de @username não duplica).
 
 declare -F role_suffix_to >/dev/null || source "${BASH_SOURCE[0]%/*}/roles.sh"   # o registro dos papéis (ROLE_RE)
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${TG_NONCE_TTL:=900}"   # 15 min
 
 tg_dir(){ printf '%s/%s/var/telegram' "$CONTESTSDIR" "$1"; }

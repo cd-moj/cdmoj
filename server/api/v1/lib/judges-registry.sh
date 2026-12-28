@@ -5,8 +5,9 @@
 #
 # jr_list_json -> [{host, cpu, arch, langs, cage_root, last_seen, online}] (online = batida dentro do REG_TTL),
 #                 ordenado: online primeiro, depois CPU e host. Nunca vazio: sem registro, "[]".
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
 jr_list_json(){
-  : "${RUNDIR:=/home/ribas/moj/run}"; : "${REGISTRYDIR:=$RUNDIR/registry}"; : "${REG_TTL:=30}"
+  : "${RUNDIR:=$MOJ_WORKROOT/run}"; : "${REGISTRYDIR:=$RUNDIR/registry}"; : "${REG_TTL:=30}"
   local out
   out="$(find "$REGISTRYDIR" -maxdepth 1 -name '*.json' -type f -exec cat {} + 2>/dev/null \
     | jq -s -c --argjson now "$EPOCHSECONDS" --argjson ttl "$REG_TTL" '

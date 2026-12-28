@@ -10,7 +10,8 @@
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh)
 contest="${1:?uso: jplag-run.sh <contest>}"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 : "${JPLAG_JAR:=/opt/moj/jplag/jplag-3.0.0-jar-with-dependencies.jar}"
 : "${JPLAG_MIN_TOKENS:=6}"
 cdir="$CONTESTSDIR/$contest"; jdir="$cdir/jplag"; mkdir -p "$jdir"

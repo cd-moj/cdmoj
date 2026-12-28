@@ -6,7 +6,8 @@
 # DRENA o outbox, devolvendo {items:[{id,text,chats}]} — o bot só envia. Estado por condição em
 # run/alerts/cond-<nome>.json. Sem cron: o poll do bot é o relógio.
 
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${REGISTRYDIR:=$RUNDIR/registry}"
 : "${QUEUEDIR:=$RUNDIR/queue}"
 : "${SPOOLDIR:=$RUNDIR/spool/submissions}"

@@ -30,7 +30,8 @@
 # handler /contest/nutella (action collect). Tolerante a falha (máquina sem samples entra
 # sem série; imagem que falhou fica de fora e é contada em `skipped`).
 set -u
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 export CONTESTSDIR
 
 C="${1:-}"; OUT=""; REAGG=0

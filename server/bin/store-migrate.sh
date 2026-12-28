@@ -6,7 +6,7 @@
 # POR-USUÁRIO (o único modelo da plataforma):
 #   users/<login>/{account.json,history,metrics.json,submissions/,mojlog/,results/}
 #
-# O contest de origem vive ARQUIVADO em --from (padrão: /home/ribas/moj/contests-legado);
+# O contest de origem vive ARQUIVADO em --from (padrão: $MOJ_WORKROOT/contests-legado);
 # a migração roda IN-PLACE lá e, com --apply e verificação OK, faz `mv` para $CONTESTSDIR
 # (o contest volta a ser servido). DRY-RUN por padrão (só relata; não move nada).
 #
@@ -24,7 +24,9 @@
 set -uo pipefail
 
 CONTEST="${1:?uso: store-migrate.sh <contest> [--apply] [--from <dir>]}"; shift
-APPLY=0; FROM="/home/ribas/moj/contests-legado"
+_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$_DIR/../api/v1/lib/workroot.sh"
+APPLY=0; FROM="$MOJ_WORKROOT/contests-legado"
 while (( $# )); do
   case "$1" in
     --apply) APPLY=1 ;;
@@ -33,9 +35,8 @@ while (( $# )); do
   esac
   shift
 done
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 TARGET_ROOT="$CONTESTSDIR"
-_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 CDIR="$FROM/$CONTEST"
 [[ -d "$CDIR" && -f "$CDIR/conf" ]] || { echo "store-migrate: contest não encontrado: $CDIR" >&2; exit 1; }

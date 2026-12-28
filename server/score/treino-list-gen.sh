@@ -14,7 +14,8 @@
 # cache bom por vazio.
 set -u -o pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh)
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 T="$CONTESTSDIR/treino"
 JD="$T/var/jsons"; META="$T/var/jsons-meta"; COUNTS="$T/var/json-count"
 CACHE="$T/var/problems.json"

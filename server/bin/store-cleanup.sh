@@ -13,7 +13,8 @@ set -uo pipefail
 
 CONTEST="${1:?uso: store-cleanup.sh <contest> [--apply]}"
 APPLY=0; [[ "${2:-}" == "--apply" ]] && APPLY=1
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 
 CDIR="$CONTESTSDIR/$CONTEST"
 [[ -d "$CDIR" && -f "$CDIR/conf" ]] || { echo "store-cleanup: contest não encontrado: $CDIR" >&2; exit 1; }

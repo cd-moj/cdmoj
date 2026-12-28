@@ -10,7 +10,8 @@
 # (contests/treino/users/<login>/photo.png, 100x100) NÃO entra: é outro conceito, servido por
 # outra rota — por isso o contest `treino` é pulado.
 set -u
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 APPLY=0; THUMBS=0; ARGS=()
 for a in "$@"; do case "$a" in
   --apply)  APPLY=1;;

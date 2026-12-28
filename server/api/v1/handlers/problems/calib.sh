@@ -7,7 +7,7 @@ require_auth
 source "$_DIR/lib/tl-store.sh"; source "$_DIR/lib/orgs.sh"; source "$_DIR/lib/problems.sh"
 source "$_DIR/lib/tl-sim.sh"   # tl_sim/tl_suggest: o TL de outras configurações, com os tempos desta calibração
 source "$_DIR/lib/calib-expect.sh"   # CALX_JQ: o que cada categoria tem de fazer (fonte única)
-: "${RUNDIR:=/home/ribas/moj/run}"; : "${CALIB_DIR:=$RUNDIR/calib}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"; : "${CALIB_DIR:=$RUNDIR/calib}"
 
 id="$(param id)"
 [[ -n "$id" ]] || fail 400 "Missing id" "id_missing"

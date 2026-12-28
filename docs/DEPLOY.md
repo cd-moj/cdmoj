@@ -4,7 +4,7 @@ São **duas formas**, e elas diferem **só no nginx** (o resto — imagem, quadl
 
 | | **Produção** (máquina dedicada) | **Dev** (máquina de quem programa) |
 |---|---|---|
-| nginx | do **sistema** (root), **80/443**, TLS — `server/bin/install-nginx.sh` | **user-space**, como o próprio usuário, **8080/8443** — `~/nginx-proxy/` |
+| nginx | do **sistema** (root), **80/443**, TLS — `server/bin/install-nginx.sh` | **user-space**, como o próprio usuário, **8080/8443** — um diretório `nginx-proxy/`, por padrão ao lado da raiz do workspace |
 
 O rodapé de todas as páginas mostra a versão em produção, o link do repositório e das issues e
 um contato opcional. `make deploy` grava `web/version.json` (gitignored) com `git describe`; defina
@@ -21,7 +21,7 @@ Atenção: o `moj-app.conf.in` serve o estático com `Cache-Control: no-cache, m
 
 | Componente | O que é | Como sobe |
 |---|---|---|
-| **nginx** (`~/nginx-proxy`) | serve `web/` estático + proxy `/api/v1` → fcgiwrap | `~/nginx-proxy/proxy.sh reload` |
+| **nginx** | serve `web/` estático + proxy `/api/v1` → fcgiwrap | dev: `nginx-proxy/proxy.sh reload`; produção: `systemctl reload nginx` |
 | **fcgiwrap** | roda o `router.sh` (API bash) num socket unix | `server/bin/start-fcgiwrap.sh` |
 | **judged** (daemon) | consome o spool e **enfileira** p/ o pull (dev: julga inline mock/local), grava veredicto + placar | `server/daemons/judged.sh` |
 | **juiz (agente pull)** | máquinas de julgamento: registram capacidade + puxam jobs | repo **judge** separado — ver `judge/README.md` (bring-up por máquina) e `server/judge-gw/PULL.md` |
@@ -206,11 +206,11 @@ sudo bash server/bin/cert-setup.sh --email <você@dominio> --credentials ~/digit
 ## Bring-up (dev/local)
 
 ```bash
-cd /home/ribas/moj
+cd <raiz>/cdmoj                          # <raiz> = o diretório que contém cdmoj/, mojtools/, contests/ e run/
 bash server/bin/setup.sh                 # cria run/, vendora fcgiwrap, copia notícias
 bash server/bin/start-fcgiwrap.sh &       # sobe o fcgiwrap em run/fcgiwrap.sock
-# moj.conf já está em ~/nginx-proxy/conf.d/ :
-~/nginx-proxy/proxy.sh test && ~/nginx-proxy/proxy.sh reload
+# moj.conf e moj-subdomains.conf ficam em <nginx-proxy>/conf.d/ (abaixo):
+<nginx-proxy>/proxy.sh test && <nginx-proxy>/proxy.sh reload
 # daemon de julgamento (mock = não precisa de juiz nem de bubblewrap):
 JUDGE_BACKEND=mock bash server/daemons/judged.sh &     # ou --once para processar 1 e sair
 ```
@@ -220,19 +220,23 @@ a alternativa **bare-metal** — atenção: o `moj-fcgiwrap.socket` abre o socke
 (`/run/user/<uid>/`), então o `fastcgi_pass` do nginx tem de apontar p/ **esse** caminho (ou use o
 `start-fcgiwrap.sh`, que abre em `run/fcgiwrap.sock`, o que os vhosts assumem).
 
-## nginx user-space (dev) — `~/nginx-proxy/conf.d/moj.conf`
+## nginx user-space (dev) — `<nginx-proxy>/conf.d/moj.conf`
+
+> `<nginx-proxy>` é o diretório do nginx do desenvolvedor (config, certificado, logs e o `proxy.sh`), fora deste
+> repo. O `start-all.sh` e o `status.sh` o procuram ao lado da raiz do workspace; em outro lugar, defina
+> `MOJ_NGINX_PROXY`.
 
 > Este é o modelo **de dev** (nginx como o próprio usuário, em 8080/8443, porque usuário sem
 > privilégio não abre porta <1024). Em **produção** use o nginx do sistema (seção acima).
 
 Server block para `moj.charge.naquadah.com.br` (coberto pelo cert wildcard `*.charge.naquadah.com.br`):
-- `root /home/ribas/moj/cdmoj/web` + `index index.html` → frontend estático.
-- `location /api/v1/` → `fastcgi_pass unix:/home/ribas/moj/run/fcgiwrap.sock`, com `SCRIPT_FILENAME=server/api/v1/router.sh` e `PATH_INFO` via `fastcgi_split_path_info`.
+- `root <raiz>/cdmoj/web` + `index index.html` → frontend estático.
+- `location /api/v1/` → `fastcgi_pass unix:<raiz>/run/fcgiwrap.sock`, com `SCRIPT_FILENAME=server/api/v1/router.sh` e `PATH_INFO` via `fastcgi_split_path_info`.
 - `location /docs/` → serve esta documentação.
 
 > **Nota:** o `fcgiwrap` vendorizado (`server/bin/fcgiwrap`) é o binário padrão (aceita `SCRIPT_FILENAME`). Na imagem podman usa-se o pacote `fcgiwrap` da distro.
 
-### Subdomínio de contest — `~/nginx-proxy/conf.d/moj-subdomains.conf`
+### Subdomínio de contest — `<nginx-proxy>/conf.d/moj-subdomains.conf`
 
 Cada contest é acessado por `<id>.moj.<base>` (ex.: `<id>.moj.charge.naquadah.com.br`). Um
 server block com `server_name` **regex** captura o id e o injeta no backend:
@@ -244,8 +248,16 @@ fastcgi_param  CONTEST_HOST  $contestid;   # o router.sh impõe o isolamento
 ```
 
 O `server_name` exato `moj.charge…` (em `moj.conf`) tem precedência para o site principal;
-o regex pega só `<algo>.moj.charge…`. Cópia versionada em `server/etc/nginx/moj-subdomains.conf`.
-Recarregar: `cd ~/nginx-proxy && ./proxy.sh test && ./proxy.sh reload`.
+o regex pega só `<algo>.moj.charge…`. O modelo versionado é o
+`server/etc/nginx/moj-subdomains.conf.in`. Troque os dois caminhos e compare com o instalado antes de
+gravar (ele pode ter outros domínios no `server_name`):
+
+```bash
+W=<raiz>; P=<nginx-proxy>
+sed -e "s|@WORKROOT@|$W|g" -e "s|@NGINX_PROXY@|$P|g" "$W/cdmoj/server/etc/nginx/moj-subdomains.conf.in" \
+  | diff "$P/conf.d/moj-subdomains.conf" -
+"$P/proxy.sh" test && "$P/proxy.sh" reload      # depois de ajustar
+```
 
 > **Cert (HTTPS):** um wildcard cobre **um nível** só — `*.charge.naquadah.com.br` serve
 > `moj.charge…` mas **não** `<id>.moj.charge…` (dois níveis). Para HTTPS nos subdomínios de contest o
@@ -273,11 +285,10 @@ cdmoj, e o esquecido deixava a produção com modificação local (versão "-dir
 recusado). Para regenerar na mão (dev), `make cli-dist`, ou:
 
 ```bash
-bash /home/ribas/moj/moj-cli/mkdist.sh
-install -m755 /home/ribas/moj/moj-cli/dist/moj /home/ribas/moj/moj-cli/dist/moj-contest \
-  /home/ribas/moj/moj-cli/dist/moj-judges /home/ribas/moj/moj-cli/dist/moj-comp \
-  /home/ribas/moj/cdmoj/web/
-install -m644 /home/ribas/moj/moj-cli/dist/moj.build /home/ribas/moj/cdmoj/web/
+cd <raiz>
+bash moj-cli/mkdist.sh
+install -m755 moj-cli/dist/{moj,moj-contest,moj-judges,moj-comp} cdmoj/web/
+install -m644 moj-cli/dist/moj.build cdmoj/web/
 ```
 
 O `mkdist.sh` **carimba o build** (`MOJ_CLI_BUILD=<git-short>-<data>`) dentro de cada artefato e

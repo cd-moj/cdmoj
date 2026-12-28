@@ -1,6 +1,6 @@
 [Unit]
 Description=MOJ Telegram bot (mojinho) — cliente da API, ENJAULADO com bwrap (SAMPLE)
-Documentation=file:///home/ribas/moj/cdmoj/mojinho-bot/README.md
+Documentation=file://%h/moj/cdmoj/mojinho-bot/README.md
 After=network.target
 # Roda via run-caged.sh: jaula bwrap sem /home/workspace/contests/run/moj-problems.
 # Segredos SÓ no dir vivo (~/mojinho-live: token + bot.conf) — nunca no repo/unit.

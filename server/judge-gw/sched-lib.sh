@@ -6,8 +6,9 @@
 
 source "${BASH_SOURCE[0]%/*}/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (ARG_MAX vira arquivo; erro calado vai ao log)
 
-: "${RUNDIR:=/home/ribas/moj/run}"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 : "${REGISTRYDIR:=$RUNDIR/registry}"        # <host>.json por worker (vivo = last_seen recente)
 : "${QUEUEDIR:=$RUNDIR/queue}"              # bandas de prioridade
 : "${ASSIGNEDDIR:=$RUNDIR/assigned}"        # <host>/<ts>_<id>.json reivindicados

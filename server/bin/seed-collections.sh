@@ -4,8 +4,9 @@
 # sobrescreve dono/at de coleção já registrada). Faz com que todo tag já em uso seja uma coleção válida
 # (a curadoria não rejeita o que já existe) e preserva a ponte de histórico (tags legadas = coleções).
 set -uo pipefail
-: "${MOJ_PROBLEMS_DIR:=/home/ribas/moj/moj-problems}"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${MOJ_PROBLEMS_DIR:=$MOJ_WORKROOT/moj-problems}"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 REG="$CONTESTSDIR/treino/var/collections.json"
 ORGS="$CONTESTSDIR/treino/var/orgs.json"
 now="$(date +%s)"

@@ -29,8 +29,9 @@
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 _conf="$HERE/../etc/common.conf"; [[ -f "$_conf" ]] && source "$_conf"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$HERE/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 export CONTESTSDIR RUNDIR
 LIB="$HERE/../api/v1/lib"
 source "$LIB/common.sh" 2>/dev/null

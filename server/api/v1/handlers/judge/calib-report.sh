@@ -21,7 +21,7 @@ require_method POST
 require_worker
 source "$_DIR/../../judge-gw/sched-lib.sh"   # valid_hostname
 source "$_DIR/lib/tl-store.sh"; source "$_DIR/lib/problems.sh"; source "$_DIR/lib/calib-expect.sh"
-: "${RUNDIR:=/home/ribas/moj/run}"; : "${CALIB_DIR:=$RUNDIR/calib}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"; : "${CALIB_DIR:=$RUNDIR/calib}"
 
 bf="$(read_body_file)"; trap 'rm -f "$bf"' EXIT
 jq -e . >/dev/null 2>&1 < "$bf" || fail 400 "Invalid JSON body" "bad_json"

@@ -7,8 +7,9 @@
 # que o mojtools/gen-problem-owners.sh usa como fallback de public_at (o meta, quando existe, ganha).
 #   uso: MOJ_PROBLEMS_DIR=… CONTESTSDIR=… bash backfill-public-at.sh
 set -u
-: "${MOJ_PROBLEMS_DIR:=/home/ribas/moj/moj-problems}"
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${MOJ_PROBLEMS_DIR:=$MOJ_WORKROOT/moj-problems}"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 IDX="$CONTESTSDIR/treino/var/problem-owners.json"
 OUT="$CONTESTSDIR/treino/var/public-at-seed.json"
 [[ -f "$IDX" ]] || { echo "índice inexistente: $IDX" >&2; exit 1; }

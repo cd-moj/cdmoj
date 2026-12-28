@@ -1,6 +1,6 @@
 [Unit]
 Description=MOJ: snapshot do contest %i (plano de desastre durante a prova)
-Documentation=file:///home/ribas/moj/cdmoj/server/bin/contest-backup.sh
+Documentation=file://%h/moj/cdmoj/server/bin/contest-backup.sh
 
 [Service]
 Type=oneshot

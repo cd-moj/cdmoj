@@ -33,7 +33,8 @@
 # calib-report.sh (grava o sumário do Painel), lib/problems.sh (problem_commit marca stale),
 # server/bin/calib-summary-rebuild.sh. A tela e a CLI só MOSTRAM `expect` — nunca reescreva a regra lá.
 # ⚠ O jq mora em VARIÁVEL: o jq-portability.sh não o compila. Rode o smoke-calib-expect.sh com o jq 1.7.
-: "${RUNDIR:=/home/ribas/moj/run}"; : "${CALIB_DIR:=$RUNDIR/calib}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"; : "${CALIB_DIR:=$RUNDIR/calib}"
 : "${CALX_SUM_DIR:=$RUNDIR/calib-sum}"        # um <id>.json por problema (entrada pronta do sumário)
 : "${CAL_SUMMARY:=$RUNDIR/calib-summary.json}" # mapa id→entrada que o /problems/status lê (upsert por evento)
 

@@ -15,8 +15,9 @@
 # Agendar: systemd `moj-contest-backup@<contest>.timer` (a cada 5 min — ver etc/systemd/).
 # Restore: parar moj-judged, extrair o tar em contests/ (e spool/ se quiser), religar.
 set -euo pipefail
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
-: "${RUNDIR:=/home/ribas/moj/run}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
+: "${RUNDIR:=$MOJ_WORKROOT/run}"
 : "${MOJ_BACKUP_DEST:=/var/backups/moj}"
 
 CONTEST=""; DEST="$MOJ_BACKUP_DEST"; KEEP=48

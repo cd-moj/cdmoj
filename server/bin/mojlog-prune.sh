@@ -9,7 +9,8 @@
 # DRY-RUN por padrão. --apply apaga e registra uma linha em <contest>/var/admin-audit.log.
 # DESTRUTIVO: rode com OK explícito e por contest (--contest) quando for evento grande.
 set -uo pipefail
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 APPLY=0; ONLY=""; DAYS=180
 while [[ $# -gt 0 ]]; do case "$1" in
   --apply) APPLY=1;; --contest) ONLY="${2:-}"; shift;; --ended-days) DAYS="${2:-180}"; shift;;

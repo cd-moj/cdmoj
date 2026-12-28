@@ -22,7 +22,8 @@
 # The numeric probid is the index where a 5-tuple starts in PROBS, i.e. the
 # judge dispatcher does SITE=${PROBS[PROBID]} / IDSITE=${PROBS[PROBID+1]}.
 
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 
 sc_die() { echo "${SC_PROG:-updatescore}: $*" >&2; exit 1; }
 

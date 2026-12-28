@@ -12,7 +12,8 @@
 # então nunca aparecem p/ ninguém). Precompute (o handler serve o cache filtrado).
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh)
-: "${CONTESTSDIR:=/home/ribas/moj/contests}"
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+: "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 _SDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$_SDIR/../api/v1/lib/users.sh" 2>/dev/null   # emit_history_stream
 

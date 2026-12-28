@@ -1,6 +1,6 @@
 [Unit]
 Description=MOJ — alimentador do telão (API do Animeitor: relógio 1 s + submissões 2 s)
-Documentation=file:///home/ribas/moj/cdmoj/docs/ANIMEITOR.md
+Documentation=file://%h/moj/cdmoj/docs/ANIMEITOR.md
 After=network-online.target
 
 [Service]
