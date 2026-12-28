@@ -76,7 +76,7 @@ echo "== /index/contests: o TSV é cacheado, e o cache NÃO congela o relógio =
 # a cada visita. O TSV virou cache invalidado por EVENTO (conf mais novo / contest criado), e
 # p/ isso teve de ficar independente da hora: quem classifica aberto/por vir/encerrado é o jq.
 # É essa independência que este bloco prova — sem ela, cache e relógio brigam em silêncio.
-TSVC="$FIX/run/index-contests.tsv"
+TSVC="$FIX/run/index-contests.2.tsv"
 call /index/contests GET '' '' ''
 ck "o cache do TSV foi gravado"       '[[ -s "$TSVC" ]]'
 M0="$(mt "$TSVC")"
@@ -138,6 +138,17 @@ ck "e sem mudança nenhuma o cache segue valendo" '[[ "$(mt "$TSVC")" == "$M3" ]
 sed 's/^CONTEST_NAME=.*/CONTEST_NAME=Trocado/' "$FIX/zzz-ult/conf" > "$FIX/zzz-ult/conf.t"; touch -d '1 hour ago' "$FIX/zzz-ult/conf.t"; mv "$FIX/zzz-ult/conf.t" "$FIX/zzz-ult/conf"
 call /index/contests GET '' '' 'all=1'
 ck "conf trocado por mv, com data antiga, também refaz" '[[ "$(jq -r ".closed.items[] | select(.id == \"zzz-ult\").title" <<<"$BODY")" == Trocado ]]'
+
+# o cache do botão de participação virtual segue a mesma regra: a publicação que muda durante a conta não se perde. O conf é lido duas vezes
+# (a varredura e o portão do virtual); na segunda ele toca o carimbo que a despublicação de um problema toca
+mkdir -p "$FIX/virt/var" "$FIX/treino/var"; ST="$FIX/treino/var/.treino-list-dirty"; VOKC="$FIX/run/index-virtual.tsv"
+printf 'CONTEST_ID=virt\nCONTEST_NAME=Virt\nCONTEST_TYPE=icpc\nCONTEST_MODULES=virtual\nCONTEST_START=1\nCONTEST_END=2\n[[ -e %q ]] && { [[ -e %q ]] || { : > %q; : > %q; }; } || : > %q\n' \
+  "$FIX/run/v1" "$FIX/run/v2" "$FIX/run/v2" "$ST" "$FIX/run/v1" > "$FIX/virt/conf"
+call /index/contests GET '' '' 'all=1'
+ck "o portão do virtual rodou e a publicação mudou no meio" '[[ -e "$FIX/run/v2" && -s "$VOKC" ]]'
+ck "o cache do virtual fica mais velho que a mudança" '[[ "$ST" -nt "$VOKC" ]]'
+call /index/contests GET '' '' 'all=1'
+ck "a visita seguinte o refaz, e não sobra temporário" '[[ "$VOKC" -nt "$ST" && -z "$(find "$FIX/run" -name "*.tmp.*" -o -name "*.ini*")" ]]'
 
 echo "== /index/contests: conf torto não revela =="
 mkdir -p "$FIX/torto/var" "$FIX/quebrado/var" "$FIX/falso/var"

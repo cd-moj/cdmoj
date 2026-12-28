@@ -99,11 +99,11 @@ for k in start end login_start freeze; do
   [[ "$k" == freeze ]] && freeze_change_guard "$contest" "$v"
 done
 # a janela que VAI ficar no conf (o que veio + o que já está lá) termina depois de começar, como na criação e nas rodadas. Só quando ela
-# muda: contest antigo com a janela torta segue podendo salvar o resto
+# muda: contest antigo com a janela torta segue podendo salvar o resto. Fim 0 = sem fim definido (contest-gate.sh)
 if has start || has end; then
   jq -e --arg s "$(conf_value "$contest" CONTEST_START)" --arg e "$(conf_value "$contest" CONTEST_END)" '[$s, $e | tonumber? // null] as [$s0, $e0]
     | (if has("start") then .start | tonumber else $s0 end) as $s1 | (if has("end") then .end | tonumber else $e0 end) as $e1
-    | $s1 == null or $e1 == null or $e1 > $s1 or ($s1 == $s0 and $e1 == $e0)' >/dev/null 2>&1 <<<"$body" || fail 422 "o fim deve ser depois do início" "end_before_start"
+    | $s1 == null or $e1 == null or $e1 == 0 or $e1 > $s1 or ($s1 == $s0 and $e1 == $e0)' >/dev/null 2>&1 <<<"$body" || fail 422 "o fim deve ser depois do início" "end_before_start"
 fi
 if has locale; then v="$(jq -r '.locale // ""' <<<"$body")"; [[ -z "$v" ]] || contest_locale_ok "$v" || fail 422 "locale inválido (pt, en ou es)" "locale_invalid"; fi
 if has tz; then v="$(jq -r '.tz // ""' <<<"$body")"; [[ -z "$v" || "$v" == null ]] || tz_canon "$v" >/dev/null || fail 422 "fuso horário desconhecido (ex.: America/Santiago)" "tz_invalid"; fi

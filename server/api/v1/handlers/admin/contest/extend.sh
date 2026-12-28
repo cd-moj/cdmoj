@@ -19,7 +19,7 @@ is_admin || fail 403 "Admin only" "admin_required"
 conf="$CONTESTSDIR/$contest/conf"
 conf_value_to prev "$contest" CONTEST_END
 conf_value_to ini "$contest" CONTEST_START
-[[ ! "$ini" =~ ^[0-9]{1,18}$ ]] || (( ${#end_epoch} <= 18 && 10#$end_epoch > 10#$ini )) || fail 422 "o fim deve ser depois do início" "end_before_start"
+[[ ! "$ini" =~ ^[0-9]{1,18}$ ]] || (( ${#end_epoch} <= 18 && (10#$end_epoch == 0 || 10#$end_epoch > 10#$ini) )) || fail 422 "o fim deve ser depois do início" "end_before_start"
 printf 'CONTEST_END=%s\n' "$end_epoch" >> "$conf"
 audit_log_to "$contest" contest-extend "de=${prev:-?} para=$end_epoch"
 

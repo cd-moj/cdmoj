@@ -46,10 +46,13 @@ call /contest/admin/settings POST "{\"name\":\"Nao Grava\",\"start\":$FUT,\"end\
 ck "fim antes do início: 422, nada gravado" '[[ "$(ERR)" == end_before_start ]] && cmp -s "$C/conf" "$C/conf.antes"'
 call /contest/admin/settings POST "{\"start\":$(( E0 + 10 ))}" adm 'contest=sc'
 ck "só o início, depois do fim que já está no conf: 422" '[[ "$(ERR)" == end_before_start && "$(jan)" == "$S0 $E0" ]]'
-call /contest/admin/settings POST '{"end":0}' adm 'contest=sc'
+call /contest/admin/settings POST "{\"end\":$S0}" adm 'contest=sc'
 ck "só o fim, antes do início que já está no conf: 422" '[[ "$(ERR)" == end_before_start && "$(jan)" == "$S0 $E0" ]]'
 call /contest/admin/settings POST "{\"start\":$(( E0 + 10 )),\"end\":$(( E0 + 20 ))}" adm 'contest=sc'
 ck "a janela inteira para depois da antiga: grava" '[[ "$(jq -r .saved <<<"$BODY")" == true && "$(jan)" == "$(( E0 + 10 )) $(( E0 + 20 ))" ]]'
+sed -i "s/^CONTEST_END=.*/CONTEST_END=0/" "$C/conf"
+call /contest/admin/settings POST "{\"start\":$(( E0 + 30 ))}" adm 'contest=sc'
+ck "fim 0 = sem fim definido: o início muda" '[[ "$(jq -r .saved <<<"$BODY")" == true && "$(jan)" == "$(( E0 + 30 )) 0" ]]'
 sed -i "s/^CONTEST_START=.*/CONTEST_START=500/; s/^CONTEST_END=.*/CONTEST_END=400/" "$C/conf"
 call /contest/admin/settings POST '{"name":"Torto Antigo","start":500,"end":400}' adm 'contest=sc'
 ck "contest que já tinha a janela torta salva o resto" '[[ "$(jq -r .saved <<<"$BODY")" == true ]] && grep -q "^CONTEST_NAME=Torto" "$C/conf"'

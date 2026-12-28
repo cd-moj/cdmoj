@@ -39,7 +39,7 @@ US=$'\x1f'
 # no primeiro achado. Nada de teto de idade: o TSV não depende mais da hora.
 # O cache leva a hora em que a varredura COMEÇOU, não a em que terminou (28/12/2026): o conf que muda durante a varredura, depois de
 # lido, continua mais novo que o cache, e a próxima visita refaz. `-cnewer` pega também o conf trocado por `mv` (a data é a do temporário).
-TSVC="$RUNDIR/index-contests.tsv"
+TSVC="$RUNDIR/index-contests.2.tsv"   # mudou o que a varredura decide? troque o número: o cache mora num volume e sobrevive ao deploy
 _tsv_fresco(){
   [[ -s "$TSVC" ]] || return 1
   [[ "$CONTESTSDIR" -nt "$TSVC" ]] && return 1
@@ -125,11 +125,12 @@ VOKC="$RUNDIR/index-virtual.tsv"; VSTAMP="$CONTESTSDIR/treino/var/.treino-list-d
 if [[ -f "$VOKC" && ! "$TSV" -nt "$VOKC" ]] && { [[ ! -e "$VSTAMP" ]] || [[ ! "$VSTAMP" -nt "$VOKC" ]]; }; then :; else
   declare -F vr_load >/dev/null || source "$_LIBDIR/virtual.sh"
   mkdir -p "${VOKC%/*}" 2>/dev/null
-  _vt="$VOKC.tmp.${BASHPID}"
+  _vt="$VOKC.tmp.${BASHPID}"; { : > "$_vt.ini"; } 2>/dev/null   # o mesmo carimbo de largada: problema despublicado durante a conta não se perde
   while IFS="$US" read -r _s _id _t _e _np _r _ro _rc _rl _w _os _rep _virt; do
     [[ "$_virt" == 1 ]] || continue
     if ( VR_IGNORE="running" vr_load "$_id" ) >/dev/null 2>&1; then printf '%s\t1\n' "$_id"; else printf '%s\t0\n' "$_id"; fi
-  done < "$TSV" > "$_vt" 2>/dev/null && mv -f "$_vt" "$VOKC" 2>/dev/null || rm -f "$_vt" 2>/dev/null
+  done < "$TSV" > "$_vt" 2>/dev/null && touch -r "$_vt.ini" -d '-0.01 seconds' "$_vt" 2>/dev/null && mv -f "$_vt" "$VOKC" 2>/dev/null || rm -f "$_vt" 2>/dev/null
+  rm -f "$_vt.ini" 2>/dev/null
 fi
 [[ -f "$VOKC" ]] || : > "$VOKC" 2>/dev/null
 VOKF="$VOKC"; [[ -r "$VOKF" ]] || VOKF=/dev/null
