@@ -30,6 +30,7 @@
 #   contests/<c>/docs/index.json             [{type,lang,fmt,bytes,generated_at,by}]
 : "${DOC_TYPES:=info-sheet contest times editorial}"
 # cadeia de linguagens permitidas (folha de time limits) — fonte única, a MESMA do /submit
+[[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
 declare -F effective_problem_langs >/dev/null || source "$_DIR/lib/langs.sh" 2>/dev/null || true
 # pkg_path (editorial lê docs/solucao.md do PACOTE do problema)
 declare -F pkg_path >/dev/null || source "$_DIR/lib/tl-store.sh" 2>/dev/null || true

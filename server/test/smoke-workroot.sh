@@ -9,6 +9,7 @@ ck(){ if [[ "$2" == "$3" ]]; then echo "  ok: $1"; ((pass++)); else printf '  FA
 mkdir -p "$W/cdmoj" "$W/contests" "$W/run" "$W/moj-problems" "$W/mojtools"
 ( cd "$ROOT/.." && tar -c --exclude='server/test' --exclude='server/bin/fcgiwrap' server mojinho-bot/palavras-para-senha ) | tar -x -C "$W/cdmoj"
 S="$W/cdmoj/server"; L="$S/api/v1/lib"
+mkdir -p "$S/var/news"   # a imagem sai sem var/ (dado de runtime): sem o diretório, o readlink -f abaixo devolve vazio
 # ambiente LIMPO: nada do shell de quem roda a suíte pode responder no lugar do padrão
 limpo(){ env -i PATH="$PATH" HOME="$W" "$@"; }
 V='for v in CONTESTSDIR RUNDIR MOJ_PROBLEMS_DIR MOJTOOLS_DIR SESSIONDIR SPOOLDIR; do printf "%s " "${!v:-VAZIO}"; done; readlink -f "$NEWSDIR"'
