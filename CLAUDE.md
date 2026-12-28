@@ -1236,8 +1236,10 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   competição começar).** Antes do `CONTEST_START`, `/contest/score` serve
   `var/placar-prestart.txt` (`build.sh <c> --prestart`; `MOJ_PRESTART=1` zera as tuplas no
   `sc_load` — vale p/ todos os modos): os times da visão pública SEM coluna de problema;
-  `is_judge` segue no completo. `/index/contests` emite `problems_count:0` p/ `upcoming` pela
-  mesma regra. **O placar COMPLETO é montado ANTES da largada** (`score_build_bg`, lib/common.sh, 15/10/2026): o ramo
+  `is_judge` segue no completo. `/index/contests` emite `problems_count:0` p/ quem ainda não começou (vale o INÍCIO, não a coluna) pela
+  mesma regra. **O cache dele (`run/index-contests.tsv`) leva a hora em que a varredura COMEÇOU** (28/12/2026): com a do fim, o conf que mudava
+  durante a varredura (até um `SECRET=1`) parecia mais velho que o cache e nunca era visto. Molde para todo cache por mtime montado de várias fontes:
+  carimbo criado antes de ler a 1ª, `touch -r` antes do `mv`. **O placar COMPLETO é montado ANTES da largada** (`score_build_bg`, lib/common.sh, 15/10/2026): o ramo
   pré-início do `/contest/score` e a varredura pré-início do judged (`prestart_warm_sweep`, todo contest na janela) o
   montam destacado quando `var/placar.txt` não existe — sem cache, o 1º build no segundo do início fazia todos esperarem
   no `regen_locked` (-w 20) e o pool do fcgiwrap parava junto (ensaio de 800 times: ~11 s). Teste:

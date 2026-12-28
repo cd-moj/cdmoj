@@ -370,7 +370,7 @@
         "tags": [
           "index"
         ],
-        "summary": "Contests (abertos/por vir/encerrados); problems_count é 0 em contest por vir (não revela a quantidade de problemas antes do início). virtual_url só quando o portão do virtual passa (vr_load); registration só com a inscrição em vigor (roster + módulo inscricoes + contas do treino)",
+        "summary": "Contests (abertos/por vir/encerrados); problems_count é 0 em contest que ainda não começou, mesmo com o fim gravado antes do início (não revela a quantidade de problemas antes do início). virtual_url só quando o portão do virtual passa (vr_load); registration só com a inscrição em vigor (roster + módulo inscricoes + contas do treino)",
         "parameters": [
           {
             "name": "page",
@@ -4062,6 +4062,9 @@
         "responses": {
           "200": {
             "description": "ok"
+          },
+          "422": {
+            "description": "end_before_start"
           }
         }
       }
@@ -6130,6 +6133,9 @@
         "responses": {
           "200": {
             "description": "{saved,changed}"
+          },
+          "422": {
+            "description": "campo inválido (name_invalid | int_invalid | locale_invalid | tz_invalid | …) | end_before_start: a janela que ficaria no contest termina antes de começar (só quando start ou end muda); nada gravado"
           }
         },
         "description": "review_judges (1..5, default 2): quantos juízes humanos validam cada veredicto na correção manual. balloons_during_freeze (bool, default false): entregar balão com o placar CONGELADO. O default RETÉM — acerto feito no freeze não vira tarefa de entrega e não é entregue depois; ligar libera retroativamente os retidos (resposta traz balloons_released) e o GET traz balloons_frozen com quantos estão suprimidos."

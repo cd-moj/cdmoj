@@ -314,6 +314,8 @@ acall "/admin/passwd" POST "" "$KTOK" '{"contest":"treino","login":"teach.admin"
 check "a PRÓPRIA senha segue trocável pelo .admin comum" '[[ "$OUT" == *"Status: 200"* ]] && [[ "$(jq -r .password "$TMPC/treino/users/teach.admin/account.json")" == minha ]]'
 
 echo "== admin/contest/extend (POST admin) =="
+acall "/admin/contest/extend" POST "" "$TOKEN" '{"contest":"'"$CONTEST"'","end_epoch":1}'
+check "extend para antes do início: 422, conf intacto" '[[ "$OUT" == *end_before_start* ]] && ! grep -qx "CONTEST_END=1" "$TMPC/$CONTEST/conf"'
 acall "/admin/contest/extend" POST "" "$TOKEN" '{"contest":"'"$CONTEST"'","end_epoch":1999999999}'
 check "extend 200" '[[ "$OUT" == *"Status: 200"* ]]'
 check "extend appended CONTEST_END" 'tail -1 "$TMPC/$CONTEST/conf" | grep -qx "CONTEST_END=1999999999"'

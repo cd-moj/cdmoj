@@ -122,4 +122,31 @@ PROBS=()
 call /index/contests GET '' '' 'all=1'
 ck "contest NOVO também invalida"      '[[ "$(mt "$TSVC")" != "$M2" ]] && [[ "$(jq -r "[.closed.items[].id]|index(\"novo\")" <<<"$BODY")" != null ]]'
 
+echo "== /index/contests: o que muda DURANTE a varredura não se perde (28/12/2026) =="
+# o conf do `zzz-ult` (o último a ser lido) muda o do `aaa-pri` (já lido) na 1ª vez em que a varredura o lê: é a corrida, sem depender de sorte
+mkdir -p "$FIX/aaa-pri/var" "$FIX/zzz-ult/var"
+printf 'CONTEST_ID=aaa-pri\nCONTEST_NAME=Primeiro\nCONTEST_START=1\nCONTEST_END=2\n' > "$FIX/aaa-pri/conf"
+printf 'CONTEST_ID=zzz-ult\nCONTEST_NAME=Ultimo\nCONTEST_START=1\nCONTEST_END=2\n[[ -e %q ]] || { : > %q; echo SECRET=1 >> %q; }\n' "$FIX/run/ja" "$FIX/run/ja" "$FIX/aaa-pri/conf" > "$FIX/zzz-ult/conf"
+tem(){ jq -e --arg i "$1" '[.open[], .upcoming[], .closed.items[]] | any(.id == $i)' >/dev/null 2>&1 <<<"$BODY"; }
+call /index/contests GET '' '' 'all=1'
+ck "a varredura leu os dois (o primeiro ainda sem o segredo)" 'tem aaa-pri && tem zzz-ult && [[ -e "$FIX/run/ja" ]]'
+call /index/contests GET '' '' 'all=1'
+ck "na visita seguinte o contest que virou secreto saiu da lista" '! tem aaa-pri && tem zzz-ult'
+M3="$(mt "$TSVC")"; sleep 1; call /index/contests GET '' '' 'all=1'
+ck "e sem mudança nenhuma o cache segue valendo" '[[ "$(mt "$TSVC")" == "$M3" ]]'
+# conf trocado por `mv`: a data do arquivo é a do temporário, anterior ao cache
+sed 's/^CONTEST_NAME=.*/CONTEST_NAME=Trocado/' "$FIX/zzz-ult/conf" > "$FIX/zzz-ult/conf.t"; touch -d '1 hour ago' "$FIX/zzz-ult/conf.t"; mv "$FIX/zzz-ult/conf.t" "$FIX/zzz-ult/conf"
+call /index/contests GET '' '' 'all=1'
+ck "conf trocado por mv, com data antiga, também refaz" '[[ "$(jq -r ".closed.items[] | select(.id == \"zzz-ult\").title" <<<"$BODY")" == Trocado ]]'
+
+echo "== /index/contests: conf torto não revela =="
+mkdir -p "$FIX/torto/var" "$FIX/quebrado/var" "$FIX/falso/var"
+printf 'CONTEST_ID=torto\nCONTEST_NAME=Torto\nCONTEST_START=%s\nCONTEST_END=2\nPROBS=( x c#a A A c#a )\n' "$(( $(date +%s) + 9999 ))" > "$FIX/torto/conf"
+printf 'CONTEST_ID=quebrado\nCONTEST_NAME=Quebrado\nCONTEST_START=1\nCONTEST_END=2\nX="aberta\nSECRET=1\n' > "$FIX/quebrado/conf"
+printf 'CONTEST_ID=falso\nCONTEST_NAME=Falso\nCONTEST_START=1\nCONTEST_END=2\n[[ 1 == 2 ]]\n' > "$FIX/falso/conf"
+call /index/contests GET '' '' 'all=1'
+ck "ainda não começou e o fim está no passado: aparece SEM o nº de problemas" '[[ "$(jq -r ".closed.items[] | select(.id == \"torto\").problems_count" <<<"$BODY")" == 0 ]]'
+ck "conf com erro de sintaxe (o SECRET vem depois do erro) fica fora da lista" '! tem quebrado'
+ck "conf válido cuja última linha devolve falso segue na lista" 'tem falso'
+
 echo ""; echo "RESULT: $pass passed, $fail failed"; exit $(( fail>0?1:0 ))

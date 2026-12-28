@@ -38,6 +38,23 @@ call /contest/admin/settings GET '' adm 'contest=sc'
 ck "GET reflete login_enabled false/show_editor false" '[[ "$(jq -r .login_enabled <<<"$BODY")" == "false" && "$(jq -r .show_editor <<<"$BODY")" == "false" ]]'
 ck "auditoria settings" 'grep -q "	settings	" "$C/var/admin-audit.log"'
 
+echo "== a janela que fica no conf termina depois de começar (28/12/2026) =="
+S0="$(sed -n 's/^CONTEST_START=//p' "$C/conf")"; E0="$(sed -n 's/^CONTEST_END=//p' "$C/conf")"; ERR(){ jq -r '.error.code // ""' <<<"$BODY"; }
+jan(){ echo "$(sed -n 's/^CONTEST_START=//p' "$C/conf") $(sed -n 's/^CONTEST_END=//p' "$C/conf")"; }
+cp "$C/conf" "$C/conf.antes"
+call /contest/admin/settings POST "{\"name\":\"Nao Grava\",\"start\":$FUT,\"end\":$(( FUT - 10 ))}" adm 'contest=sc'
+ck "fim antes do início: 422, nada gravado" '[[ "$(ERR)" == end_before_start ]] && cmp -s "$C/conf" "$C/conf.antes"'
+call /contest/admin/settings POST "{\"start\":$(( E0 + 10 ))}" adm 'contest=sc'
+ck "só o início, depois do fim que já está no conf: 422" '[[ "$(ERR)" == end_before_start && "$(jan)" == "$S0 $E0" ]]'
+call /contest/admin/settings POST '{"end":0}' adm 'contest=sc'
+ck "só o fim, antes do início que já está no conf: 422" '[[ "$(ERR)" == end_before_start && "$(jan)" == "$S0 $E0" ]]'
+call /contest/admin/settings POST "{\"start\":$(( E0 + 10 )),\"end\":$(( E0 + 20 ))}" adm 'contest=sc'
+ck "a janela inteira para depois da antiga: grava" '[[ "$(jq -r .saved <<<"$BODY")" == true && "$(jan)" == "$(( E0 + 10 )) $(( E0 + 20 ))" ]]'
+sed -i "s/^CONTEST_START=.*/CONTEST_START=500/; s/^CONTEST_END=.*/CONTEST_END=400/" "$C/conf"
+call /contest/admin/settings POST '{"name":"Torto Antigo","start":500,"end":400}' adm 'contest=sc'
+ck "contest que já tinha a janela torta salva o resto" '[[ "$(jq -r .saved <<<"$BODY")" == true ]] && grep -q "^CONTEST_NAME=Torto" "$C/conf"'
+cat "$C/conf.antes" > "$C/conf"; rm -f "$C/conf.antes"
+
 echo "== abertura do login: login_start 0 APAGA (TCP 2026: esvaziar o campo não apagava) =="
 call /contest/admin/settings POST "{\"login_start\":$(( FUT-600 ))}" adm 'contest=sc'
 ck "login_start gravado"         'grep -q "^LOGIN_START_TIME=$(( FUT-600 ))$" "$C/conf"'

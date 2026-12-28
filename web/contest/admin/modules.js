@@ -87,5 +87,6 @@ export function esqErrorText(e) {
   if (code === 'module_needs_editor') return T('O módulo Esqueletos de código está ligado e precisa do editor embutido: desligue o módulo antes (Central › Módulos).', 'The Code skeleton module is on and needs the built-in editor: turn the module off first (Home › Modules).', 'El módulo Esqueleto de código está activado y necesita el editor integrado: desactiva el módulo antes (Central › Módulos).');
   if (code === 'code_too_big') return T('Esqueleto grande demais (máximo de 64 KB).', 'Skeleton too large (64 KB maximum).', 'Esqueleto demasiado grande (máximo de 64 KB).');
   if (code === 'lang_invalid') return T('Linguagem inválida para este contest.', 'Invalid language for this contest.', 'Lenguaje inválido para esta competencia.');
+  if (code === 'end_before_start') return T('O fim tem de ser depois do início.', 'The end must be after the start.', 'El fin tiene que ser después del inicio.');
   return (e && e.message) || T('erro', 'error', 'error');
 }

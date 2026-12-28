@@ -37,6 +37,8 @@ US=$'\x1f'
 # Frescor por EVENTO: (a) `contests/` mais novo que o cache = contest criado ou removido (teste
 # builtin); (b) algum `conf` mais novo = contest editado — UM `find` com `-print -quit`, que sai
 # no primeiro achado. Nada de teto de idade: o TSV não depende mais da hora.
+# O cache leva a hora em que a varredura COMEÇOU, não a em que terminou (28/12/2026): o conf que muda durante a varredura, depois de
+# lido, continua mais novo que o cache, e a próxima visita refaz. `-cnewer` pega também o conf trocado por `mv` (a data é a do temporário).
 TSVC="$RUNDIR/index-contests.tsv"
 _tsv_fresco(){
   [[ -s "$TSVC" ]] || return 1
@@ -44,14 +46,16 @@ _tsv_fresco(){
   # o CÓDIGO que monta o TSV também é entrada: um deploy que muda a regra (07/10/2026: o "Inscreva-se" passou a exigir
   # a inscrição em vigor) refaz o cache no 1º acesso, em vez de servir a regra velha até algum conf mudar
   [[ "${BASH_SOURCE[0]}" -nt "$TSVC" || "$_LIBDIR/registration.sh" -nt "$TSVC" ]] && return 1
-  [[ -z "$(find "$CONTESTSDIR" -maxdepth 2 -name conf -newer "$TSVC" -print -quit 2>/dev/null)" ]]
+  [[ -z "$(find "$CONTESTSDIR" -maxdepth 2 -name conf \( -newer "$TSVC" -o -cnewer "$TSVC" \) -print -quit 2>/dev/null)" ]]
 }
 if _tsv_fresco; then
   TSV="$TSVC"
 else
 
 TSV="$(mktemp)" || fail 500 "Falha ao criar temporário" "tmp_failed"
-trap 'rm -f "$TSV"' EXIT
+mkdir -p "${TSVC%/*}" 2>/dev/null
+INI="$TSVC.ini.${BASHPID}"; { : > "$INI"; } 2>/dev/null   # o relógio da varredura: criado antes de ler o primeiro conf
+trap 'rm -f "$TSV" "$INI"' EXIT
 
 # 1 linha por contest, SEM NADA QUE DEPENDA DA HORA (ver o cabeçalho):
 #   start \x1f id \x1f título \x1f end \x1f nprobs \x1f reg \x1f ro \x1f rc \x1f rl \x1f warmup \x1f início-oficial \x1f relatório-publicado
@@ -63,7 +67,9 @@ for d in "$CONTESTSDIR"/*/; do
     CONTEST_START=""; CONTEST_END=""; CONTEST_NAME=""; SECRET=""; PROBS=()
     REG_OPEN=""; REG_CLOSE=""; REG_LATE_MINUTES=""; ROUND_KIND=""; REPORT_PUBLISHED=""
     CONTEST_MODULES=""; CONTEST_TYPE=""; FREEZE_TIME=""
-    source "$c/conf" 2>/dev/null
+    # conf que não se lê até o fim (erro de sintaxe) fica FORA da lista: o que vem depois do erro, inclusive o SECRET, não valeu.
+    # O `bash -n` só roda quando o source falha, e separa o erro de sintaxe da última linha que devolve falso
+    source "$c/conf" 2>/dev/null || bash -n "$c/conf" 2>/dev/null || exit 0
     [[ "$SECRET" == 1 ]] && exit 0   # SUPER SECRETO: fora de abertos/por vir/encerrados
     [[ "$CONTEST_START" =~ ^[0-9]+$ && "$CONTEST_END" =~ ^[0-9]+$ ]] || exit 0
     t="${CONTEST_NAME//$'\x1f'/ }"; t="${t//$'\n'/ }"; t="${t//$'\t'/ }"
@@ -104,8 +110,9 @@ for d in "$CONTESTSDIR"/*/; do
       "$reg" "$ro" "$rc" "$rl" "$warm" "$osec" "$rep" "$virt"
   )
 done | sort -t"$US" -k1,1rn > "$TSV"
-mkdir -p "${TSVC%/*}" 2>/dev/null
-cp -f "$TSV" "$TSVC.tmp.${BASHPID}" 2>/dev/null && mv -f "$TSVC.tmp.${BASHPID}" "$TSVC" 2>/dev/null \
+# 10 ms a menos: o relógio dos arquivos anda em passos, e o conf gravado no mesmo passo da largada tem de contar como mais novo
+cp -f "$TSV" "$TSVC.tmp.${BASHPID}" 2>/dev/null && touch -r "$INI" -d '-0.01 seconds' "$TSVC.tmp.${BASHPID}" 2>/dev/null \
+  && mv -f "$TSVC.tmp.${BASHPID}" "$TSVC" 2>/dev/null \
   || rm -f "$TSVC.tmp.${BASHPID}" 2>/dev/null
 fi
 
@@ -146,8 +153,9 @@ body="$(jq -R -s -c \
           obj: ({ id:(.[1]), title:(.[2]),
                 start_time:$start, end_time:$end,
                 # contest AINDA NÃO COMEÇADO não revela a quantidade de problemas (mesma regra
-                # do placar pré-início): o card da home mostra 0 e o front oculta o trecho.
-                problems_count:(if $st == "u" then 0 else (.[4]|tonumber? // 0) end),
+                # do placar pré-início): o card da home mostra 0 e o front oculta o trecho. Vale o INÍCIO, não a
+                # coluna: com o fim gravado antes do início, o que ainda não começou cai em encerrados.
+                problems_count:(if $start > $now then 0 else (.[4]|tonumber? // 0) end),
                 url:("/contest/?c=" + .[1]), scoreboard_url:("/contest/score/?c=" + .[1]) }
              + (if (.[5] // "0") == "1"
                 then { registration: { opens_at:((.[6] // "0")|tonumber? // 0),
