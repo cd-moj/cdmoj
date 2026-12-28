@@ -30,7 +30,7 @@ SEDE seleciona no evento, com a resposta real, ordenadas por (time_seconds, id).
 Para o smoke provocar divergência há um botão de TESTE fora do contrato: DELETE /mock/runs/{e}/{id} e
 PATCH /mock/runs/{e}/{id} (corpo = campos a trocar) mexem numa run sem passar pela API.
 """
-import base64, json, os, re, sys, threading
+import base64, json, os, re, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -183,6 +183,10 @@ class H(BaseHTTPRequestHandler):
                 body = json.loads(raw)
             except ValueError:
                 return self._send(400, {"errors": [{"code": "invalid_json", "message": "json"}]})
+        if parts[-1] == "revelation_urls":               # <FIX>/slow-verify = segundos: segura a conferência do MOJ
+            try:                                         # (fora do LOCK: as outras rotas seguem respondendo)
+                with open(os.path.join(FIX, "slow-verify")) as f: time.sleep(float(f.read()))
+            except (OSError, ValueError): pass
         try:
             with LOCK:
                 r = self._internal(parts[1:], q, body)

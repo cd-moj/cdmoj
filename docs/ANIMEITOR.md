@@ -287,7 +287,7 @@ chega ao `.cstaff`/`.staff` assim (decisões do Ribas, 21/09/2026):
 - `server/test/smoke-animeitor-api.sh` (96, com a prorrogação por sede): gates, token write-only, proposta (regex × lista),
   publicação idempotente SEM `PUT` e com os salts preservados, evento alheio intocado, delta de runs
   com id estável, relógio negativo/teto, alimentador (`--once`: relógio, só-o-que-mudou, time tardio,
-  serviço fora do ar, instância única, desliga em 24 h), rodada nova = evento novo, links, reveleitor nas sedes (antes/depois da liberação, region:, escopo por regex, sem sede, sede renomeada, recolher, botão na barra), reset. `smoke-animeitor.sh` prende
+  serviço fora do ar, instância única, conferência em curso não segura a trava da passada seguinte, desliga em 24 h), rodada nova = evento novo, links, reveleitor nas sedes (antes/depois da liberação, region:, escopo por regex, sem sede, sede renomeada, recolher, botão na barra), reset. `smoke-animeitor.sh` prende
   a paridade do pacote BOCA e o mapa de ids. `admin-inplace.gjs.sh`: o estado ao vivo atualiza EM
   LUGAR sem reconstruir a tabela em edição.
 - `server/test/smoke-animeitor-verify.sh` (56): chave do MOJ (padrão invisível, própria vence, apagar volta, nunca

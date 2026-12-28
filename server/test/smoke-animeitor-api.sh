@@ -205,6 +205,14 @@ ck "1ª passada: manda o relógio (PATCH /time) e bate o ponto" '[[ "$(REQ "/tim
 ck "…e as runs: nada novo desde o push manual ⇒ o serviço não cria nem corrige nada" '[[ "$(ST ".events[\"ap-2026\"].runs | length")" == 6 ]]'
 : > "$MOCKD/requests.log"; sleep 1; FEED
 ck "2ª passada sem novidade: só o relógio viaja (nenhum history mudou ⇒ zero request de runs)" '[[ "$(REQ "/time")" == 1 && "$(REQ "/runs\"")" == 0 ]]'
+# a CONFERÊNCIA roda destacada e pode durar mais que o alimentador que a lançou (--once, reinício do serviço): ela não
+# pode levar junto a trava da instância. O mock segura a conferência por 5 s; a passada seguinte tem de trabalhar.
+flock -w 30 "$C/var/.animeitor-verify.lock" true                       # a conferência anterior já terminou
+echo 5 > "$MOCKD/slow-verify"; rm -f "$C/var/animeitor-verify.json"; sleep 1; FEED
+flock -n "$C/var/.animeitor-verify.lock" true && VRUN=0 || VRUN=1        # 1 = ainda conferindo (senão o teste não prova nada)
+: > "$MOCKD/requests.log"; sleep 1; FEED
+ck "conferência ainda rodando: a passada seguinte não acha a trava tomada e manda o relógio" '[[ "$VRUN" == 1 && "$(REQ "/time")" == 1 ]]'
+rm -f "$MOCKD/slow-verify"; flock -w 30 "$C/var/.animeitor-verify.lock" true
 sleep 1; printf '40:col#pb:C:Accepted,100p:%s:s-feed\n' $(( START + 2400 )) >> "$C/users/zeta/history"
 : > "$MOCKD/requests.log"; FEED
 ck "veredicto novo: a passada seguinte leva SÓ essa run" '[[ "$(REQ "/runs\"")" == 1 && "$(R zeta B .answer)" == Y ]] && grep "/runs\"" "$MOCKD/requests.log" | grep -q "\"len\": [0-9]\{2,3\}[,}]"'

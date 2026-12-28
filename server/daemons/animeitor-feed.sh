@@ -167,7 +167,9 @@ feed_one(){
   (( due )) || return 0
   T_VERIFY[$c]="$now"
   # (redirect FORA do subshell: com ele dentro o filho herdaria os fds do pai — mesma regra do setsid dos handlers)
-  ( exec {vl}>"$d/var/.animeitor-verify.lock" || exit 0; flock -n "$vl" || exit 0
+  # A trava da INSTÂNCIA fecha já no filho: a conferência pode durar mais que o pai (--once, reinício do serviço), e com
+  # o descritor herdado o alimentador seguinte achava "já há um rodando" e saía sem mandar nada.
+  ( exec {LK}>&-; exec {vl}>"$d/var/.animeitor-verify.lock" || exit 0; flock -n "$vl" || exit 0
     of="$(mktemp)"; AN_URL="${C_URL[$c]}" an_verify "$c" "$of" 1
     v="$(cat "$of" 2>/dev/null)"; rm -f "$of"
     case "$(jq -r .state <<<"$v" 2>/dev/null)" in
