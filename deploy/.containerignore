@@ -20,7 +20,9 @@ cdmoj/mojinho-bot/log-*.txt
 cdmoj/mojinho-bot/mojinho-offset
 *.pem
 *.key
-id_rsa*
+chaves-ssh/
+**/id_rsa*
+**/id_ed25519*
 .env
 
 # --- repos que não entram na imagem do servidor ---
