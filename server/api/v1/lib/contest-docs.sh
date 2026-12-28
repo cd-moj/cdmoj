@@ -520,7 +520,7 @@ _doc_html_infosheet(){
       -e "s|{{PENALTY_EXCEPTIONS}}|$(_doc_escs "$(_doc_penalty_exceptions "$l")")|g" \
       -e "s|{{VERDICT_RULE}}|$(_doc_t "$l" "$([[ "$CVRULE" == first ]] && echo vrule_first || echo vrule_worst)" | sed 's/[&|\\]/\\&/g')|g" \
       > "$tmp"
-  local body; body="$(render_markdown_html < "$tmp" 2>/dev/null)"
+  local body; body="$(render_markdown_html embed < "$tmp" 2>/dev/null)"
   rm -f "$tmp"
   local tc; tc="$(_doc_toolchain "$c")"
   local tchtml="<ul>"; while IFS= read -r line; do [[ -n "$line" ]] && tchtml+="<li>$(_doc_escs "$line")</li>"; done <<<"$tc"; tchtml+="</ul>"
@@ -548,7 +548,7 @@ _doc_html_times(){
   _doc_tl_table "$c" "$l"          # (traz a nota "* …" sobre linguagem)
   printf '<p class="foot">%s</p>\n' "$(_doc_t "$l" seconds)"
   if [[ -n "$errata" ]]; then
-    printf '<h3>%s</h3>%s\n' "$(_doc_t "$l" errata)" "$(printf '%s' "$errata" | render_markdown_html 2>/dev/null)"
+    printf '<h3>%s</h3>%s\n' "$(_doc_t "$l" errata)" "$(printf '%s' "$errata" | render_markdown_html embed 2>/dev/null)"
   fi
   _doc_html_foot
 }
@@ -628,7 +628,7 @@ _doc_html_cover(){
       base64 -w0 "$lg"
       printf '" alt="" width="%d" height="60"></p>' "$(( lw * 60 / lh > 605 ? 605 : lw * 60 / lh ))"
     fi
-    _doc_cover_fill "$md" "$c" "$l" "$np" "$pg" "$note" "$sites" "$ver" | render_markdown_html 2>/dev/null
+    _doc_cover_fill "$md" "$c" "$l" "$np" "$pg" "$note" "$sites" "$ver" | render_markdown_html embed 2>/dev/null
     printf '</div>\n'
     _doc_html_foot
     return 0
@@ -641,7 +641,7 @@ _doc_html_cover(){
   printf '<p class="center">%s <b>%s</b> %s' "$(_doc_t "$l" contains)" "$np" "$(_doc_t "$l" problems_w)"
   [[ -n "$pg" ]] && printf '; %s %s' "$(_doc_t "$l" pages)" "$pg"
   printf '.</p>\n'
-  [[ -n "$note" ]] && printf '<div class="center note">%s</div>\n' "$(printf '%s' "$note" | render_markdown_html 2>/dev/null)"
+  [[ -n "$note" ]] && printf '<div class="center note">%s</div>\n' "$(printf '%s' "$note" | render_markdown_html embed 2>/dev/null)"
   [[ -n "$sites" ]] && printf '<p class="center sites"><b>%s:</b> %s</p>\n' "$(_doc_t "$l" sites)" "$(_doc_escs "$sites")"
   printf '<p class="center ver">%s</p></div>\n' "$(_doc_escs "$ver")"
   _doc_html_foot
@@ -697,7 +697,7 @@ _doc_html_editorial(){
     "$(_doc_t "$l" editorial)" "$(_doc_escs "$CNAME")" "$(_doc_date "$CDATE" "$l" "$c")"
   note="$(doc_conf_get "$c" | jq -r '.editorial_note // ""')"
   if [[ -n "$note" ]]; then
-    printf '<div class="note">'; printf '%s' "$note" | render_markdown_html; printf '</div>\n'
+    printf '<div class="note">'; printf '%s' "$note" | render_markdown_html embed; printf '</div>\n'
   fi
   printf '<h2 class="center">%s</h2>\n' "$(_doc_t "$l" ed_index)"
   jq -r --arg th "$_DOC_TH_RULE" --arg td "$_DOC_TD" --arg tdl "$_DOC_TD_LAST" \
@@ -721,7 +721,7 @@ _doc_html_editorial(){
       [[ -z "$solf" && -s "$pkg/docs/solucao.md" ]] && solf="$pkg/docs/solucao.md"
     fi
     if [[ -n "$solf" ]]; then
-      render_markdown_html < "$solf" | _doc_demote_headings
+      render_markdown_html embed "$pkg/docs" < "$solf" | _doc_demote_headings
     else
       printf '<p><i>%s</i></p>' "$(_doc_t "$l" no_solution)"
     fi
@@ -731,11 +731,20 @@ _doc_html_editorial(){
 }
 
 # ---------- PDF ----------------------------------------------------------------------
-# _doc_strip_annotation — remove os <annotation> (o TeX cru que o pandoc --mathml duplica
+# _doc_for_soffice — o HTML como o LibreOffice pode recebê-lo. Tira os <annotation> (o TeX cru que o pandoc --mathml duplica
 # dentro de cada <math>): o import HTML do LibreOffice descarta MathML achatando os nós de
-# texto, e sem o strip cada fórmula saía DUAS vezes ("2≤n≤10⁵2 \leq n \leq 10^5").
-_doc_strip_annotation(){
-  python3 -c 'import re,sys; sys.stdout.write(re.sub(r"<annotation[^>]*>.*?</annotation>", "", sys.stdin.read(), flags=re.S))' 2>/dev/null || cat
+# texto, e sem o strip cada fórmula saía DUAS vezes ("2≤n≤10⁵2 \leq n \leq 10^5"). E tira a referência a coisa de fora: quem abre o
+# arquivo é o servidor, então figura, só embutida (`data:`), e nada de quadro nem de folha de estilo ligada.
+_doc_for_soffice(){
+  python3 -c '
+import re, sys
+s = re.sub(r"<annotation[^>]*>.*?</annotation>", "", sys.stdin.read(), flags=re.S)
+s = re.sub(r"</?(iframe|frame|frameset|object|embed|applet|link|base|video|audio|source|script)\b[^>]*>", "", s, flags=re.I)
+ref = re.compile(r"""\b(src|srcset|background|poster|data|xlink:href)\s*=\s*("(?!data:image/)[^"]*"|\x27(?!data:image/)[^\x27]*\x27|(?!["\x27]|data:image/)[^\s>]+)""", re.I)
+url = re.compile(r"url\((?!\s*[\x22\x27]?(?:data:image/|\#))[^)]*\)|@import[^;]*;", re.I)
+s = re.sub(r"<[A-Za-z][^>]*>", lambda m: url.sub("none", ref.sub("", m.group(0))), s)
+s = re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + url.sub("none", m.group(2)) + m.group(3), s, flags=re.S | re.I)
+sys.stdout.write(s)' 2>/dev/null
 }
 
 # _doc_html2pdf <html-file> <pdf-out> [odt-out] -> 0/1 (soffice; único engine da imagem)
@@ -746,8 +755,8 @@ _doc_strip_annotation(){
 # cai na conversão direta (o PDF nunca deixa de sair por causa do ODT).
 _doc_html2pdf(){
   local src="$1" out="$2" odt="${3:-}" work; work="$(mktemp -d)"
-  _doc_strip_annotation < "$src" > "$work/doc.html"
-  [[ -s "$work/doc.html" ]] || cp -f "$src" "$work/doc.html"
+  _doc_for_soffice < "$src" > "$work/doc.html"
+  [[ -s "$work/doc.html" ]] || { rm -rf "$work"; return 1; }
   soffice --headless -env:UserInstallation="file://$work/lo" --convert-to odt \
           --outdir "$work" "$work/doc.html" >/dev/null 2>&1
   if [[ -s "$work/doc.odt" ]]; then
@@ -840,6 +849,8 @@ _doc_html2odt(){
   work="$(mktemp -d)"
   rf="$_DIR/../../etc/caderno-reference.odt"; [[ -f "$rf" ]] || rf="$_DIR/etc/caderno-reference.odt"
   [[ -f "$rf" ]] && refodt=( --reference-doc="$rf" )
+  # quem converte é o servidor: só entra figura embutida (html-safe.lua, modo `only`). É o PRIMEIRO filtro: os seguintes geram ODT cru
+  refodt+=( --lua-filter="${MOJTOOLS_DIR:-$MOJ_WORKROOT/mojtools}/html-safe.lua" )
   # `::: center` do enunciado: o pandoc descarta a classe do bloco; o filtro o centraliza (odt-center.lua)
   [[ -f "$_DIR/lib/odt-center.lua" ]] && refodt+=( --lua-filter="$_DIR/lib/odt-center.lua" )
   # exemplos em TABELA de 2 colunas no papel (odt-samples.lua; o site segue empilhado) — OPT-IN do
@@ -851,7 +862,7 @@ _doc_html2odt(){
     && refodt+=( --lua-filter="$_DIR/lib/odt-samples.lua" )
   refodt+=( -M "moj-lang=${DOC_ODT_LANG:-pt}" -M "lang=$(_doc_lang_tag "${DOC_ODT_LANG:-pt}")" )
   cp -f "$src" "$work/in.html" && _doc_html_img_widths "$work/in.html"   # cópia: o src é do chamador
-  if pandoc -f html -t odt "${refodt[@]}" "$work/in.html" -o "$work/doc.odt" 2>/dev/null && [[ -s "$work/doc.odt" ]]; then
+  if MOJ_HTML_IMG=only pandoc -f html -t odt "${refodt[@]}" "$work/in.html" -o "$work/doc.odt" 2>/dev/null && [[ -s "$work/doc.odt" ]]; then
     _doc_odt_fix_math "$work/doc.odt"; _doc_odt_page "$work/doc.odt"
     mv -f "$work/doc.odt" "$out"; rm -rf "$work"; return 0
   fi

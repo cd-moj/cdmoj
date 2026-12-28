@@ -117,6 +117,9 @@ Dois arquivos aparecem no acervo mas **não** fazem parte do formato:
 - `.moj-id` (em 336 pacotes) é um arquivo do **cliente**, não do pacote. Ele foi parar ali por
   descuido de migrações antigas. Ver a seção 6.
 
+**Link simbólico**: só vale quando o alvo está dentro do pacote (`scripts/cpp -> c`). O upload e a importação ICPC recusam pacote com link que
+aponta para fora (400 `link_unsafe`), e enunciado, imagem ou exemplo que seja um link não é usado.
+
 ## 4. Arquivo por arquivo
 
 ### `docs/enunciado.md`
@@ -144,8 +147,8 @@ Três regras que o portão de qualidade cobra:
    problema **sem exemplo** (`SAMPLE=no` no `conf`, seção 4, "Problema sem exemplo"): nele o
    exemplo vai no texto, numa seção `## Exemplo`, e a validação não avisa.
 
-**Imagens — dois jeitos, ambos viram HTML autocontido** (o renderizador roda com
-`--embed-resources` e embute tudo em base64):
+**Imagens — dois jeitos, ambos viram HTML autocontido** (o renderizador embute em base64 a figura que for arquivo de imagem
+dentro de `docs/`; de fora do pacote, nada):
 
 1. **Colar/arrastar no editor web**: a imagem vira `data:URI` DENTRO do texto do enunciado —
    não existe arquivo separado, viaja com o markdown por qualquer via.

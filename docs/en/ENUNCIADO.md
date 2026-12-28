@@ -1,4 +1,4 @@
-<!-- i18n-source: ENUNCIADO.md blob:f7a455a7f12044ff6f8bd55daa7110263b2bbb8c -->
+<!-- i18n-source: ENUNCIADO.md blob:82131ba571a3946a0524dbdae2cef9e47b262001 -->
 # Writing the statement: Markdown and formulas
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -163,8 +163,11 @@ Two warnings show up in the validation (they block nothing):
 - **`enunciado-grande(<KB>KB)`**: even after the shrinking, the statement is over 500 KB. On a lab network, a
   3 MB statement took 12 s to open. Use fewer images, or smaller ones, or swap the animated GIF for a still image.
 - **`imagem-externa(<n>)`**: the statement uses an image by **link** (`![](https://…)` or `<img src="https://…">`).
-  It is downloaded when the statement is generated: if the site goes down, the next generation loses the image.
-  Download the image, put it in `docs/` and use it by name.
+  It is downloaded when the statement is generated: if the site goes down, the next generation loses the image,
+  and a link takes its place. Download the image, put it in `docs/` and use it by name.
+
+If the name of the figure shows in brackets, like `[mapa.png]`, the file is not in `docs/` (or it is not an image
+in one of the formats above).
 
 ### Center
 
@@ -191,6 +194,13 @@ command-line `moj preview` still shows the block on the left.)
 ### Graph
 
 To draw a graph from DOT instead of a pasted image, see `mojtools/docs/enunciado-grafos.md`.
+
+### HTML inside the text
+
+You almost never need it. When you do, MOJ accepts **text** tags (`<br>`, `<b>`, `<sub>`, `<span>`, `<div>`, `<p>`…),
+**lists**, **tables**, `<img>` and links, with `class`, `width`, `align` and `style` for color, font, border and
+spacing. Everything else does not become HTML: scripts, forms, video, embedded pages, event attributes and style
+sheets. A tag that MOJ does not accept shows as written in the text, and you see it in the Preview.
 
 ## 4. Formulas: the rules
 

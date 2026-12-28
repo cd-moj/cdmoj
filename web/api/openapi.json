@@ -8657,7 +8657,7 @@
           "problems"
         ],
         "summary": "Pré-visualização HTML do enunciado (por idioma) ou do editorial",
-        "description": "Usa o renderizador único (render-statement.sh) — idêntico ao HTML servido ao aluno. Injeta o título (h1) e os exemplos (cada um com explanation opcional; o HTML deles sai do stmt_samples_html do mojtools, o MESMO do índice, com rótulos no idioma `lang`). Aceita id (semeia as imagens de docs/ do pacote no render; exige permissão de edição) e images:[{name,content_b64}] p/ figuras ainda não enviadas. kind=editorial renderiza só o markdown. Resposta {html_b64, lang, kind}.",
+        "description": "Usa o renderizador único (render-statement.sh) — idêntico ao HTML servido ao aluno. Injeta o título (h1) e os exemplos (cada um com explanation opcional; o HTML deles sai do stmt_samples_html do mojtools, o MESMO do índice, com rótulos no idioma `lang`). Aceita id (semeia as imagens de docs/ do pacote no render; exige permissão de edição) e images:[{name,content_b64}] p/ figuras ainda não enviadas. kind=editorial renderiza só o markdown. Quem pode: com o id de um problema que existe, quem o edita; sem id, ou com o de um ainda não gravado, quem pode criar. Resposta {html_b64, lang, kind}.",
         "security": [
           {
             "bearerAuth": []
@@ -8717,6 +8717,15 @@
         "responses": {
           "200": {
             "description": "{success:true, html_b64}"
+          },
+          "400": {
+            "description": "bad_id | kind_invalid | lang_invalid"
+          },
+          "403": {
+            "description": "create_forbidden — sem permissão de criar problema (ou sessão fora do treino: author_treino_only)"
+          },
+          "404": {
+            "description": "o problema do id não é de uma org do login (nunca distingue 'inexistente' de 'alheio')"
           }
         }
       }
@@ -8832,6 +8841,9 @@
         "responses": {
           "200": {
             "description": "{id,sha,rev}"
+          },
+          "400": {
+            "description": "link_unsafe — o pacote tem link simbólico que aponta para fora dele; nada gravado"
           },
           "409": {
             "description": "stale_rev: o problema mudou depois do base_rev — {error:{code:\"stale_rev\",message,current_rev,changed_by,changed_at}}; nada gravado · dir_tests_dropped: o pacote não traz testes com a entrada em diretório que o problema tem — {error:{code,message,dropped:[nomes],count}}; nada gravado; o force não passa, só drop_dir_tests:true"

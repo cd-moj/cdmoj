@@ -17,11 +17,23 @@
 # cópia local com <h4> que divergia do <h3> servido acabou aqui).
 # `kind:"editorial"` renderiza SÓ markdown (sem exemplos e sem <h1> de título): é o botão
 # "Pré-visualizar" da aba Resolução.
+# QUEM: é ferramenta de autor. Problema que existe: quem o edita (404 para os demais, exista ou não). Sem `id`, ou com o de um que ainda não foi
+# gravado: quem pode criar.
 require_method POST
 require_auth
 source "$_DIR/lib/problems.sh"
 
 body="$(read_body)"; jq -e . >/dev/null 2>&1 <<<"$body" || fail 400 "Invalid JSON body" "bad_json"
+pid="$(jq -r '.id // empty | strings' <<<"$body")"
+if [[ -n "$pid" ]]; then
+  [[ "$pid" == *'#'* ]] && valid_id "$pid" || fail 400 "id inválido (org#problema)" "bad_id"
+  require_problem_edit "$pid"
+fi
+_ppkg="$MOJ_PROBLEMS_DIR/${pid%%#*}/${pid##*#}"
+if [[ -z "$pid" || ! -d "$_ppkg" ]]; then
+  source "$_DIR/lib/contest-create.sh"
+  cc_can_create "$SESSION_LOGIN" || fail 403 "Sem permissão para pré-visualizar (mesma regra de criar problema)" "create_forbidden"
+fi
 kind="$(jq -r '.kind // "statement"' <<<"$body")"
 [[ "$kind" == statement || "$kind" == editorial ]] || fail 400 "kind inválido (statement|editorial)" "kind_invalid"
 lang="$(jq -r '.lang // "pt"' <<<"$body")"
@@ -29,20 +41,15 @@ stmt_lang_ok "$lang" || fail 400 "lang inválido ($(stmt_langs_all))" "lang_inva
 if [[ "$kind" == editorial ]]; then md="$(jq -r '.markdown // .editorial_md // ""' <<<"$body")"; fmt=md; title=""
 else md="$(jq -r '.enunciado_md // ""' <<<"$body")"; fmt="$(jq -r '.enunciado_format // .format // "md"' <<<"$body")"; title="$(jq -r '.title // ""' <<<"$body")"; fi
 [[ "$fmt" =~ ^(md|org|tex)$ ]] || fmt=md
-pid="$(jq -r '.id // empty' <<<"$body")"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/docs" "$tmp/tests/input" "$tmp/tests/output"
 printf '%s' "$md" > "$tmp/docs/e.$fmt"
 
-# imagens do PACOTE (id + permissão de edição — sem permissão, 404 do require_problem_edit, nada vaza)
-if [[ -n "$pid" ]] && valid_id "$pid"; then
-  require_problem_edit "$pid"
-  _ppkg="$MOJ_PROBLEMS_DIR/${pid%%#*}/${pid##*#}"
-  if [[ -d "$_ppkg/docs" ]]; then
-    find "$_ppkg/docs" -maxdepth 1 -type f \
-      \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' \
-         -o -iname '*.svg' -o -iname '*.webp' \) -exec cp -t "$tmp/docs" {} + 2>/dev/null
-  fi
+# imagens do PACOTE (a permissão de edição já foi conferida lá em cima)
+if [[ -n "$pid" && -d "$_ppkg/docs" && ! -L "$_ppkg/docs" ]]; then
+  find "$_ppkg/docs" -maxdepth 1 -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' \
+       -o -iname '*.svg' -o -iname '*.webp' \) -exec cp -t "$tmp/docs" {} + 2>/dev/null
 fi
 # imagens AVULSAS do body (ainda não enviadas): nome saneado, só extensão de imagem, cap 16
 i=0

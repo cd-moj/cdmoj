@@ -36,6 +36,7 @@ hdr(){ printf '%s' "$OUT" | awk -F': ' -v k="$1" 'tolower($1)==tolower(k){print 
 echo '{"col":{"members":["autor"],"admins":["autor"],"public_allowed":true,"title":"Col"}}' > "$FIX/treino/var/orgs.json"
 fx_user "$FIX/treino" autor s "Autor"
 printf 'CONTEST=%q\nLOGIN=%q\nUSERFULLNAME=%q\nLOGINAT=%q\n' treino autor Autor "$NOW" > "$SESS/aut"
+printf '{"threshold":0,"allow":["autor"],"deny":[]}' > "$FIX/treino/var/contest-perms.json"   # pré-visualizar sem id é de quem pode criar
 P="$PROBS/col/pa"; mkdir -p "$P/docs/notes" "$P/tests/input" "$P/tests/output" "$P/sols/good"
 printf 'Leia N e imprima N.\n\n## Entrada\n\nUm inteiro.\n\n## Saída\n\nO mesmo inteiro.\n' > "$P/docs/enunciado.md"
 printf 'Read N and print N.\n\n## Input\n\nOne integer.\n\n## Output\n\nThe same integer.\n' > "$P/docs/enunciado.en.md"

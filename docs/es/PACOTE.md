@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:332f37f28349e7337f37435e9c708b1a28fa1549 -->
+<!-- i18n-source: PACOTE.md blob:15a4f69e975de29d0c88e284a37a62be70e7a62d -->
 # MOJ: el paquete de problema (formato canónico)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -120,6 +120,9 @@ Dos archivos aparecen en el acervo pero **no** forman parte del formato:
 - `.moj-id` (en 336 paquetes) es un archivo del **cliente**, no del paquete. Terminó ahí por
   descuido de migraciones antiguas. Ver la sección 6.
 
+**Enlaces simbólicos**: solo valen cuando el destino está dentro del paquete (`scripts/cpp -> c`). La subida y la importación ICPC rechazan un
+paquete con un enlace que apunte hacia afuera (400 `link_unsafe`), y un enunciado, una imagen o un ejemplo que sea enlace no se usa.
+
 ## 4. Archivo por archivo
 
 ### `docs/enunciado.md`
@@ -147,8 +150,8 @@ Tres reglas que exige el filtro de calidad:
    problema **sin ejemplo** (`SAMPLE=no` en el `conf`, sección 4, "Problema sin ejemplo"): en él el
    ejemplo va en el texto, en una sección `## Exemplo`, y la validación no avisa.
 
-**Imágenes — dos formas, ambas se convierten en HTML autocontenido** (el renderizador corre con
-`--embed-resources` e incrusta todo en base64):
+**Imágenes — dos formas, ambas se convierten en HTML autocontenido** (el renderizador incrusta en base64 cada archivo de
+imagen que esté dentro de `docs/`; de fuera del paquete, nada):
 
 1. **Pegar/arrastrar en el editor web**: la imagen se convierte en `data:URI` DENTRO del texto del enunciado —
    no existe un archivo aparte; viaja con el markdown por cualquier vía.

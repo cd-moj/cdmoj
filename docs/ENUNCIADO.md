@@ -159,8 +159,11 @@ Dois avisos aparecem na validação (não bloqueiam nada):
   laboratório, um enunciado de 3 MB levou 12 s para abrir. Use menos imagens, ou imagens menores, ou troque o
   GIF animado por uma imagem parada.
 - **`imagem-externa(<n>)`**: o enunciado cita imagem por **link** (`![](https://…)` ou `<img src="https://…">`).
-  Ela é baixada na hora de gerar o enunciado: se o site sair do ar, a próxima geração perde a imagem. Baixe a
-  imagem, ponha em `docs/` e cite pelo nome.
+  Ela é baixada na hora de gerar o enunciado: se o site sair do ar, a próxima geração perde a imagem, e no lugar
+  dela sai um link. Baixe a imagem, ponha em `docs/` e cite pelo nome.
+
+Se no lugar da figura aparecer o nome dela entre colchetes, como `[mapa.png]`, o arquivo não está em `docs/`
+(ou não é uma imagem dos formatos acima).
 
 ### Centralizar
 
@@ -187,6 +190,13 @@ legenda centralizada junto. Dentro do bloco pode ir mais de uma imagem, e texto 
 ### Grafo
 
 Um grafo desenhado a partir de DOT, em vez de imagem colada: `mojtools/docs/enunciado-grafos.md`.
+
+### HTML no meio do texto
+
+Quase nunca é preciso. Quando for, o MOJ aceita etiquetas de **texto** (`<br>`, `<b>`, `<sub>`, `<span>`, `<div>`,
+`<p>`…), **listas**, **tabelas**, `<img>` e links, com `class`, `width`, `align` e `style` de cor, fonte, borda e
+espaçamento. O resto não vira HTML: script, formulário, vídeo, página embutida, atributo de evento e folha de estilo.
+Uma etiqueta que o MOJ não aceita aparece escrita no texto, e você a vê no Pré-visualizar.
 
 ## 4. Fórmulas: as regras
 

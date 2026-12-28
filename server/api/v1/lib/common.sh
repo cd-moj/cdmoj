@@ -478,10 +478,13 @@ read_body(){ cat -; }
 # fastcgi_read_timeout, deixando o pacote META-APLICADO. Com o corpo em arquivo, todo jq lê o
 # arquivo direto (`jq … < "$f"`) e dá p/ passar por --slurpfile. Quem chama remove o arquivo.
 read_body_file(){ local f; f="$(mktemp)"; cat - > "$f"; printf '%s' "$f"; }
-# render_markdown_html: markdown do stdin -> fragmento HTML no stdout (pandoc 3.x).
-# raw_html DESABILITADO (conteúdo público; impede <script> injetado); math via --mathml.
-# Usado pelas notícias/posts (detalhe e preview do editor).
-render_markdown_html() { pandoc -f markdown-raw_html -t html5 --mathml 2>/dev/null; }
+# render_markdown_html [link|embed] [pasta das figuras] — markdown do stdin -> fragmento HTML no stdout, pelo safe-html.sh do mojtools (o mesmo do
+# enunciado): `--sandbox`, HTML cru desligado e só o que está na lista do html-safe.lua. link (padrão) = página do site (notícia): a figura fica como
+# endereço, quem a busca é o navegador. embed = documento que o SERVIDOR converte (folha, capa, caderno, resolução): figura embutida ou nenhuma.
+render_markdown_html() {
+  declare -F safe_html_pandoc >/dev/null || source "${MOJTOOLS_DIR:-$MOJ_WORKROOT/mojtools}/safe-html.sh" || return 1
+  safe_html_pandoc "${1:-link}" "${2:-}" -f markdown-raw_html
+}
 require_method() {  # require_method <METHOD>
   [[ "${REQUEST_METHOD:-GET}" == "$1" ]] || fail 405 "Use $1" "method_not_allowed"
 }

@@ -1,4 +1,4 @@
-<!-- i18n-source: PACOTE.md blob:332f37f28349e7337f37435e9c708b1a28fa1549 -->
+<!-- i18n-source: PACOTE.md blob:15a4f69e975de29d0c88e284a37a62be70e7a62d -->
 # MOJ: the problem package (canonical format)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -120,6 +120,9 @@ Two files appear in the archive but are **not** part of the format:
 - `.moj-id` (in 336 packages) is a **client** file, not a package file. Old migrations put it there by
   mistake. See section 6.
 
+**Symbolic links**: they are valid only when the target is inside the package (`scripts/cpp -> c`). The upload and the ICPC import refuse
+a package with a link that points outside it (400 `link_unsafe`), and a statement, image or sample that is a link is not used.
+
 ## 4. File by file
 
 ### `docs/enunciado.md`
@@ -147,8 +150,8 @@ The quality gate enforces three rules:
    problem **without samples** (`SAMPLE=no` in `conf`, section 4, "Problem without samples"). In that
    problem the example goes in the text, in a section `## Exemplo`, and validation does not warn.
 
-**Images — two methods, both become self-contained HTML** (the renderer runs with
-`--embed-resources` and embeds everything in base64):
+**Images — two methods, both become self-contained HTML** (the renderer embeds in base64 each image file
+that is inside `docs/`; nothing from outside the package):
 
 1. **Paste or drag into the web editor**: the image becomes a `data:URI` INSIDE the statement text.
    There is no separate file. It travels with the markdown by any path.

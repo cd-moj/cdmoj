@@ -45,6 +45,10 @@ fi
 # raiz do pacote: 1 diretório de topo -> usa ele; senão a raiz extraída
 src="$ex"; top="$(find "$ex" -maxdepth 1 -mindepth 1)"
 [[ "$(printf '%s\n' "$top" | grep -c .)" -eq 1 && -d "$top" ]] && src="$top"
+# link simbólico só vale se o alvo está dentro do pacote (`scripts/cpp -> c`): confere a pasta aberta E a raiz do pacote, antes de ler qualquer coisa
+for d in "$ex" "$src"; do
+  bad="$(bash "$MOJTOOLS_DIR/pkg-links.sh" "$d")" || fail 400 "O pacote tem link simbólico que aponta para fora dele: $(head -3 <<<"$bad" | paste -sd' ')" "link_unsafe"
+done
 
 if [[ ! -d "$pdir" ]]; then   # problema NOVO via tar -> exige permissão de criação
   source "$_DIR/lib/contest-create.sh"

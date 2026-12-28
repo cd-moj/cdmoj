@@ -1490,7 +1490,8 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   Writer NÃO o entende (achatava as fórmulas + duplicava o TeX do `<annotation>`) — por isso o
   enunciado do caderno vai por **`pandoc -f html -t odt` → soffice** (fórmula ODF de verdade;
   a imagem tem `libreoffice-math`), com fallback soffice-HTML + strip de `<annotation>`
-  (`_doc_strip_annotation`, aplicado também em `_doc_html2pdf` p/ capa/errata). ⚠ **BARRA `|` NA
+  (`_doc_for_soffice`, aplicado também em `_doc_html2pdf` p/ capa/errata; tira também toda referência a coisa de fora, e o HTML → ODT passa
+  pelo `html-safe.lua` no modo `only`: quem converte é o servidor, então só entra figura embutida). ⚠ **BARRA `|` NA
   FÓRMULA** (relato do Arthur Botelho, 24/09/2026: "sai com um ¿ em volta, tem que escapar?" — NÃO):
   o pandoc marca TODO `|` do MathML como `form="prefix"`, inclusive o que fecha, e o LibreOffice Math
   desenha o erro de sintaxe (¿ vermelho); não há grafia do lado do autor que escape (`\lvert`,

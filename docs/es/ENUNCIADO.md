@@ -1,4 +1,4 @@
-<!-- i18n-source: ENUNCIADO.md blob:f7a455a7f12044ff6f8bd55daa7110263b2bbb8c -->
+<!-- i18n-source: ENUNCIADO.md blob:82131ba571a3946a0524dbdae2cef9e47b262001 -->
 # Escribir el enunciado: Markdown y fórmulas
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -165,7 +165,10 @@ Dos avisos aparecen en la validación (no bloquean nada):
   animado por una imagen fija.
 - **`imagem-externa(<n>)`**: el enunciado usa una imagen por **enlace** (`![](https://…)` o
   `<img src="https://…">`). Se descarga al generar el enunciado: si el sitio se cae, la próxima generación pierde
-  la imagen. Descarga la imagen, ponla en `docs/` y cítala por el nombre.
+  la imagen y en su lugar sale un enlace. Descarga la imagen, ponla en `docs/` y cítala por el nombre.
+
+Si en lugar de la figura aparece su nombre entre corchetes, como `[mapa.png]`, el archivo no está en `docs/`
+(o no es una imagen de los formatos de arriba).
 
 ### Centrar
 
@@ -192,6 +195,13 @@ también texto. (El `moj preview` de la línea de comandos todavía muestra el b
 ### Grafo
 
 Para un grafo dibujado a partir de DOT, en lugar de una imagen pegada: `mojtools/docs/enunciado-grafos.md`.
+
+### HTML dentro del texto
+
+Casi nunca hace falta. Cuando haga falta, el MOJ acepta etiquetas de **texto** (`<br>`, `<b>`, `<sub>`, `<span>`,
+`<div>`, `<p>`…), **listas**, **tablas**, `<img>` y enlaces, con `class`, `width`, `align` y `style` de color,
+fuente, borde y espaciado. Lo demás no se convierte en HTML: script, formulario, video, página incrustada, atributo
+de evento y hoja de estilo. Una etiqueta que el MOJ no acepta aparece escrita en el texto, y la ves en la Vista previa.
 
 ## 4. Fórmulas: las reglas
 
