@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:d7480a0e9db6b8f186cc7acedd718eb8fc386d7e -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:8bfafd0a92e549b0b5cd5e8f7c1116017706ae3c -->
 # MOJ: Organizer manual (the contest .admin panel)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -75,6 +75,9 @@ the **🌐 Languages** tab of the chief judge panel) has two modes:
   Portuguese text. The table of the panel shows, per letter, what exists.
 - To send your own HTML or PDF for a language, select the language in the selector next to the
   **Send HTML** / **Send PDF** buttons. The file applies only to that language.
+  From the HTML, MOJ uses the page body: text, tables, formulas and images (embedded or from the web). MOJ
+  removes scripts, style sheets, forms and frames (`iframe`), and the statement gets the look of the other
+  statements. MOJ does not change the PDF.
 - The problem set and the editorial in EN/ES use the translation of each problem. A problem
   without a translation is in Portuguese in the problem set. The problem title is also translated.
 

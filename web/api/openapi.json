@@ -4412,7 +4412,7 @@
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "description": "bank_id OU source+problem_id; name/letter; statement_b64/statement_file, statement_pdf_b64/statement_pdf_file; languages[] por problema (vira problem-langs.json). Ao menos um item — ou allow_empty:true"
+                      "description": "bank_id OU source+problem_id; name/letter; statement_b64/statement_file (página HTML pronta: vale o corpo, pela mesma lista do enunciado do banco; 422 stmt_html), statement_pdf_b64/statement_pdf_file; languages[] por problema (vira problem-langs.json). Ao menos um item — ou allow_empty:true"
                     }
                   },
                   "allow_empty": {
@@ -6313,7 +6313,7 @@
         "tags": [
           "contest-admin"
         ],
-        "summary": "Lista problemas (inclui languages e judges por problema; titles {pt,en,es} quando o problema tem MAIS DE UM título no banco — as opções de nome; name_lang = idioma do nome padrão, o da sanfona). POST action=statement aceita lang (pt|en|es, default pt): html_b64/pdf_b64/remove_* em enunciados/<skey>[.<lang>].html|pdf; refresh apaga o PT e todas as traducoes cacheadas",
+        "summary": "Lista problemas (inclui languages e judges por problema; titles {pt,en,es} quando o problema tem MAIS DE UM título no banco — as opções de nome; name_lang = idioma do nome padrão, o da sanfona). POST action=statement aceita lang (pt|en|es, default pt): html_b64/pdf_b64/remove_* em enunciados/<skey>[.<lang>].html|pdf; do HTML pronto vale o corpo da pagina, pela mesma lista do enunciado do banco (script, folha de estilo, formulario e quadro saem); refresh apaga o PT e todas as traducoes cacheadas",
         "parameters": [
           {
             "$ref": "#/components/parameters/contest"

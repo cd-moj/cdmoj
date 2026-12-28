@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-ADMIN.md blob:d7480a0e9db6b8f186cc7acedd718eb8fc386d7e -->
+<!-- i18n-source: MANUAL-ADMIN.md blob:8bfafd0a92e549b0b5cd5e8f7c1116017706ae3c -->
 # MOJ: Manual del organizador (el panel .admin de la competencia)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -73,6 +73,9 @@ su panel) tiene dos modos:
   panel muestra, por letra, lo que existe.
 - Para enviar un HTML o PDF propio para un idioma, elige el idioma en el selector al lado de los botones
   **Enviar HTML** / **Enviar PDF**. El archivo vale solo para ese idioma.
+  Del HTML vale el cuerpo de la página: texto, tablas, fórmulas e imágenes (incrustadas o de la red). Los scripts,
+  las hojas de estilo, los formularios y los marcos (`iframe`) se quitan, y el enunciado toma el aspecto de los
+  demás. El PDF va tal como está.
 - El cuadernillo y el editorial en EN/ES usan la traducción de cada problema. Un problema sin traducción sale
   en portugués en el cuadernillo. El título del problema también sale traducido.
 

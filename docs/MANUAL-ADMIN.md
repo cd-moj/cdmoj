@@ -70,6 +70,8 @@ painel dele) tem dois modos:
   painel mostra, por letra, o que existe.
 - Enviar um HTML ou PDF próprio para um idioma: escolha o idioma no seletor ao lado dos botões
   **Enviar HTML** / **Enviar PDF**. O arquivo vale só para aquele idioma.
+  Do HTML vale o corpo da página: texto, tabelas, fórmulas e imagens (embutidas ou da rede). Script, folha de
+  estilo, formulário e quadro (`iframe`) saem, e o enunciado ganha o visual dos outros. O PDF vai como está.
 - O caderno e o editorial em EN/ES usam a tradução de cada problema. Um problema sem tradução sai
   em português no caderno. O título do problema também sai traduzido.
 

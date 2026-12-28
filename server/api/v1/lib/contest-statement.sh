@@ -19,6 +19,8 @@
 #   cs_file <c> <skey> <lang> <fmt> -> caminho do arquivo do idioma (→ PT); rc 1 se nenhum
 #   cs_bank_json <skey>           -> json servível do banco (público › privado); rc 1 se nenhum
 #   cs_bank_write <bankjson> <tdir> <skey> [all|langs] -> grava enunciados/<skey>[.<lang>].html
+#   cs_html_ready [lang]          -> stdin = página HTML pronta (de quem administra o contest, ou de um contest exportado);
+#                                    stdout = a mesma pela lista do enunciado (render-statement.sh, formato `html`); rc 1 se nada saiu
 #   cs_bank_langs <bankjson>      -> idiomas com html no json ("pt en")
 #   cs_bank_title <bankjson> <lang> -> title do idioma ("" se não há)
 #   cs_bank_title_or_pt <bankjson> <lang> -> title do idioma, senão o PT
@@ -54,6 +56,12 @@ cs_bank_json(){
   [[ -f "$jf" ]] || jf="$CONTESTSDIR/treino/var/jsons-private/$1.json"
   [[ -f "$jf" ]] && { printf '%s' "$jf"; return 0; }
   return 1
+}
+cs_html_ready(){
+  local f o rc=1; f="$(mktemp --suffix=.html)" || return 1; cat > "$f"
+  o="$([[ -s "$f" ]] && bash "${MOJTOOLS_DIR:-$MOJ_WORKROOT/mojtools}/render-statement.sh" "$f" html "" "" "${1:-pt}" 2>/dev/null)"; rm -f "$f"
+  [[ "$o" == *"</html>"* ]] && { printf '%s\n' "$o"; rc=0; }
+  return $rc
 }
 cs_bank_langs(){ jq -r '["pt"] + ((.statements // {}) | keys) | unique | join(" ")' "$1" 2>/dev/null; }
 cs_bank_title(){ jq -r --arg l "$2" 'if $l == "pt" then (.title // "") else (.statements[$l].title // "") end' "$1" 2>/dev/null; }

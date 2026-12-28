@@ -83,6 +83,10 @@ ck "store tem regular.admin" '[[ -f "$FIX/test-create/users/regular.admin/accoun
 ck "conf: tipo icpc, 3 probs" '[[ "$( . "$FIX/test-create/conf"; echo "$CONTEST_TYPE ${#PROBS[@]}" )" == "icpc 15" ]]'
 ck "enunciado do banco"     '[[ -f "$FIX/test-create/enunciados/bankprob.html" ]]'
 ck "enunciado custom (x#custom)" '[[ -f "$FIX/test-create/enunciados/x#custom.html" ]]'
+ck "o HTML pronto do spec passa pela lista do enunciado, com a moldura dele" 'grep -q "<p>cust</p>" "$FIX/test-create/enunciados/x#custom.html" && grep -q "Content-Security-Policy" "$FIX/test-create/enunciados/x#custom.html"'
+HTM="$(printf '<html><body><script>S1</script><p onclick="S2">ok</p><iframe src="/x"></iframe></body></html>' | base64 -w0)"
+call /treino/contest-create/create POST "{\"id\":\"test-html\",\"name\":\"H\",\"mode\":\"icpc\",\"end\":$FUT,\"problems\":[{\"problem_id\":\"x/h\",\"name\":\"H\",\"letter\":\"A\",\"statement_b64\":\"$HTM\"}]}" reg
+ck "script, evento e quadro não chegam ao contest" '[[ "$(jq -r .contest_id <<<"$BODY")" == test-html ]] && grep -q "<p>ok</p>" "$FIX/test-html/enunciados/x#h.html" && ! grep -qE "S[12]|<iframe|<script" "$FIX/test-html/enunciados/x#h.html"'; rm -rf "$FIX/test-html"
 ck "o audit da criação diz o tamanho do que nasceu" 'grep -qP "\tregular\tcontest-create\tid=test-create mode=icpc name=Test Create contas=1 problemas=3 rodadas=\d+ modulos=" "$T/var/admin-audit.log"'
 
 echo "== validações =="

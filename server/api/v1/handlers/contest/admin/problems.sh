@@ -235,8 +235,10 @@ case "$action" in
     did=""
     hb="$(jq -r '.html_b64 // empty' <<<"$body")"
     if [[ -n "$hb" ]]; then
-      printf '%s' "$hb" | base64 -d > "$edir/$skey$sfx.html.tmp" 2>/dev/null && mv -f "$edir/$skey$sfx.html.tmp" "$edir/$skey$sfx.html" \
-        || { rm -f "$edir/$skey$sfx.html.tmp"; fail 422 "HTML inválido (base64)" "html_b64"; }
+      # HTML pronto passa pela mesma lista do enunciado do banco (cs_html_ready), com ou sem idioma
+      ht="$edir/$skey$sfx.html.tmp"
+      printf '%s' "$hb" | base64 -d > "$ht.in" 2>/dev/null && cs_html_ready "$slang" < "$ht.in" > "$ht" && mv -f "$ht" "$edir/$skey$sfx.html" && rm -f "$ht.in" \
+        || { rm -f "$ht" "$ht.in"; fail 422 "HTML inválido (base64)" "html_b64"; }
       did="html$sfx"
     fi
     pb="$(jq -r '.pdf_b64 // empty' <<<"$body")"

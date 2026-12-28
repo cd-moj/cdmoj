@@ -259,6 +259,14 @@ call /contest/problems GET time01 "contest=sl"
 ck "lista atualizada: A agora tem [pt,en,es]" '[[ "$(jq -c ".problems[0].statement_langs" <<<"$BODY")" == "[\"pt\",\"en\",\"es\"]" ]]'
 call /contest/statement GET time01 "contest=sl&problem=A&lang=es"
 ck "lang=es serve o próprio"             'grep -q "PROPIO" <<<"$BODY" && [[ "$(hdr X-MOJ-Statement-Lang)" == es ]]'
+# o HTML pronto passa pela mesma lista do enunciado do banco (28/12/2026); a página do próprio banco, reenviada, volta com a fórmula e os exemplos
+X='<html><head><style>p{x:y}</style><script>S1</script></head><body onload="S2"><p align="center" onclick="S3">Lea N. PROPIO</p><iframe src="/x">q</iframe><img src="/etc/hostname"><script>S4</script></body></html>'
+call /contest/admin/problems POST sl.admin "contest=sl" "{\"action\":\"statement\",\"letter\":\"A\",\"lang\":\"es\",\"html_b64\":\"$(printf '%s' "$X" | base64 -w0)\"}"
+F="$C/enunciados/col#pa.es.html"
+ck "HTML pronto: fica o que a lista permite, com a moldura do enunciado" '[[ "$(code)" == "200 OK" ]] && grep -q "<p align=\"center\">Lea N. PROPIO</p>" "$F" && grep -q "<html lang=\"es\"" "$F" && ! grep -qE "<(script|iframe)|onload|onclick|S[1-4]|<img|p\{x:y\}" "$F"'
+cp "$F" "$F.antes"
+call /contest/admin/problems POST sl.admin "contest=sl" '{"action":"statement","letter":"A","lang":"es","html_b64":"@@@"}'
+ck "base64 inválido: 422, o arquivo de antes fica" '[[ "$(jq -r .error.code <<<"$BODY")" == html_b64 ]] && cmp -s "$F" "$F.antes" && [[ -z "$(find "$C/enunciados" -name "*.tmp*")" ]]'; rm -f "$F.antes"
 call /contest/admin/problems POST sl.admin "contest=sl" '{"action":"statement","letter":"A","lang":"zz","html_b64":"eA=="}'
 ck "upload com lang inválido = 400"      '[[ "$(code)" == "400 Bad Request" ]]'
 call /contest/admin/problems POST sl.admin "contest=sl" '{"action":"statement","letter":"A","lang":"es","remove_html":true}'

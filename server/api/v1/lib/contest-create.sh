@@ -451,6 +451,10 @@ cc_create(){
       bf="$CONTESTSDIR/treino/var/jsons/$skey.json"; [[ -f "$bf" ]] || bf="$CONTESTSDIR/treino/var/jsons-private/$skey.json"
       [[ -f "$bf" ]] && html="$(jq -r '.statement_html_b64 // ""' "$bf" 2>/dev/null | base64 -d 2>/dev/null)"
     fi
+    # página pronta (do spec ou do tar): pela mesma lista do enunciado do banco (lib/contest-statement.sh)
+    if [[ -n "$html" && -n "$stmt_b64$stmt_file" ]]; then
+      html="$(printf '%s' "$html" | cs_html_ready)" || { rm -rf "$stg"; fail 422 "enunciado HTML inválido: $skey" "stmt_html"; }
+    fi
     [[ -n "$html" ]] && printf '%s' "$html" > "$stg/enunciados/$skey.html"
     # traduções do banco (statements{<lang>}) -> enunciados/<skey>.<lang>.html (lib/contest-statement.sh)
     if [[ -z "$stmt_b64" && -z "$stmt_file" ]] && bf="$(cs_bank_json "${bankid:-$skey}")"; then cs_bank_write "$bf" "$stg" "$skey" langs; fi
@@ -1280,6 +1284,7 @@ cc_build_probs(){
     elif [[ -n "$enun" && -n "$stmt_file" && -f "$enun/$stmt_file" ]]; then html="$(cat "$enun/$stmt_file")"
     elif [[ -n "$bankid" ]]; then bf="$CONTESTSDIR/treino/var/jsons/$bankid.json"; [[ -f "$bf" ]] || bf="$CONTESTSDIR/treino/var/jsons-private/$bankid.json"; [[ -f "$bf" ]] && html="$(jq -r '.statement_html_b64 // ""' "$bf" 2>/dev/null | base64 -d 2>/dev/null)"
     else bf="$CONTESTSDIR/treino/var/jsons/$skey.json"; [[ -f "$bf" ]] || bf="$CONTESTSDIR/treino/var/jsons-private/$skey.json"; [[ -f "$bf" ]] && html="$(jq -r '.statement_html_b64 // ""' "$bf" 2>/dev/null | base64 -d 2>/dev/null)"; fi
+    if [[ -n "$html" && -n "$stmt_b64$stmt_file" ]]; then html="$(printf '%s' "$html" | cs_html_ready)" || return 1; fi   # como no cc_create
     [[ -n "$html" ]] && printf '%s' "$html" > "$tdir/enunciados/$skey.html"
     # traduções do banco -> <skey>.<lang>.html (CC_KEEP_STATEMENTS preserva as que já estão no disco)
     if [[ -z "$stmt_b64" && -z "$stmt_file" ]] && bf="$(cs_bank_json "${bankid:-$skey}")"; then cs_bank_write "$bf" "$tdir" "$skey" langs; fi
