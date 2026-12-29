@@ -500,7 +500,10 @@ bash server/bin/treino-senhas.sh converter --apply   # cria o segredo, liga PASS
 
 **Regra da senha escolhida** (só treino): 8 caracteres ou mais, 12 para conta de papel; não vale o próprio login, só
 algarismos, um pedaço repetido nem palavra óbvia. No treino e nos contests, a senha não pode começar com `!` nem com `$scrypt$` (o
-servidor usa esses começos). Senha gerada: duas palavras + 4 dígitos (`navio-tartaruga-4821`).
+servidor usa esses começos). Senha gerada, sorteada de uma lista de 2048 palavras
+(`mojinho-bot/palavras-para-senha`): quatro palavras no cadastro, no `/trocarsenha` e na conta criada por admin
+(`abacate-cogumelo-moldura-trombeta`, 44 bits); duas palavras + 4 dígitos na conta gerida, que a criança digita de um papel; uma
+palavra + 4 dígitos nos contests.
 
 **Troca obrigatória** (`users/<login>/.must-change-password`): a conta `.admin` marcada entra no treino, mas a API só responde
 ao perfil até a senha ser trocada (403 `password_change_required`); a senha também não abre os contests que usam as contas do

@@ -75,3 +75,4 @@ rodapé só `Co-Authored-By:`. **Doc junto com o código** (rota/campo → `docs
 ## Licença
 
 GNU General Public License, versão 2 (GPL-2.0-only). O texto completo está em [LICENSE](LICENSE).
+A lista de palavras das senhas (`mojinho-bot/palavras-para-senha`) vem do BIP-39, com licença MIT.

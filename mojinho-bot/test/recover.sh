@@ -25,7 +25,7 @@ REPLYTO=777
 run trocarsenha '{"success":true,"status":"ok","login":"ana.souza","password":"a1b2c3d4"}'
 ck "chamou o recover-password"            'grep -qx "POST /treino/recover-password" "$T/calls"'
 ck "traz o login"                         '[[ "$(txt)" == *"login: <b>ana.souza</b>"* ]]'
-ck "traz a senha nova"                    '[[ "$(txt)" == *"senha: <b>a1b2c3d4</b>"* ]]'
+ck "traz a senha nova"                    '[[ "$(txt)" == *"senha: <code>a1b2c3d4</code>"* ]]'
 ck "traz o endereço do treino"            '[[ "$(txt)" == *"https://moj.example/treino/"* ]]'
 ck "vai como HTML"                        '[[ "$(jq -r .parse_mode <<<"$SUBMITJSON")" == HTML ]]'
 

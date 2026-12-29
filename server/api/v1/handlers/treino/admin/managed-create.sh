@@ -2,7 +2,7 @@
 # Body: {users:[{fullname, birthdate, login?, note?, expires_at?}]}  (1..500 — serve p/
 # individual E lote). Login ausente = slug gerado do nome (nome.sobrenome, dedup).
 # Resposta: {created:[{login,password,fullname,birthdate}], skipped:[{fullname,reason}]}
-# — as SENHAS (user_genpass, legíveis) só existem nesta resposta. docs/CONTAS-GERIDAS.md.
+# — as SENHAS (user_genpass_gerida, legíveis) só existem nesta resposta. docs/CONTAS-GERIDAS.md.
 require_method POST
 require_auth_contest treino
 is_admin || fail 403 "Apenas administradores do treino" "admin_required"
@@ -32,7 +32,7 @@ _valid_bd(){  # YYYY-MM-DD, entre 1900 e hoje
 
 # as senhas do lote, e o que vai gravado (hash), calculado de uma vez (lib/pwhash.sh pw_seal_lines)
 declare -a PWS SEALED; _nu="$(jq '.users | length' <<<"$body")"
-for (( _i=0; _i<_nu; _i++ )); do PWS+=("$(user_genpass)"); done
+for (( _i=0; _i<_nu; _i++ )); do PWS+=("$(user_genpass_gerida)"); done
 mapfile -t SEALED < <(printf '%s\n' "${PWS[@]}" | pw_seal_lines treino)
 (( ${#SEALED[@]} == _nu )) || fail 500 "Falha ao preparar as senhas" "hash_fail"
 _i=0

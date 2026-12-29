@@ -143,7 +143,7 @@ _signup_reply() {
   pass="$(jq -r '.password // empty' <<<"$resp" 2>/dev/null)"
   case "$status" in
     created)
-      set_text_html "Bem-vindo(a) ao Treino Livre!"$'\n'"login: <b>$login</b>"$'\n'"senha: <b>$pass</b>"$'\n'"Acesse: $MOJ_WEB/treino/"$'\n\n'"Iniciante? Comece por aqui: $MOJ_WEB/treino/?searchtag=.comeceaqui" ;;
+      set_text_html "Bem-vindo(a) ao Treino Livre!"$'\n'"login: <b>$login</b>"$'\n'"senha: <code>$pass</code>"$'\n'"Acesse: $MOJ_WEB/treino/"$'\n\n'"Iniciante? Comece por aqui: $MOJ_WEB/treino/?searchtag=.comeceaqui" ;;
     linked)
       set_text_html "Telegram vinculado à sua conta <b>$login</b>. Você agora pode receber avisos por aqui." ;;
     already_linked)
@@ -166,7 +166,7 @@ trocarsenha() {
   login="$(jq -r '.login // empty' <<<"$resp" 2>/dev/null)"
   pass="$(jq -r '.password // empty' <<<"$resp" 2>/dev/null)"
   if [[ "$status" == ok ]]; then
-    set_text_html "Nova senha para <i>$MOJ_CONTEST</i>:"$'\n'"login: <b>$login</b>"$'\n'"senha: <b>$pass</b>"$'\n'"Acesse: $MOJ_WEB/treino/"
+    set_text_html "Nova senha para <i>$MOJ_CONTEST</i>:"$'\n'"login: <b>$login</b>"$'\n'"senha: <code>$pass</code>"$'\n'"Acesse: $MOJ_WEB/treino/"
   elif [[ "$status" == not_linked ]]; then
     # sem vínculo: PRIMEIRO conferir se é o Telegram do cadastro (criar outra conta daqui, com o número errado, duplica
     # a de quem tem); conta sem Telegram não se recupera — cria outra (decisão do Ribas, 07/12/2026: sem atendimento por

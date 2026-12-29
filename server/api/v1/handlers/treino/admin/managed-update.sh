@@ -46,7 +46,7 @@ if jq -e 'has("disabled")' >/dev/null 2>&1 <<<"$body"; then
     remove_contest_sessions treino "$login" >/dev/null     # lib/auth.sh (pré-filtro por texto)
     changes+=( "disabled" )
   else
-    newpass="$(user_genpass)"
+    newpass="$(user_genpass_gerida)"
     user_set_password treino "$login" "$newpass" || fail 500 "Falha ao reabilitar" "save_fail"
     changes+=( "enabled" )
   fi

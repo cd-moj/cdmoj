@@ -174,3 +174,11 @@ fora). A rede é compartilhada (Telegram + API no loopback). Unshares: tudo MENO
 
 ## Dependências
 `bash`, `curl`, `jq` (+ `bubblewrap` p/ a jaula).
+
+## A lista de palavras das senhas
+
+`palavras-para-senha` é a lista em português do BIP-39 (a das "palavras-chave" das carteiras de bitcoin), sem mudança: 2048
+palavras de `a` a `z`, sem acento, sem palavra ofensiva nem duas parecidas, e as 4 primeiras letras já dizem qual é.
+Origem: <https://github.com/bitcoin/bips/blob/master/bip-0039/portuguese.txt>, licença MIT. Quem sorteia é a **API**
+(`server/api/v1/lib/pwhash.sh`), não o bot: ele só mostra a senha que a rota devolve. ⚠ Não acrescente palavra: cada uma vale 11 bits
+porque são 2048, e o `smoke-senhas-portas.sh` confere a lista.

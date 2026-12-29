@@ -60,18 +60,21 @@ account_seal(){
 pw_seal_lines(){ if pw_hash_on "$1"; then jq -Rr '@base64' | _pw_tool lines; else cat; fi; }
 
 # --- senha gerada -----------------------------------------------------------------------------------------------
-_pw_word_to(){   # <var> — uma palavra da lista (minúsculas sem acento), ou 6 letras sorteadas
-  local -n _pww="$1"; local wl="${PASSWORD_WORDLIST:-}"; _pww=""
-  [[ -f "$wl" ]] && _pww="$(shuf -n1 "$wl" 2>/dev/null | tr -cd 'a-z0-9')"
-  [[ -n "$_pww" ]] || _pww="$(head -c 32 /dev/urandom | base64 | tr -dc 'a-z' | head -c 6)"
+_pw_words(){   # <n> — n palavras da lista (minúsculas sem acento), com hífen no meio; a que faltar (sem a lista) são 6 letras sorteadas
+  local wl="${PASSWORD_WORDLIST:-}" n="$1" w out=""
+  while IFS= read -r w; do [[ -n "$w" ]] && out+="${out:+-}$w" && n=$((n-1)); done \
+    < <([[ -f "$wl" ]] && shuf -n "$n" --random-source=/dev/urandom "$wl" 2>/dev/null | tr -cd 'a-z0-9\n')
+  for (( ; n>0; n-- )); do out+="${out:+-}$(head -c 64 /dev/urandom | base64 | tr -dc 'a-z' | head -c 6)"; done
+  printf '%s' "$out"
 }
-# os 4 dígitos saem do gerador do SISTEMA (SRANDOM; o RANDOM do bash se prevê a partir de poucos valores)
-pw_gen_contest(){ local w; _pw_word_to w; printf '%s%04d' "$w" "$(( ${SRANDOM:-$RANDOM} % 10000 ))"; }
-# a do treino vale em todo o MOJ e ninguém a relê depois: duas palavras + 4 dígitos (navio-tartaruga-4821)
-pw_gen_treino(){
-  local a b; _pw_word_to a; _pw_word_to b
-  printf '%s-%s-%04d' "$a" "$b" "$(( ${SRANDOM:-$RANDOM} % 10000 ))"
-}
+# A lista (mojinho-bot/palavras-para-senha) tem 2048 palavras: cada uma vale 11 bits, e os 4 dígitos, 13. Estes saem do gerador do
+# SISTEMA (SRANDOM; o RANDOM do bash se prevê a partir de poucos valores).
+# contest: uma palavra + 4 dígitos (24 bits), para digitar da etiqueta; a senha vale naquela prova.
+pw_gen_contest(){ printf '%s%04d' "$(_pw_words 1)" "$(( ${SRANDOM:-$RANDOM} % 10000 ))"; }
+# treino: QUATRO palavras (44 bits; abacate-cogumelo-moldura-trombeta). Vale em todo o MOJ, e a pessoa copia da conversa com o mojinho.
+pw_gen_treino(){ _pw_words 4; }
+# conta gerida (menor de idade, sem Telegram): duas palavras + 4 dígitos (35 bits). Quem digita é a criança, de um papel.
+pw_gen_gerida(){ printf '%s-%04d' "$(_pw_words 2)" "$(( ${SRANDOM:-$RANDOM} % 10000 ))"; }
 
 # --- regra da senha ESCOLHIDA (treino) --------------------------------------------------------------------------
 # pw_policy_to <var> <login> <senha> — deixa em <var> "" (serve), "pass_short" ou "pass_weak". Mínimo 8; conta de papel

@@ -38,6 +38,21 @@ call /admin/passwd POST "" $CTOK '{"contest":"treino","login":"novo1","newpass":
 login treino novo1 'cavalo bateria grampo'; ck "  e entra" '[[ "$(st)" == 200 ]]'
 call /treino/admin/managed-reset POST "" $CTOK '{"login":"ger"}'; P="$(pwof .password)"
 ck "managed-reset: duas palavras + 4 dígitos" '[[ "$P" =~ ^[a-z0-9]+-[a-z0-9]+-[0-9]{4}$ && "$(stored ger)" =~ $HRE ]]'; login treino ger "$P"; ck "  e entra" '[[ "$(st)" == 200 ]]'
+echo "== o que o mojinho manda: cadastro e /trocarsenha saem com quatro palavras =="
+W4='^[a-z]+(-[a-z]+){3}$'
+mkdir -p "$RUNDIR/secrets" "$T/var/telegram/by-tgid" "$T/var/telegram/by-login"; printf 'mojb_smoketoken' > "$RUNDIR/secrets/bot.token"; export BOT_TOKEN_FILE="$RUNDIR/secrets/bot.token"
+echo 777 > "$T/var/telegram/by-login/novo1"; echo '{"telegram_id":777,"login":"novo1"}' > "$T/var/telegram/by-tgid/777.json"
+call /treino/recover-password POST "" mojb_smoketoken '{"telegram_id":777}'; P="$(pwof .password)"
+ck "/trocarsenha: quatro palavras" '[[ "$(pwof .login)" == novo1 && "$P" =~ $W4 && "$(stored novo1)" =~ $HRE ]]'; login treino novo1 "$P"; ck "  e entra" '[[ "$(st)" == 200 ]]'
+call /treino/signup/telegram POST "" mojb_smoketoken '{"telegram_id":778,"first_name":"Bia","last_name":"Nunes"}'; P="$(pwof .password)"; U="$(pwof .login)"
+ck "/participar: quatro palavras" '[[ "$(pwof .status)" == created && "$P" =~ $W4 && "$(stored "$U")" =~ $HRE ]]'; login treino "$U" "$P"; ck "  e entra" '[[ "$(st)" == 200 ]]'
+WL="$ROOT/../mojinho-bot/palavras-para-senha"
+ck "a lista: 2048 palavras, só a-z, sem repetir, e as 4 primeiras letras já dizem qual é" '[[ "$(grep -cxE "[a-z]{4,12}" "$WL") $(wc -l < "$WL") $(cut -c1-4 "$WL" | sort -u | wc -l)" == "2048 2048 2048" ]]'
+gen(){ ( [[ -z "${2:-}" ]] || PASSWORD_WORDLIST="$2"; source "$ROOT/api/v1/lib/pwhash.sh"; for i in {1..60}; do "$1"; echo; done ); }
+R="$(PASSWORD_WORDLIST="$WL" gen pw_gen_treino)"
+FORA="$(tr '-' '\n' <<<"$R" | grep -vxFf "$WL")"; REP="$(awk -F- '{ delete v; for (i = 1; i <= NF; i++) if (v[$i]++) print }' <<<"$R")"
+ck "60 sorteios: todos no formato, com palavras da lista, sem palavra repetida na mesma senha" '[[ "$(grep -cE "$W4" <<<"$R") $(sort -u <<<"$R" | wc -l)" == "60 60" && -z "$FORA$REP" ]]'
+ck "sem a lista: quatro grupos de letras sorteadas, nunca uma senha vazia" '[[ "$(gen pw_gen_treino /nao-existe | grep -cE "^[a-z]{6}(-[a-z]{6}){3}\$")" == 60 && "$(gen pw_gen_contest /nao-existe | grep -cE "^[a-z]{6}[0-9]{4}\$")" == 60 ]]'
 call /treino/admin/managed-create POST "" $CTOK '{"users":[{"fullname":"Um Dois","birthdate":"2014-01-01"},{"fullname":"","birthdate":"x"},{"fullname":"Tres Quatro","birthdate":"2014-01-01"}]}'
 P="$(pwof '.created[1].password')"; ck "managed-create (lote com linha pulada no meio)" '[[ "$(stored um.dois)" =~ $HRE && "$(stored tres.quatro)" =~ $HRE ]]'
 login treino tres.quatro "$P"; ck "  e cada senha é a da sua conta" '[[ "$(st)" == 200 ]]'

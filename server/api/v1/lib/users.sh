@@ -167,9 +167,11 @@ user_create(){
   [[ -f "$d/history" ]] || : > "$d/history"
 }
 
-# user_genpass — a senha gerada de uma conta do TREINO: duas palavras + 4 dígitos (navio-tartaruga-4821). A dos contests é
-# a cc_genpass (uma palavra + 4 dígitos). As duas em lib/pwhash.sh.
+# user_genpass — a senha gerada de uma conta do TREINO (cadastro e /trocarsenha do mojinho, conta criada por admin): quatro
+# palavras. A da conta gerida é a user_genpass_gerida (duas palavras + 4 dígitos) e a dos contests, a cc_genpass (uma palavra
+# + 4 dígitos). As três em lib/pwhash.sh.
 user_genpass(){ pw_gen_treino; }
+user_genpass_gerida(){ pw_gen_gerida; }
 
 user_password(){ account_field "$1" "$2" '.password'; }
 user_fullname_of(){ account_field "$1" "$2" '.fullname'; }
