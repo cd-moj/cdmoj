@@ -33,6 +33,7 @@ if [[ "$(_users_source "$contest")" != "$contest" ]] \
           "$(account_file "$contest" "$login")" >/dev/null 2>&1; then
   fail 409 "Conta do Treino Livre: a senha é a do treino. Para contas próprias, converta (Pessoas › Contas)." "shared_users"
 fi
+pw_policy_or_fail "$contest" "$login" "$newpass"   # só o treino tem regra de senha (lib/pwhash.sh)
 account_merge "$contest" "$login" '.password=$p|.updated_at=$t|del(.disabled)' \
     --arg p "$newpass" --argjson t "$EPOCHSECONDS" \
   || fail 500 "Could not set password" "passwd_failed"

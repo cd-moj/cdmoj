@@ -16,7 +16,7 @@
 # no treino passa pelo painel (lib/admin-bulk.sh).
 # Grava um account.json por conta (users/<login>/).
 # Resposta: {created:[{login,password,fullname,email}], updated:[…],
-#            skipped:[{login,reason:login_invalid|colon|exists|privileged|duplicate|write_failed}],
+#            skipped:[{login,reason:login_invalid|colon|pass_reserved|pass_short|pass_weak|exists|privileged|duplicate|write_failed}],
 #            adjusted:[{login,field:"fullname",from,to}], counts}.
 require_method POST
 contest="$(param contest)"
@@ -42,6 +42,7 @@ while IFS= read -r l; do [[ -n "$l" ]] && EXIST["$l"]=1; done < <(list_users "$c
 tmpd="$(mktemp -d)" || fail 500 "tmp" "tmp"
 : > "$tmpd/created.jsonl"; : > "$tmpd/updated.jsonl"; : > "$tmpd/skipped.jsonl"; : > "$tmpd/adjusted.jsonl"
 declare -A SEEN
+bulk_genpass(){ if [[ "$contest" == treino ]]; then user_genpass; else cc_genpass; fi; }
 skipj(){ jq -cn --arg l "$1" --arg r "$2" '{login:$l,reason:$r}' >> "$tmpd/skipped.jsonl"; }
 credj(){ jq -cn --arg l "$1" --arg p "$2" --arg f "$3" --arg e "$4" '{login:$l,password:$p,fullname:$f,email:$e}'; }
 adjj(){ jq -cn --arg l "$1" --arg f "$2" --arg t "$3" '{login:$l,field:"fullname",from:$f,to:$t}' >> "$tmpd/adjusted.jsonl"; }
@@ -61,13 +62,18 @@ while IFS= read -r u; do
   # conta de PAPEL do treino (criar ou resetar) só pelo super-admin (treino_role_write_ok, 28/10/2026)
   treino_role_write_ok "$contest" "$login" || { skipj "$login" privileged; continue; }
   SEEN["$login"]=1
+  pw_reserved "$pass" && { skipj "$login" pass_reserved; continue; }
+  # senha digitada p/ conta do TREINO passa pela regra dele (lib/pwhash.sh); contest não tem regra
+  if [[ "$contest" == treino && -n "$pass" ]]; then
+    pw_policy_to _pwwhy "$login" "$pass"; [[ -z "$_pwwhy" ]] || { skipj "$login" "$_pwwhy"; continue; }
+  fi
   [[ -z "$full" ]] && full="$login"
   teamj="$(team_fields_json "$u")"   # campos de time saneados (só os não-vazios; '{}' = nada)
 
   if [[ -n "${EXIST[$login]:-}" ]]; then
     [[ "$onex" == skip ]] && { skipj "$login" exists; continue; }
     is_reserved_role_login "$login" && { skipj "$login" privileged; continue; }
-    [[ -z "$pass" ]] && pass="$(cc_genpass)"
+    [[ -z "$pass" ]] && pass="$(bulk_genpass)"
     # nome/email só sobrescrevem se VIERAM na linha (linha parcial de enriquecimento —
     # ex.: login+sede — não pode clobberar o nome do time p/ o login); a senha segue a
     # semântica documentada do update (vazia = regenerada).
@@ -83,7 +89,7 @@ while IFS= read -r u; do
   else
     # no treino, nome de org de outra conta conta como login em uso (a regra do user_create)
     [[ "$contest" == treino ]] && login_blocked_by_org "$login" "$login" && { skipj "$login" exists; continue; }
-    [[ -z "$pass" ]] && pass="$(cc_genpass)"
+    [[ -z "$pass" ]] && pass="$(bulk_genpass)"
     # criação inline (mesmo shape do user_create em lib/users.sh, + .team quando veio)
     d="$(user_dir "$contest" "$login")"
     mkdir -p "$d/submissions" "$d/mojlog" "$d/results" || { skipj "$login" write_failed; continue; }
@@ -91,7 +97,8 @@ while IFS= read -r u; do
       --argjson tm "$teamj" \
       '{login:$l,password:$p,fullname:$n,email:$e,created_at:$t,updated_at:$t,status:"active",uname_changes:[]}
        + (if ($tm|length) > 0 then {team:$tm} else {} end)' \
-      > "$d/account.json" || { skipj "$login" write_failed; continue; }
+      > "$d/account.json.new" && account_seal "$contest" "$d/account.json.new" \
+      && mv -f "$d/account.json.new" "$d/account.json" || { rm -f "$d/account.json.new"; skipj "$login" write_failed; continue; }
     [[ -f "$d/history" ]] || : > "$d/history"   # nunca zera o de quem já submeteu (ver user_create)
     (( fadj )) && adjj "$login" "$fraw" "$full"
     credj "$login" "$pass" "$full" "$email" >> "$tmpd/created.jsonl"

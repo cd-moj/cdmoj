@@ -166,6 +166,9 @@ Tokens **compartilhados** (600, sob `run/secrets/`), nunca versionados, nunca na
   fotos e músicas da sede dele, o `.staff` só olha e ouve.
   Ver `docs/WEBCAST.md`.
 
+- **`password.pepper`** — o segredo das senhas do Treino Livre (ver "Senhas do Treino Livre", §13). Quem o cria é o
+  `server/bin/treino-senhas.sh`. **Guarde uma cópia fora da máquina**: sem ele nenhuma senha do treino confere.
+
 ## 5. ★ Bootstrap do `treino` e da primeira conta `.admin`
 
 **Por que é manual (ovo-e-galinha):** criar um contest pela API exige uma **sessão `.admin` no
@@ -459,3 +462,59 @@ admin comum, e o resto do feed continua.
 converteu em arquivo (TSV `epoch rc classe rota quem-chamou argumentos programa`; os argumentos aparecem só como nome e
 tamanho, nunca o valor). Linha nova aqui é arquivo de estado corrompido ou bug de código. O processo de julgamento apaga
 os arquivos com mais de 30 dias. O levantamento diário de operação o resume na seção JQ.
+
+## 13. Senhas do Treino Livre
+
+A senha de uma conta do treino é **pessoal** e vale em todo o MOJ. Com o hash ligado, o `account.json` guarda só um
+hash (scrypt, com sal) calculado junto com um **segredo do servidor** que mora fora da pasta das contas
+(`run/secrets/password.pepper`): a cópia das contas, sozinha, não serve para testar senha nenhuma. As senhas dos
+**contests** continuam legíveis, porque as etiquetas são impressas a partir delas.
+
+O que muda para quem administra: **ninguém consulta mais a senha de uma conta do treino**, nem no servidor. A tela mostra
+a senha gerada uma única vez; quem a perde recebe outra (`/trocarsenha` no mojinho; 🔑 na aba das contas geridas;
+`POST /admin/passwd`, só do super-admin para conta de papel).
+
+**Ligar (uma vez por servidor).** Dentro do container da API, com o usuário dela:
+
+```bash
+bash server/bin/treino-senhas.sh                     # situação: quantas em texto, em hash, fracas (só leitura)
+bash server/bin/treino-senhas.sh converter           # a prévia (só leitura)
+bash server/bin/treino-senhas.sh converter --apply   # cria o segredo, liga PASSWORD_HASH=y no conf do treino, converte
+```
+
+- A senha de cada pessoa **continua a mesma**; ninguém é deslogado.
+- O `--apply` marca as contas `.admin` de senha fraca para **troca obrigatória** e grava em
+  `run/secrets/senhas-fracas.tsv` os logins das outras (só login e motivo), para o aviso. Depois da conversão não dá mais
+  para saber quem tem senha fraca: a lista só existe se for feita agora.
+- As contas marcadas perdem as sessões abertas em **contests** que usam as contas do treino; a do treino fica, e só alcança a troca.
+- Varre de novo até não sobrar senha em texto e confere **todas** as convertidas. No fim, `ainda em texto` e `sem conferir` têm de
+  ser **0**; se não forem, rode de novo.
+- Pode ser repetido: conta já convertida fica como está.
+- ⚠ Copie `run/secrets/password.pepper` para um lugar seguro **no mesmo dia**.
+- ⚠ Depois de ligar, não volte para uma imagem **anterior** a esta: ela não sabe ler o hash e ninguém do treino entraria.
+- Backups feitos antes da conversão ainda têm as senhas em texto.
+
+**Regra da senha escolhida** (só treino): 8 caracteres ou mais, 12 para conta de papel; não vale o próprio login, só
+algarismos, um pedaço repetido nem palavra óbvia. No treino e nos contests, a senha não pode começar com `!` nem com `$scrypt$` (o
+servidor usa esses começos). Senha gerada: duas palavras + 4 dígitos (`navio-tartaruga-4821`).
+
+**Troca obrigatória** (`users/<login>/.must-change-password`): a conta `.admin` marcada entra no treino, mas a API só responde
+ao perfil até a senha ser trocada (403 `password_change_required`); a senha também não abre os contests que usam as contas do
+treino. Marcar à mão = criar o arquivo; desmarcar = apagar.
+
+**Limite de tentativas** (treino e contests): 10 senhas erradas em 10 minutos, para o mesmo login, do mesmo navegador e IP
+(40 somando os navegadores daquele IP) ⇒ 429 `too_many_attempts` até a janela andar. Conta por credencial, então o contest que
+usa as contas do treino soma na mesma conta. No IPv6 vale a rede (/64). Outro login do mesmo laboratório não é afetado.
+
+⚠ Quem está na **mesma rede** consegue, errando de propósito, deixar o login de outra pessoa esperando até 10 minutos. Quem já entrou não
+cai, e uma senha nova dada pelo admin libera na hora.
+
+| Para | Como |
+|---|---|
+| liberar uma pessoa já | dar senha nova (zera a conta dela) ou apagar `run/login-guard/<contest>/<login>/` |
+| desligar tudo, sem reiniciar | `touch run/login-guard/off` (apague o arquivo para religar) |
+| mudar os números | `LOGIN_FAIL_MAX`, `LOGIN_FAIL_IP_MAX`, `LOGIN_FAIL_WINDOW` (ambiente) |
+| ver quem foi barrado | Pessoas › Sessões › Log de acessos (código `too_many_attempts`) |
+
+**Erro 503 `auth_unavailable` no login do treino** = o servidor não conseguiu fazer a conta: o segredo está ausente ou sem permissão, ou
+falta memória. A tentativa não conta. Sem o segredo, nenhuma senha nova é gravada: a API recusa em vez de gravar em texto.

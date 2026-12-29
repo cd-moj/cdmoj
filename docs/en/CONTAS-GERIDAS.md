@@ -1,4 +1,4 @@
-<!-- i18n-source: CONTAS-GERIDAS.md blob:695ab76359442de03d63f911bebbdbda86f92eef -->
+<!-- i18n-source: CONTAS-GERIDAS.md blob:7b84b6f5f79685f4c0c8784baaa05db1d9c170f8 -->
 # Managed accounts (minors, without Telegram)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -78,8 +78,8 @@ the gates simply stop applying. The `managed` mark stays (for history and listin
   sensitive data in the note. All admins can see it.
 - The minor's profile is **invisible to the public by design** (a gate on the server, not in the
   UI). Statistics, photo, and history are visible only to the user and to admins.
-- The password **is not stored in clear text in any new place** other than `account.json`
-  (the standard model of the platform). It travels only in the create/reset response.
+- The password travels only in the create/reset response. The server stores only a **hash** of it: nobody can read the
+  password of an account. You can only generate a new one (🔑).
 
 ## For code maintainers
 

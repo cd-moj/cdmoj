@@ -32,15 +32,11 @@
 declare -F role_suffix_to >/dev/null || source "${BASH_SOURCE[0]%/*}/roles.sh"   # o registro dos papéis (ROLE_RE)
 UC_ROLE_RE="$ROLE_RE"      # conta de papel (registro server/etc/roles.tsv)
 
-_uc_genpass_n(){  # <n> — N senhas legíveis (palavra + 4 dígitos), um shuf só
+_uc_genpass_n(){  # <n> — N senhas legíveis (palavra + 4 dígitos), um shuf só p/ cada metade (sorteio do sistema)
   local n="$1" wl="${PASSWORD_WORDLIST:-}"
-  if [[ -s "$wl" ]]; then
-    shuf -rn "$n" "$wl" 2>/dev/null | tr -cd 'a-z0-9\n' \
-      | awk -v s="$RANDOM$BASHPID" 'BEGIN{srand(s)} {w=$0; if (w == "") w = "moj"; printf "%s%04d\n", w, int(rand()*10000)}'
-  else
-    head -c $(( n * 8 + 64 )) /dev/urandom | base64 -w0 | tr -dc 'a-z0-9' | fold -w6 | head -n "$n" \
-      | awk -v s="$RANDOM$BASHPID" 'BEGIN{srand(s)} {printf "%s%04d\n", $0, int(rand()*10000)}'
-  fi
+  if [[ -s "$wl" ]]; then shuf -rn "$n" "$wl" 2>/dev/null | tr -cd 'a-z0-9\n'
+  else head -c $(( n * 16 + 256 )) /dev/urandom | base64 -w0 | tr -dc 'a-z0-9' | fold -w6 | head -n "$n"; fi \
+    | paste -d' ' - <(shuf -r -i 0-9999 -n "$n") | awk '{w = (NF > 1 ? $1 : "moj"); printf "%s%04d\n", w, $NF}'
 }
 
 uc_collect(){

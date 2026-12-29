@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-TREINO.md blob:edc4c88370bc1bc3253b1d4794070a6aa8f1efbd -->
+<!-- i18n-source: MANUAL-TREINO.md blob:da0bfbab7a1346bb1a563a09643a62d182f600bc -->
 # MOJ: Manual del Entrenamiento libre (estudiante)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -112,6 +112,9 @@ El inicio de sesión está en la **parte superior de cualquier página del Entre
 
 Completa usuario y contraseña (la contraseña es la que el bot te envió por Telegram) y haz clic en
 **Ingresar**.
+
+Después de **10 contraseñas incorrectas** en 10 minutos, ese navegador debe esperar un poco para volver a intentar con ese usuario
+(la página dice cuántos minutos). Una contraseña nueva pedida al bot lo libera de inmediato.
 
 Cuando tienes la sesión iniciada, la esquina derecha de la barra muestra tu **avatar**. Haz clic en él
 para abrir un menú con accesos directos:
@@ -309,7 +312,7 @@ su propio botón para guardar**. Ajusta lo que quieras y guarda sección por sec
 | Sección | Qué ajustas |
 |---|---|
 | **Datos** | Nombre, universidad y el **editor/IDE favorito** (aparece en el ranking de editores) |
-| **Contraseña** | Contraseña actual, nueva contraseña y confirmación de la nueva |
+| **Contraseña** | Contraseña actual, nueva contraseña y confirmación de la nueva. Al menos 8 caracteres; no sirve tu usuario, solo números ni palabras obvias |
 | **Privacidad** | La opción **Perfil público**. Si la **desmarcas**, tus estadísticas quedan **solo para ti** |
 | **Foto de perfil** | Subir una imagen, que se recorta a **100x100** |
 | **Nombre de usuario** | Cambiar tu handle |

@@ -1,4 +1,4 @@
-<!-- i18n-source: CONTAS-GERIDAS.md blob:695ab76359442de03d63f911bebbdbda86f92eef -->
+<!-- i18n-source: CONTAS-GERIDAS.md blob:7b84b6f5f79685f4c0c8784baaa05db1d9c170f8 -->
 # Cuentas gestionadas (menores de edad, sin Telegram)
 
 > **Nota de traducción.** Este manual es una traducción del original en portugués. Las herramientas de línea de comandos (`moj`, `moj-contest`, `moj-comp`) muestran sus mensajes en portugués, y los ejemplos de comandos son idénticos al original.
@@ -83,9 +83,8 @@ lo abra.
   la nota; todos los admins la ven).
 - El perfil del menor es **invisible al público por diseño** (control en el servidor, no en la
   interfaz): estadísticas, foto e historial solo para el propio usuario y para los admins.
-- La contraseña **no queda almacenada en texto plano en ningún lugar nuevo** además del
-  `account.json` (modelo estándar de la plataforma) y solo viaja en la respuesta de
-  creación/restablecimiento.
+- La contraseña solo viaja en la respuesta de creación/restablecimiento. En el servidor queda guardado únicamente un
+  **hash** de ella: nadie puede consultar la contraseña de una cuenta, solo generar otra (🔑).
 
 ## Para quien mantiene el código
 

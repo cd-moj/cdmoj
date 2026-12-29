@@ -1,4 +1,4 @@
-<!-- i18n-source: MANUAL-TREINO.md blob:edc4c88370bc1bc3253b1d4794070a6aa8f1efbd -->
+<!-- i18n-source: MANUAL-TREINO.md blob:da0bfbab7a1346bb1a563a09643a62d182f600bc -->
 # MOJ: Free Training Manual (student)
 
 > **Translation note.** This manual is a translation of the Portuguese original. The command-line tools (`moj`, `moj-contest`, `moj-comp`) print their messages in Portuguese, and the command examples below are identical to the original.
@@ -113,6 +113,9 @@ The login is at the **top of every Free Training page**. You see:
 
 Type the user and the password (the password is the one that the bot sent on Telegram). Then
 click **Log in**.
+
+After **10 wrong passwords** in 10 minutes, that browser must wait before it can try that login again (the page tells you how
+many minutes). A new password from the bot removes the wait immediately.
 
 When you are logged in, the right corner of the bar shows your **avatar**. Click it to open a
 menu with shortcuts:
@@ -313,7 +316,7 @@ button**. Change what you want and save one section at a time.
 | Section | What you change |
 |---|---|
 | **Details** | Name, university and the **favorite editor/IDE** (it shows in the editor ranking) |
-| **Password** | Current password, new password and confirmation of the new password |
+| **Password** | Current password, new password and confirmation of the new password. Use 8 characters or more. Do not use your login, only digits, or obvious words |
 | **Privacy** | The **Public profile** option. If you **clear** it, your statistics are **only for you** |
 | **Profile photo** | Upload an image. The image is cropped to **100x100** |
 | **Username** | Change your handle |

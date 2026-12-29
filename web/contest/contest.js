@@ -1,7 +1,7 @@
 // contest/contest.js — entrada do contest: login full-screen (não logado) OU página
 // principal (logado). Lê ?c=<contestId> da URL. Reusa shared/* e a API v1 real.
 import { apiGet, apiGetText, apiGetBlob, apiPost, getToken } from '/shared/api.js';
-import { login, logout, status, fileToBase64, textToBase64 } from '/shared/auth.js';
+import { login, logout, status, fileToBase64, textToBase64, passwordErrorText } from '/shared/auth.js';
 import { el, verdictClass, isPending, fmtDate, resumoText, fmtCountdown as fmtLeft } from '/shared/ui.js';
 import { roleCan } from '/shared/roles.js';   // registro dos papéis (GERADO de server/etc/roles.tsv)
 import { createEditor } from '/shared/editor.js';
@@ -244,7 +244,7 @@ function bootLogin() {
       const nx = safeNext(qs.get('next'));
       if (nx) location.replace(nx); else location.reload();
     } catch (ex) {
-      err.textContent = ex && ex.message ? ex.message : T('Erro de login, tente novamente', 'Login error, try again', 'Error de inicio de sesión, intenta de nuevo');
+      err.textContent = passwordErrorText(ex) || (ex && ex.message) || T('Erro de login, tente novamente', 'Login error, try again', 'Error de inicio de sesión, intenta de nuevo');
       // A PORTA do contest (roster/janela): a mensagem sozinha não resolve — quem não se
       // inscreveu precisa do link, e a inscrição mora no site principal (outro domínio).
       const code = ex && ex.code;

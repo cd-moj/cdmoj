@@ -15,6 +15,7 @@ if load_session; then
   # servida por /contest/team-photo — que vale no subdomínio do contest) e NUNCA a do perfil do treino, que o
   # subdomínio recusa (403 contest_isolated) e que, no site principal, mostraria a conta do treino de mesmo login —
   # outra pessoa. `photo_url` diz ao front de onde puxar (só com has_photo).
+  _pc=false; [[ "$SESSION_CONTEST" == treino ]] && pc_pending "$SESSION_LOGIN" && _pc=true   # troca de senha obrigatória (lib/pwhash.sh)
   _hp=false
   if [[ "$SESSION_CONTEST" == treino ]]; then [[ -f "$(photo_file treino "$SESSION_LOGIN")" ]] && _hp=true
   else _ud="$CONTESTSDIR/$SESSION_CONTEST/users/$SESSION_LOGIN"; [[ -s "$_ud/photo.webp" || -s "$_ud/photo.png" ]] && _hp=true; fi
@@ -22,7 +23,9 @@ if load_session; then
            + (if $hp then {photo_url: (if $c == "treino" then "/api/v1/treino/profile/photo?user=" + ($l | @uri)
                                        else "/api/v1/contest/team-photo?contest=" + ($c | @uri) + "&user=" + ($l | @uri) + "&thumb=1" end)}
               else {} end)
+           + (if $pc then {must_change_password:true} else {} end)
            + (if $ac == "" then {} else {actor:$ac, is_team:true} end)' \
+    --argjson pc "$_pc" \
     --arg l "$SESSION_LOGIN" --arg n "$SESSION_NAME" --arg c "$SESSION_CONTEST" \
     --arg ac "${SESSION_ACTOR:-}" \
     --arg role "$(role_of "$SESSION_LOGIN")" \

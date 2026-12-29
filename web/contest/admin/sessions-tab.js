@@ -20,6 +20,9 @@ const enc = encodeURIComponent;
 export function refusedReason(code) {
   const M = {
     bad_creds: T('senha errada ou conta desabilitada', 'wrong password or disabled account', 'contraseña incorrecta o cuenta deshabilitada'),
+    too_many_attempts: T('tentativas demais (espera de até 10 min)', 'too many attempts (wait of up to 10 min)', 'demasiados intentos (espera de hasta 10 min)'),
+    auth_unavailable: T('senha não conferida (falha no servidor)', 'password not checked (server failure)', 'contraseña no verificada (falla del servidor)'),
+    password_change_required: T('troca de senha obrigatória pendente', 'mandatory password change pending', 'cambio de contraseña obligatorio pendiente'),
     account_expired: T('conta expirada', 'account expired', 'cuenta vencida'),
     ua_gate: T('navegador/máquina não autorizado', 'browser/machine not allowed', 'navegador/máquina no autorizado'),
     login_disabled: T('login fechado', 'login closed', 'login cerrado'),

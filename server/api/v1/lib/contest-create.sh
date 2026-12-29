@@ -194,12 +194,7 @@ cc_users_copy_stage(){
 cc_solved_count(){ metrics_solved_count treino "$1"; }
 
 # cc_genpass — senha legível: uma palavra de palavras-para-senha + 4 dígitos (ex.: tartaruga7823).
-cc_genpass(){
-  local wl="${PASSWORD_WORDLIST:-}" w=""
-  [[ -f "$wl" ]] && w="$(shuf -n1 "$wl" 2>/dev/null | tr -cd 'a-z0-9')"
-  [[ -n "$w" ]] || w="$(head -c 8 /dev/urandom | base64 | tr -dc 'a-z0-9' | head -c 6)"
-  printf '%s%04d' "$w" "$(( RANDOM % 10000 ))"
-}
+cc_genpass(){ pw_gen_contest; }   # lib/pwhash.sh
 
 # cc_can_create <login> -> 0 se pode criar. Popula CC_* (REASON, SOLVED, THRESHOLD, INALLOW, INDENY, ISADMIN).
 cc_can_create(){
@@ -527,6 +522,7 @@ cc_create(){
   # nome: ':' vira '∶' (name_clean — o placar TXT separa por ':'); a senha segue sem ':'
   name_clean adminname "$adminname"
   case "$adminpass" in *:*) rm -rf "$stg"; fail 422 "a senha do admin não pode conter ':'" "colon";; esac
+  pw_reserved "$adminpass" && { rm -rf "$stg"; fail 422 "a senha do admin não pode começar com '!' nem com '\$scrypt\$'" "pass_reserved"; }
 
   # --- usuários: compartilhados (USERS_FROM) ou específicos do contest ---
   # _cc_stage_user <stg> <login> <pass> <fullname> [email] [team-json] — conta no store
@@ -571,6 +567,7 @@ cc_create(){
       [[ "$ul" == "$adminlogin" ]] && continue
       [[ -z "$up" ]] && up="$(cc_genpass)"; name_clean un "$un"; [[ -z "$un" ]] && un="$ul"
       case "$up$ue" in *:*) rm -rf "$stg"; fail 422 "senha/email de usuário não podem conter ':'" "user_colon";; esac
+      pw_reserved "$up" && { rm -rf "$stg"; fail 422 "a senha de $ul não pode começar com '!' nem com '\$scrypt\$'" "pass_reserved"; }
       _cc_stage_user "$stg" "$ul" "$up" "$un" "$ue" "$(team_fields_json "$u")" \
         || { rm -rf "$stg"; fail 500 "Falha ao criar usuário" "mkdir_fail"; }
       CREDS+=("$(jq -cn --arg l "$ul" --arg p "$up" --arg n "$un" '{login:$l,password:$p,fullname:$n,role:"user"}')")

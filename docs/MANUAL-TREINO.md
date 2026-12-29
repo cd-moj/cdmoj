@@ -110,6 +110,9 @@ O login fica no **topo de qualquer página do Treino**. Você verá:
 Preencha usuário e senha (a senha é aquela que o bot enviou pelo Telegram) e clique em
 **Entrar**.
 
+Depois de **10 senhas erradas** em 10 minutos, aquele navegador precisa esperar um pouco para tentar de novo naquele login (a
+página diz quantos minutos). Uma senha nova pedida ao bot libera na hora.
+
 Quando você está logado, o canto direito da barra mostra o seu **avatar**. Clique nele
 para abrir um menu com atalhos:
 
@@ -302,7 +305,7 @@ seu próprio botão de salvar**. Ajuste o que quiser e salve seção por seção
 | Seção | O que você ajusta |
 |---|---|
 | **Dados** | Nome, universidade e o **editor/IDE favorito** (ele aparece no ranking de editores) |
-| **Senha** | Senha atual, nova senha e confirmação da nova |
+| **Senha** | Senha atual, nova senha e confirmação da nova. Pelo menos 8 caracteres; não vale o seu login, só números nem palavras óbvias |
 | **Privacidade** | A opção **Perfil público**. Se você **desmarcar**, suas estatísticas ficam **só para você** |
 | **🖼️ Foto de perfil** | Enviar uma imagem, que é recortada para **100x100** |
 | **Nome de usuário** | Trocar o seu handle |

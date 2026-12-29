@@ -1,6 +1,7 @@
 # lib/users.sh — store de contas POR-USUÁRIO (contests/<c>/users/<login>/).
 source "${BASH_SOURCE[0]%/*}/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh; o score/build.sh e o judged chegam por aqui)
 declare -F role_suffix_to >/dev/null || source "${BASH_SOURCE[0]%/*}/roles.sh"   # o registro dos papéis (ROLE_RE)
+source "${BASH_SOURCE[0]%/*}/pwhash.sh"   # a senha: hash do treino (account_seal), senha gerada, limite de tentativas
 #
 # Fonte da verdade da conta = users/<login>/account.json — auth (verify_password),
 # placar (sc_users) e perfis leem DIRETO daqui; não existe mais passwd derivado. As
@@ -61,7 +62,8 @@ _atomic_write(){
 # account_field <c> <login> <jq-path>  -> valor (vazio se ausente). Ex.: account_field t u '.password'
 account_field(){ jq -r "$3 // empty" "$(account_file "$1" "$2")" 2>/dev/null; }
 
-# account_merge <c> <login> <jq-filter> [jq-args...] — merge atômico no account.json.
+# account_merge <c> <login> <jq-filter> [jq-args...] — merge atômico no account.json. É o ponto único da troca de SENHA:
+# filtro que toca o `.password` sai selado (hash no treino, lib/pwhash.sh) e zera a conta das tentativas de login.
 account_merge(){
   local c="$1" u="$2" filter="$3"; shift 3
   # escrita de CREDENCIAL em conta de papel do treino: ver treino_role_write_ok (lib/auth.sh) — rc 77, nada gravado
@@ -71,7 +73,12 @@ account_merge(){
   local f; f="$(account_file "$c" "$u")"
   [[ -f "$f" ]] || return 1
   local tmp; tmp="$(mktemp "$f.XXXXXX")" || return 1
-  jq -c "$@" "$filter" "$f" > "$tmp" && mv -f "$tmp" "$f"
+  jq -c "$@" "$filter" "$f" > "$tmp" || { rm -f "$tmp"; return 1; }
+  if [[ "$filter" == *.password* ]]; then
+    account_seal "$c" "$tmp" "$f" || { rm -f "$tmp"; return 1; }
+    lg_clear "$c" "$u"
+  fi
+  mv -f "$tmp" "$f"
 }
 
 # team_fields_json <user-json> — extrai do JSON de entrada os campos de TIME
@@ -150,21 +157,19 @@ user_create(){
   local d; d="$(user_dir "$c" "$u")"
   [[ -f "$d/account.json" ]] && return 2
   mkdir -p "$d/submissions" "$d/mojlog" "$d/results" || return 1
-  jq -cn --arg l "$u" --arg p "$pw" --arg n "$name" --arg e "$email" --argjson t "$EPOCHSECONDS" \
+  local tmp; tmp="$(mktemp "$d/account.json.XXXXXX")" || return 1
+  { jq -cn --arg l "$u" --arg p "$pw" --arg n "$name" --arg e "$email" --argjson t "$EPOCHSECONDS" \
      '{login:$l,password:$p,fullname:$n,email:$e,created_at:$t,updated_at:$t,status:"active",uname_changes:[]}' \
-     > "$d/account.json" || return 1
+     > "$tmp" && account_seal "$c" "$tmp" && mv -f "$tmp" "$d/account.json"; } || { rm -f "$tmp"; return 1; }
+  lg_clear "$c" "$u"
   # history que JÁ existe nunca é zerado: dir de participante compartilhado (sem account.json) que já
   # submeteu, ou resto de conta removida — criar a conta por cima zerava o histórico dele (28/09/2026)
   [[ -f "$d/history" ]] || : > "$d/history"
 }
 
-# user_genpass — senha legível: palavra do dicionário + 4 dígitos (igual cc_genpass).
-user_genpass(){
-  local wl="${PASSWORD_WORDLIST:-}" w=""
-  [[ -f "$wl" ]] && w="$(shuf -n1 "$wl" 2>/dev/null | tr -cd 'a-z0-9')"
-  [[ -n "$w" ]] || w="$(head -c8 /dev/urandom | base64 | tr -dc 'a-z0-9' | head -c6)"
-  printf '%s%04d' "$w" "$(( RANDOM % 10000 ))"
-}
+# user_genpass — a senha gerada de uma conta do TREINO: duas palavras + 4 dígitos (navio-tartaruga-4821). A dos contests é
+# a cc_genpass (uma palavra + 4 dígitos). As duas em lib/pwhash.sh.
+user_genpass(){ pw_gen_treino; }
 
 user_password(){ account_field "$1" "$2" '.password'; }
 user_fullname_of(){ account_field "$1" "$2" '.fullname'; }

@@ -229,6 +229,20 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   co-organizador de contest compartilhado = conta LOCAL. `USERS_FROM`/`SHARED_ADMIN` lidos por
   `conf_value` (caminho quente). O `SHARED_ADMIN` segue o rename (`owner_rename_fast`); auditoria antes
   do deploy: `server/bin/shared-admin-audit.sh [--apply]`. Teste: `smoke-shared-roles.sh`.
+  **SENHAS (28/12/2026, `lib/pwhash.sh`; operação em `docs/ADMIN.md` §13)**. No TREINO, com `PASSWORD_HASH=y` no conf, o
+  `.password` guarda `$scrypt$…` (sal + o segredo `run/secrets/password.pepper`; `bin/pw-hash.py`, senha SEMPRE pelo stdin); nos
+  contests continua texto (etiquetas), até o que se pareça com um hash. Leitura que só testa vazio ou `!…` não muda.
+  **Quem compara senha é só o `pw_match <dona> …`** (nunca `==` no `.password`); **rota que recebe senha usa `check_password[_or_fail]`**
+  (lib/auth.sh: o `verify_password` + o limite de tentativas). **Quem grava passa pelo `account_merge`/`user_create`**, que selam o
+  arquivo antes do mv (`account_seal`); escritor próprio de account.json chama a `account_seal` (users-bulk; inventário no
+  `smoke-senhas-portas.sh`). **O que uma pessoa digita nunca vale como hash pronto**: `pw_policy_or_fail` (ou `pw_reserved`) em toda rota
+  que recebe senha, também nas de contest; lote com hash já calculado diz `PW_SEALED="$h"`. Sem o segredo: conferir = 503, gravar = falha (nunca cai para texto). Nenhuma rota devolve ou exibe
+  a senha guardada de conta do treino: só a recém-gerada. Senha escolhida no treino: `pw_policy_or_fail` (8; papel 12).
+  **Limite** (treino e contests): `lg_enter`/`lg_ok`, `run/login-guard/<dona da senha>/<login>/<ip>`, 10 por navegador e 40 por IP (IPv6: /64) em
+  10 min, contada ANTES de conferir, sob flock; senha nova zera; `run/login-guard/off` desliga. De propósito não há teto por IP
+  somando logins (fecharia o laboratório inteiro). **Troca obrigatória** do `.admin` do treino: arquivo
+  `users/<login>/.must-change-password`, cortado no router pelo `pc_guard`. Conversão: `bin/treino-senhas.sh`. Testes:
+  `smoke-senhas.sh`, `smoke-senhas-portas.sh`, `smoke-senhas-regra.sh`, `smoke-login-limite.sh`.
   **Agir num participante compartilhado** (dir local sem `account.json`): `shared_overlay_ensure <c> <l>
   [new]` (`lib/users.sh`) cria o overlay local SEM senha — só `fullname` vem da fonte, history intocado;
   sem `new` exige o dir (quem nunca entrou não ganha linha no placar). Com ele, `user-disable` grava `!…`

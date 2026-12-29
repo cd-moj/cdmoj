@@ -30,6 +30,13 @@ _valid_bd(){  # YYYY-MM-DD, entre 1900 e hoje
   (( e >= -2208988800 && e <= EPOCHSECONDS ))   # 1900-01-01 .. hoje
 }
 
+# as senhas do lote, e o que vai gravado (hash), calculado de uma vez (lib/pwhash.sh pw_seal_lines)
+declare -a PWS SEALED; _nu="$(jq '.users | length' <<<"$body")"
+for (( _i=0; _i<_nu; _i++ )); do PWS+=("$(user_genpass)"); done
+mapfile -t SEALED < <(printf '%s\n' "${PWS[@]}" | pw_seal_lines treino)
+(( ${#SEALED[@]} == _nu )) || fail 500 "Falha ao preparar as senhas" "hash_fail"
+_i=0
+
 declare -a CREATED SKIPPED LOGINS
 declare -A TAKEN
 while IFS= read -r item; do
@@ -63,8 +70,8 @@ while IFS= read -r item; do
       && { _skip "não achei login livre"; continue; }
   fi
 
-  pw="$(user_genpass)"
-  if ! user_create treino "$login" "$fullname" "$pw"; then _skip "falha ao criar"; continue; fi
+  pw="${PWS[_i]}"; _sealed="${SEALED[_i]}"; (( _i++ ))
+  if ! PW_SEALED="$_sealed" user_create treino "$login" "$fullname" "$_sealed"; then _skip "falha ao criar"; continue; fi
   mngd="$(jq -cn --arg by "$SESSION_LOGIN" --arg nt "$note" --arg bd "$birthdate" \
       --argjson ex "${expires:-null}" --argjson t "$EPOCHSECONDS" \
       '{by:$by, note:$nt, birthdate:$bd, expires_at:$ex, created_at:$t}')"

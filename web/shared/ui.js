@@ -1,6 +1,6 @@
 // shared/ui.js — helpers de DOM, formatação e área de autenticação (compartilhados).
 import { t, T, uiLocale } from './i18n.js';
-import { status, login, logout, getToken } from './auth.js';
+import { status, login, logout, getToken, passwordErrorText } from './auth.js';
 import { apiGet } from './api.js';
 
 // `el` mora em shared/dom.js (sem dependência de rede, p/ ser reaproveitado no relatório
@@ -198,8 +198,8 @@ export async function renderAuthArea(mount, contest, onChange) {
     if (forgot) forgot.hidden = false;
     try { await login(contest, u.value.trim(), p.value); onChange && onChange(); }
     catch (e) {
-      // bad_creds: a frase da interface (pt/en/es) — a do servidor é sempre em inglês
-      msg.textContent = ' ' + ((e.code === 'bad_creds' && t('wrong_login')) || e.message || t('wrong_login'));
+      // a frase da interface (pt/en/es); erro que não é de senha mostra a mensagem do servidor
+      msg.textContent = ' ' + (passwordErrorText(e) || e.message || t('wrong_login'));
       msg.className = 'small error-box';
       // treino + usuário OU senha errados (o bad_creds não diz qual): o caminho de quem esqueceu vai DENTRO da
       // mensagem e o link avulso some enquanto ela está na tela. Outra falha (429, conta expirada, rede) não ganha o

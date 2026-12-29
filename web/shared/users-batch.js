@@ -106,6 +106,9 @@ export function skipReason(r) {
     exists: T('já existe (escolha “atualizar” p/ trocar a senha)', 'already exists (choose “update” to change the password)', 'ya existe (elige “actualizar” para cambiar la contraseña)'),
     privileged: T('conta de papel: não é alterada em lote', 'role account: not changed in a batch', 'cuenta de rol: no se cambia en lote'),
     duplicate: T('login repetido no lote', 'login repeated in the batch', 'login repetido en el lote'),
+    pass_short: T('senha muito curta', 'password too short', 'contraseña demasiado corta'),
+    pass_reserved: T('senha não pode começar com “!” nem com “$scrypt$”', 'password cannot start with “!” or “$scrypt$”', 'la contraseña no puede comenzar con “!” ni con “$scrypt$”'),
+    pass_weak: T('senha fácil de adivinhar', 'password too easy to guess', 'contraseña fácil de adivinar'),
     write_failed: T('falha ao gravar', 'failed to save', 'falla al guardar'),
   })[r] || T('inválido', 'invalid', 'inválido');
 }

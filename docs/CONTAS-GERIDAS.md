@@ -73,8 +73,8 @@ o badge `18+`), e o perfil continua privado até o próprio usuário abri-lo.
   sensíveis na nota; ela é visível a todos os admins).
 - O perfil do menor é **invisível ao público por construção** (gate no servidor, não na
   UI): estatísticas, foto e histórico só para o próprio e para admins.
-- A senha **não fica armazenada em claro em nenhum lugar novo** além do `account.json`
-  (modelo padrão da plataforma) e só transita na resposta de criação/reset.
+- A senha só transita na resposta de criação/reset. No servidor fica guardado apenas um **hash** dela: ninguém consegue
+  consultar a senha de uma conta, só gerar outra (🔑).
 
 ## Para quem mantém o código
 

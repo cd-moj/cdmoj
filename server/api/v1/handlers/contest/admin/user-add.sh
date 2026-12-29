@@ -20,7 +20,8 @@ valid_login "$login" || fail 422 "login inválido" "login_invalid"
 # conta de PAPEL do treino (o super incluso) só pelo super-admin — a regra do /admin/passwd (treino_role_write_ok)
 treino_role_write_ok "$contest" "$login" \
   || fail 403 "Conta de papel do treino: só o super-admin da plataforma" "superadmin_required"
-[[ -z "$pass" ]] && pass="$(cc_genpass)"
+if [[ -n "$pass" ]]; then pw_policy_or_fail "$contest" "$login" "$pass"   # só o treino tem regra (lib/pwhash.sh)
+elif [[ "$contest" == treino ]]; then pass="$(user_genpass)"; else pass="$(cc_genpass)"; fi
 [[ -z "$full" ]] && full="$login"
 # nome: ':' vira '∶' (o placar TXT separa por ':' — name_clean); senha/email seguem sem ':'
 full_in="$full"; name_clean full "$full"; adj=$NAME_CLEAN_COLON; [[ -n "$full" ]] || full="$login"

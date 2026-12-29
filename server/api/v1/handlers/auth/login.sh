@@ -13,7 +13,11 @@ p="$(jq -r '.password // empty' <<<"$body")"
 # var/login-refused.log do contest — o admin vê a tentativa e o motivo (Pessoas › Sessões › Log de acessos)
 _fail_hook(){ login_refused_log "$contest" "$u" "$2" "$1"; }
 
-verify_password "$contest" "$u" "$p" || fail 401 "Wrong user or password" "bad_creds"
+# senha errada = 401; senha errada vezes demais para este login daqui = 429 too_many_attempts (error.retry_after);
+# sem como conferir (segredo do servidor ausente) = 503, que não é culpa de quem digitou (lib/auth.sh, lib/pwhash.sh)
+check_password_or_fail "$contest" "$u" "$p" 401 "Wrong user or password" "bad_creds"
+# troca obrigatória (.admin do treino com senha fraca): a senha do treino só abre o TREINO até ser trocada
+[[ "$CRED_HOME" == treino && "$contest" != treino ]] && pc_pending "$u" && fail 403 "$PC_MSG" "password_change_required"
 
 # conta GERIDA com expiração vencida não entra (docs/CONTAS-GERIDAS.md); 1 jq só p/ quem
 # tem .managed.expires_at — custo desprezível no caminho quente

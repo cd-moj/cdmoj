@@ -244,9 +244,9 @@ KTOK="12121212-3434-5656-7878-909090909090"
 printf 'CONTEST=treino\nLOGIN=teach.admin\nUSERFULLNAME=Teach\nLOGINAT=%s\n' "$EPOCHSECONDS" > "$SESS2/$KTOK"
 acall "/admin/passwd" POST "" "$KTOK" '{"contest":"treino","login":"plat.admin","newpass":"tomei"}'
 check "treino: .admin comum troca senha do SUPER = 403 superadmin_required" '[[ "$OUT" == *"Status: 403"* && "$BODY" == *superadmin_required* ]] && [[ "$(jq -r .password "$TMPC/treino/users/plat.admin/account.json")" == p ]]'
-acall "/admin/passwd" POST "" "$KTOK" '{"contest":"treino","login":"alice","newpass":"nova1"}'
+acall "/admin/passwd" POST "" "$KTOK" '{"contest":"treino","login":"alice","newpass":"barco-verde-71"}'
 check "treino: .admin comum troca senha de conta comum = 200 (atendimento segue)" '[[ "$OUT" == *"Status: 200"* ]]'
-acall "/admin/passwd" POST "" "$TTOK" '{"contest":"treino","login":"teach.admin","newpass":"nova2"}'
+acall "/admin/passwd" POST "" "$TTOK" '{"contest":"treino","login":"teach.admin","newpass":"barco-verde-7171"}'
 check "treino: o SUPER troca senha de conta de papel = 200" '[[ "$OUT" == *"Status: 200"* ]]'
 check "…e a sessão aberta do teach.admin caiu (reset derruba)" '[[ ! -f "$SESS2/$KTOK" ]]'
 printf 'CONTEST=treino\nLOGIN=teach.admin\nUSERFULLNAME=Teach\nLOGINAT=%s\n' "$EPOCHSECONDS" > "$SESS2/$KTOK"   # novo login
@@ -266,9 +266,9 @@ acall "/admin/adduser" POST "" "$KTOK" '{"contest":"treino","login":"solo","full
 check "treino: adduser recria a conta dona da org pessoal = 200" '[[ "$OUT" == *"Status: 200"* && -f "$TMPC/treino/users/solo/account.json" ]]'
 acall "/contest/admin/users-bulk" POST "contest=treino" "$KTOK" '{"users":[{"login":"duo"}]}'
 check "treino: users-bulk idem (cria)" '[[ -f "$TMPC/treino/users/duo/account.json" && "$(jq -r ".skipped | length" <<<"$BODY")" == 0 ]]'
-acall "/contest/admin/user-add" POST "contest=treino" "$KTOK" '{"login":"trio","password":"t1","fullname":"Trio"}'
+acall "/contest/admin/user-add" POST "contest=treino" "$KTOK" '{"login":"trio","password":"barco-verde-71","fullname":"Trio"}'
 check "treino: user-add idem = 200" '[[ "$OUT" == *"Status: 200"* && -f "$TMPC/treino/users/trio/account.json" ]]'
-acall "/contest/admin/user-add" POST "contest=treino" "$KTOK" '{"login":"orgy","password":"t1","fullname":"Y"}'
+acall "/contest/admin/user-add" POST "contest=treino" "$KTOK" '{"login":"orgy","password":"barco-verde-71","fullname":"Y"}'
 check "treino: user-add com o nome de uma org de outra conta = 409" '[[ "$OUT" == *"Status: 409"* && "$BODY" == *user_exists* && ! -d "$TMPC/treino/users/orgy" ]]'
 # contest COMPARTILHADO: senha da FONTE não vira senha local (409 shared_users, como o users-set-password)
 mkdir -p "$TMPC/shr/var"; printf 'CONTEST_ID=shr\nUSERS_FROM=treino\nCONTEST_END=9999999999\n' > "$TMPC/shr/conf"
@@ -306,12 +306,12 @@ acall "/contest/admin/users-bulk" POST "contest=treino" "$KTOK" '{"users":[{"log
 check "users-bulk?contest=treino: conta de papel (nova e o super) pulada como privileged" '[[ ! -d "$TMPC/treino/users/novo2.admin" ]] && [[ "$(jq -r .password "$TMPC/treino/users/plat.admin/account.json")" == p ]] && [[ "$(jq -r "[.skipped[]|select(.reason==\"privileged\")]|length" <<<"$BODY")" == 2 ]]'
 acall "/contest/admin/user-remove" POST "contest=treino" "$KTOK" '{"login":"plat.admin"}'
 check "user-remove?contest=treino: .admin comum remove o SUPER = 403" '[[ "$OUT" == *"Status: 403"* && -f "$TMPC/treino/users/plat.admin/account.json" ]]'
-acall "/contest/admin/user-add" POST "contest=treino" "$TTOK" '{"login":"juiz.judge","password":"j1"}'
+acall "/contest/admin/user-add" POST "contest=treino" "$TTOK" '{"login":"juiz.judge","password":"apito-azul-5521"}'
 check "user-add?contest=treino: o SUPER cria conta de papel = 200" '[[ "$OUT" == *"Status: 200"* && -f "$TMPC/treino/users/juiz.judge/account.json" ]]'
 acall "/admin/passwd" POST "" "$KTOK" '{"contest":"treino","login":"fantasma.admin","newpass":"x"}'
 check "papel INEXISTENTE também = 403 (a mesma resposta)" '[[ "$OUT" == *"Status: 403"* ]]'
-acall "/admin/passwd" POST "" "$KTOK" '{"contest":"treino","login":"teach.admin","newpass":"minha"}'
-check "a PRÓPRIA senha segue trocável pelo .admin comum" '[[ "$OUT" == *"Status: 200"* ]] && [[ "$(jq -r .password "$TMPC/treino/users/teach.admin/account.json")" == minha ]]'
+acall "/admin/passwd" POST "" "$KTOK" '{"contest":"treino","login":"teach.admin","newpass":"trilho-manso-4242"}'
+check "a PRÓPRIA senha segue trocável pelo .admin comum" '[[ "$OUT" == *"Status: 200"* ]] && [[ "$(jq -r .password "$TMPC/treino/users/teach.admin/account.json")" == trilho-manso-4242 ]]'
 
 echo "== admin/contest/extend (POST admin) =="
 acall "/admin/contest/extend" POST "" "$TOKEN" '{"contest":"'"$CONTEST"'","end_epoch":1}'

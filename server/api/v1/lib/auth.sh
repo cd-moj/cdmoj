@@ -193,21 +193,54 @@ _users_source() {
 
 # verify_password <contest> <login> <pass> — confere o users/<login>/account.json do PRÓPRIO
 # contest (O(1)) e, se houver USERS_FROM, cai para a fonte compartilhada (ex.: treino).
-# valid_id no login ANTES de montar caminho (input do usuário — sem traversal). Senha com
-# prefixo '!' = conta desativada (o literal nunca casa com o que o usuário digita).
+# valid_id no login ANTES de montar caminho (input do usuário — sem traversal). Senha guardada com
+# prefixo '!' = conta desativada (nunca confere, digite-se o que for). Senha em HASH (treino) ou legível
+# (contests): quem compara é o pw_match (lib/pwhash.sh). rc 0 confere · 1 não confere · 2 não deu para conferir.
 # Senha LOCAL não-vazia é AUTORITATIVA (28/09/2026): não há fallback p/ a fonte. É o que faz o bloqueio de
 # um participante compartilhado funcionar (a desabilitação grava `!…` no overlay local) e o que faz uma
 # conta local criada pelo admin valer só com a senha dela. Pela fonte, conta de papel só com _shared_role_ok.
 verify_password() {
+  _cred_lookup "$1" "$2" || return 1
+  pw_match "$CRED_HOME" "$CRED_STORED" "$3"
+}
+# _cred_lookup <contest> <login> — CRED_STORED = o que está guardado; CRED_HOME = o contest DONO da senha (o próprio ou
+# a fonte USERS_FROM: é por ele que as tentativas são contadas). rc 1 = login inválido, sem senha, ou papel que não
+# entra pela fonte (CRED_HOME fica preenchido mesmo assim: login inexistente também conta tentativa).
+_cred_lookup(){
+  CRED_STORED=""; CRED_HOME="$1"
   valid_id "$2" || return 1
-  local p
-  p="$(jq -r '.password // empty' "$CONTESTSDIR/$1/users/$2/account.json" 2>/dev/null)"
-  if [[ -n "$p" ]]; then [[ "$p" == "$3" ]]; return; fi
+  CRED_STORED="$(jq -r '.password // empty' "$CONTESTSDIR/$1/users/$2/account.json" 2>/dev/null)"
+  [[ -n "$CRED_STORED" ]] && return 0
   local src; src="$(_users_source "$1")"
   [[ "$src" != "$1" ]] || return 1
+  CRED_HOME="$src"
   _shared_role_ok "$1" "$2" || return 1
-  p="$(jq -r '.password // empty' "$CONTESTSDIR/$src/users/$2/account.json" 2>/dev/null)"
-  [[ -n "$p" && "$p" == "$3" ]]
+  CRED_STORED="$(jq -r '.password // empty' "$CONTESTSDIR/$src/users/$2/account.json" 2>/dev/null)"
+  [[ -n "$CRED_STORED" ]]
+}
+# check_password <contest> <login> <senha> — a conferência das ROTAS (login, troca da própria senha): o verify_password
+# com o limite de tentativas (lg_enter, lib/pwhash.sh). rc 0 confere · 1 não confere · 2 não deu para conferir ·
+# 3 tentativas demais (LG_RETRY = segundos até poder tentar de novo). Rota nova que recebe senha usa ESTA.
+check_password(){
+  local found=1 rc
+  valid_id "$2" || return 1
+  _cred_lookup "$1" "$2" || found=0
+  if (( found )); then lg_enter "$CRED_HOME" "$2"; else lg_enter "$CRED_HOME" "$2" sem-conta; fi || return 3
+  (( found )) || return 1
+  pw_match "$CRED_HOME" "$CRED_STORED" "$3"; rc=$?
+  case "$rc" in 0) lg_ok all;; 2) lg_ok;; esac
+  return "$rc"
+}
+# check_password_or_fail <contest> <login> <senha> <http> <mensagem> <código> — o mesmo, já com a resposta de cada caso
+check_password_or_fail(){
+  local rc; check_password "$1" "$2" "$3"; rc=$?
+  case "$rc" in
+    0) return 0;;
+    3) FAIL_EXTRA="{\"retry_after\":$LG_RETRY}" \
+         fail 429 "Muitas tentativas com senha errada para este login. Tente de novo em $(( (LG_RETRY + 59) / 60 )) min" too_many_attempts;;
+    2) fail 503 "Não foi possível conferir a senha agora. Tente de novo em instantes" auth_unavailable;;
+    *) fail "$4" "$5" "$6";;
+  esac
 }
 user_fullname() {  # <contest> <login> — account.json próprio primeiro, depois USERS_FROM
   valid_id "$2" || return 1

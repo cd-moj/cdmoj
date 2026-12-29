@@ -90,6 +90,10 @@ fi
 # login) e o auth/logout sempre passa. Depois do isolamento e da trava de sede: as duas mantêm a prioridade.
 case "${_seg[0]}/${_seg[1]:-}" in auth/login|auth/logout) ;; *) th_guard ;; esac
 
+# TROCA DE SENHA OBRIGATÓRIA (lib/pwhash.sh): a sessão do treino de um `.admin` marcado só alcança o próprio perfil e o
+# auth/* até trocar a senha — 403 password_change_required no resto. Sessão comum paga só o teste do sufixo.
+pc_guard "$route"
+
 # AUTORIA DE PROBLEMA É ATIVIDADE DO TREINO (28/10/2026). As rotas /problems/* (acervo: source, pacote,
 # soluções, calibração, edição) e /orgs/* (donos do acervo) só valem numa sessão DO TREINO: a identidade
 # dos gates de autoria é o LOGIN (org_is_member/require_problem_edit), e o mesmo nome em outro contest é

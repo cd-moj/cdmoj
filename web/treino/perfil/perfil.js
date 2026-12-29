@@ -1,6 +1,6 @@
 // treino/perfil/perfil.js — gerenciar o próprio perfil do Treino Livre.
 import { apiGet, apiPost } from '/shared/api.js';
-import { status, fileToBase64 } from '/shared/auth.js';
+import { status, fileToBase64, passwordErrorText } from '/shared/auth.js';
 import { el, renderAuthArea, fmtDate } from '/shared/ui.js';
 import { EDITORS } from '/shared/editors.js';
 import { T, uiLocale } from '/shared/i18n.js';
@@ -69,8 +69,18 @@ function render(p, st) {
   const n1 = el('input', { type: 'password', autocomplete: 'new-password' });
   const n2 = el('input', { type: 'password', autocomplete: 'new-password' });
   const pm = msgBox();
-  content.append(el('div', { class: 'section' },
+  // conta de papel (.admin…): a API exige 12; as outras, 8 (server/api/v1/lib/pwhash.sh)
+  const minLen = roleOf(p.login) ? 12 : 8;
+  const pwSection = el('div', { class: 'section' },
     el('h2', {}, T('🔑 Senha', '🔑 Password', '🔑 Contraseña')),
+    st && st.must_change_password ? el('div', { class: 'notice', id: 'mustChange' },
+      T('Troque a sua senha para continuar. A atual é fácil de adivinhar; até a troca, esta conta só abre esta página.',
+        'Change your password to continue. The current one is easy to guess; until you change it, this account can only open this page.',
+        'Cambia tu contraseña para continuar. La actual es fácil de adivinar; hasta que la cambies, esta cuenta solo abre esta página.')) : '',
+    el('p', { class: 'small muted' },
+      T(`Pelo menos ${minLen} caracteres; não use o login, só números nem palavras óbvias.`,
+        `At least ${minLen} characters; do not use your login, only digits or obvious words.`,
+        `Al menos ${minLen} caracteres; no uses tu usuario, solo números ni palabras obvias.`)),
     el('div', { class: 'field' }, el('label', {}, T('Senha atual', 'Current password', 'Contraseña actual')), oldI),
     el('div', { class: 'field' }, el('label', {}, T('Nova senha', 'New password', 'Nueva contraseña')), n1),
     el('div', { class: 'field' }, el('label', {}, T('Confirmar nova senha', 'Confirm new password', 'Confirmar nueva contraseña')), n2),
@@ -80,8 +90,11 @@ function render(p, st) {
       try {
         await apiPost('/treino/profile/password', { old_password: oldI.value, new_password: n1.value }, { contest: CONTEST, auth: true });
         ok(pm, T('✓ Senha alterada', '✓ Password changed', '✓ Contraseña cambiada')); oldI.value = n1.value = n2.value = '';
-      } catch (e) { err(pm, e.message || T('falha', 'failed', 'fallido')); }
-    } }, T('Trocar senha', 'Change password', 'Cambiar contraseña')), pm));
+        // era a troca obrigatória: a conta voltou a abrir tudo
+        if (st && st.must_change_password) setTimeout(() => location.reload(), 900);
+      } catch (e) { err(pm, passwordErrorText(e) || e.message || T('falha', 'failed', 'fallido')); }
+    } }, T('Trocar senha', 'Change password', 'Cambiar contraseña')), pm);
+  if (st && st.must_change_password) content.prepend(pwSection); else content.append(pwSection);
 
   // --- Telegram: vínculo com o bot (senha por DM; .admin recebe alertas do sistema) ---
   const tg = p.telegram || { linked: false };

@@ -21,6 +21,7 @@ jq -e . >/dev/null 2>&1 <<<"$body" || fail 400 "JSON inválido" "bad_json"
 password="$(jq -r '.password // empty' <<<"$body")"
 inc="$(jq -r 'if .include_disabled==true then "1" else "0" end' <<<"$body")"
 [[ -n "$password" ]] || fail 422 "Informe a senha" "password_missing"
+pw_policy_or_fail "$contest" "" "$password"
 (( ${#password} <= 128 )) || fail 422 "Senha muito longa" "password_long"
 case "$password" in *:*) fail 422 "Senha não pode conter ':'" "colon";; esac
 

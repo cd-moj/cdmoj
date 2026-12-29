@@ -17,6 +17,7 @@ if [[ -z "$login" ]]; then
 fi
 pw="$(user_genpass)"
 user_set_password treino "$login" "$pw" || fail 500 "Falha ao trocar a senha" "passwd_fail"
+rm -f "$(pc_file "$login")" 2>/dev/null   # senha gerada: a troca obrigatória (se havia) está feita
 # senha nova = TODAS as sessões da conta caem (treino, contests que usam as contas do treino e time em que ela é o
 # ator); a recuperação vai à trilha
 nout="$(remove_account_sessions treino "$login")"

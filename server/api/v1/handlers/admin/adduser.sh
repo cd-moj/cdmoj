@@ -29,7 +29,8 @@ treino_role_write_ok "$contest" "$login" \
 { user_exists "$contest" "$login" || { [[ "$contest" == treino ]] && login_blocked_by_org "$login" "$login"; }; } \
   && fail 409 "User already exists" "user_exists"
 
-[[ -n "$password" ]] || password="$(tr -dc 'a-z0-9' </dev/urandom 2>/dev/null | head -c 10)"
+if [[ -n "$password" ]]; then pw_policy_or_fail "$contest" "$login" "$password"   # só o treino tem regra (lib/pwhash.sh)
+else password="$(tr -dc 'a-z0-9' </dev/urandom 2>/dev/null | head -c 14)"; fi
 [[ "$password" == *:* || "$password" == *$'\n'* ]] && fail 400 "Invalid password" "password_invalid"
 
 user_create "$contest" "$login" "$fullname" "$password" "$email" \
