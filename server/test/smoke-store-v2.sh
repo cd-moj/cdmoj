@@ -146,12 +146,12 @@ echo "== admin do contest v2 (user-add/disable/set-password/remove) =="
 # o admin precisa EXISTIR: sessão de conta inexistente morre em load_session (lib/auth.sh)
 source "$(dirname "$(readlink -f "$0")")/fixture.sh"; fx_user "$T" boss.admin p "Boss"
 printf 'CONTEST=treino\nLOGIN=boss.admin\nUSERFULLNAME=Boss\nLOGINAT=1\n' > "$SESS/tok-adm"
-call "Bearer tok-adm" /contest/admin/user-add POST "contest=treino" '{"login":"maria","password":"s3nh4","fullname":"Maria"}'
+call "Bearer tok-adm" /contest/admin/user-add POST "contest=treino" '{"login":"maria","password":"s3nh4-da-maria","fullname":"Maria"}'
 ck "user-add cria no store"      '[[ -f "$T/users/maria/account.json" ]]'
-ck "account de maria (senha)"   '[[ "$(jq -r .password "$T/users/maria/account.json")" == "s3nh4" ]]'
-call "Bearer tok-adm" /contest/admin/user-add POST "contest=treino" '{"login":"maria","password":"nova1","fullname":"Maria N"}'
-ck "reset atualiza account.json" '[[ "$(jq -r .password "$T/users/maria/account.json")" == nova1 ]]'
-ck "account atualizado (senha)"  '[[ "$(jq -r .password "$T/users/maria/account.json")" == "nova1" ]]'
+ck "account de maria (senha)"   '[[ "$(jq -r .password "$T/users/maria/account.json")" == "s3nh4-da-maria" ]]'
+call "Bearer tok-adm" /contest/admin/user-add POST "contest=treino" '{"login":"maria","password":"nova1-da-maria","fullname":"Maria N"}'
+ck "reset atualiza account.json" '[[ "$(jq -r .password "$T/users/maria/account.json")" == nova1-da-maria ]]'
+ck "account atualizado (senha)"  '[[ "$(jq -r .password "$T/users/maria/account.json")" == "nova1-da-maria" ]]'
 call "Bearer tok-adm" /contest/admin/user-disable POST "contest=treino" '{"login":"maria"}'
 ck "disable marca ! no account"  '[[ "$(jq -r .password "$T/users/maria/account.json")" == \!* ]]'
 ck "account com senha !"        '[[ "$(jq -r .password "$T/users/maria/account.json")" == \!* ]]'
@@ -182,10 +182,10 @@ call "Bearer tok-adm" /contest/admin/user-remove POST "contest=treino" '{"login"
 ck "remove de inexistente 404"   '[[ "$OUT" == *"Status: 404"* ]]'
 
 echo "== carga em lote no store v2 =="
-call "Bearer tok-adm" /contest/admin/users-bulk POST "contest=treino" '{"users":[{"login":"lote1","fullname":"Lote Um"},{"login":"lote2","password":"pw2","fullname":"Lote Dois"},{"login":"joao","fullname":"Colide"}]}'
+call "Bearer tok-adm" /contest/admin/users-bulk POST "contest=treino" '{"users":[{"login":"lote1","fullname":"Lote Um"},{"login":"lote2","password":"pw2-do-lote","fullname":"Lote Dois"},{"login":"joao","fullname":"Colide"}]}'
 ck "bulk cria 2 no store"        '[[ "$(jq -r .counts.created <<<"$BODY")" == 2 && -f "$T/users/lote1/account.json" && -f "$T/users/lote2/account.json" ]]'
-ck "account.json é a fonte"      '[[ "$(jq -r .password "$T/users/lote2/account.json")" == pw2 ]]'
-ck "accounts do lote criados" '[[ -f "$T/users/lote1/account.json" && "$(jq -r .password "$T/users/lote2/account.json")" == "pw2" ]]'
+ck "account.json é a fonte"      '[[ "$(jq -r .password "$T/users/lote2/account.json")" == pw2-do-lote ]]'
+ck "accounts do lote criados" '[[ -f "$T/users/lote1/account.json" && "$(jq -r .password "$T/users/lote2/account.json")" == "pw2-do-lote" ]]'
 ck "joao (existe) pulado"        '[[ "$(jq -r ".skipped[]|select(.login==\"joao\").reason" <<<"$BODY")" == exists ]]'
 # no TREINO o on_existing=update (reset em massa, com as senhas novas na resposta) é recusado (28/10/2026,
 # a regra do users-set-password); a mecânica do update segue coberta nos contests (smoke-contest-users-admin,

@@ -109,7 +109,7 @@ call /auth/login POST '{"username":"alice"}' '' 'contest=lc' 'Mozilla MOJ Box/3'
 ck "pedido sem senha (400) não é tentativa: nada gravado" '[[ "$OUT" == *"Status: 400"* && "$(wc -l < "$RL")" == "$n" ]]'
 call /auth/login POST '{"username":"alice","password":"a"}' '' 'contest=lc' 'Mozilla MOJ Box/3' 4.3.2.1
 ck "login aceito não grava recusa"           '[[ "$(jq -r .logged_in <<<"$BODY")" == true && "$(wc -l < "$RL")" == "$n" ]]'
-call /contest/admin/access-log GET '' adm "contest=lc&day=$(date +%F)"
+call /contest/admin/access-log GET '' adm "contest=lc&day=$(TZ="${MOJ_TZ:-America/Sao_Paulo}" date +%F)"
 ck "access-log: refused do dia, mais recente primeiro, com o motivo" '[[ "$(jq -c "[.refused[] | .code]" <<<"$BODY")" == "[\"login_disabled\",\"ua_gate\",\"bad_creds\",\"bad_creds\"]" ]]'
 ck "…conta inexistente sai com login vazio" '[[ "$(jq -r "[.refused[] | select(.login == \"\")] | length" <<<"$BODY")" == 1 ]]'
 n="$(wc -l < "$RL")"
