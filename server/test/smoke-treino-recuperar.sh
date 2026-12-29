@@ -22,7 +22,7 @@ bot="$(sed -n 's/.*TELEGRAM_BOT_USERNAME:=\([A-Za-z0-9_]*\).*/\1/p' "$C" | head 
 ck "o @ do bot é o do common.conf ($bot)" '[[ -n "$bot" ]] && grep -q "href=\"https://t.me/$bot\"" "$H" && grep -q "@$bot<" "$H"'
 ck "ensina o /trocarsenha" 'grep -q "<code id=\"cmd\">/trocarsenha</code>" "$H"'
 # a conversa de exemplo: cada linha da resposta do bot está na página
-for l in 'Nova senha para <i>' 'login: <b>' 'senha: <b>' 'Acesse: '; do
+for l in 'Nova senha para <i>' 'login: <b>' 'senha: <code>' 'Acesse: '; do
   ck "conversa = bot: '$l'" 'grep -qF "$l" "$B" && grep -qF "$l" "$H"'
 done
 ck "sem Telegram: manda ao cadastro" 'grep -q "href=\"/treino/cadastro/\"" "$H"'

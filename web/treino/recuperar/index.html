@@ -43,7 +43,8 @@
     .rc-b { max-width: 88%; padding: .45rem .65rem; border-radius: 12px; margin: .35rem 0; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.06); overflow-wrap: anywhere; }
     .rc-b.me { margin-left: auto; background: #effdde; border-bottom-right-radius: 4px; font-family: var(--mono); }
     .rc-b.bot { background: #fff; border-bottom-left-radius: 4px; }
-    .rc-b.bot b { font-family: var(--mono); }
+    .rc-b.bot b, .rc-b.bot code { font-family: var(--mono); }
+    .rc-b.bot code { font-size: 1em; font-weight: 600; background: none; border: 0; padding: 0; color: inherit; }
     .rc-alt ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .55rem; }
     .rc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .rc-pair .card { margin: 0; padding: 1rem 1.2rem; box-shadow: var(--shadow-sm); }
@@ -98,7 +99,7 @@
         <div class="rc-chat" aria-hidden="true">
           <p class="cap" data-en="what the conversation looks like" data-es="así se ve la conversación">como fica a conversa</p>
           <div class="rc-b me">/trocarsenha</div>
-          <div class="rc-b bot"><div class="who">mojinho</div>Nova senha para <i>treino</i>:<br>login: <b>ana.souza</b><br>senha: <b>abacate-cogumelo-moldura-trombeta</b><br>Acesse: <span class="site">https://moj.naquadah.com.br</span>/treino/</div>
+          <div class="rc-b bot"><div class="who">mojinho</div>Nova senha para <i>treino</i>:<br>login: <b>ana.souza</b><br>senha: <code>abacate-cogumelo-moldura-trombeta</code><br>Acesse: <span class="site">https://moj.naquadah.com.br</span>/treino/</div>
         </div>
       </div>
     </section>
