@@ -11,7 +11,13 @@ ck(){ if eval "$2"; then ((++PASS)); echo "  ok: $1"; else ((++FAIL)); echo "  F
 
 echo "== inventário"
 TOOLS='pandoc|magick|convert|identify|soffice|gs|ps2pdf|paps|qpdf|pdfinfo|pdfunite|pdftotext|pdftoppm|file|unzip|java|odt2txt'
-O="$(cd "$ROOT" && grep -rnE "(^|[|;&({!]|then|else|do|exec|if)[[:space:]]*(! )?([A-Z_]+=[^ ]+ +)*(($TOOLS) |tar -?-?[a-z-]*[xt])" api daemons judge-gw score porteiro bin/photos-to-webp.sh --include='*.sh' 2>/dev/null \
+# quem roda OUTRO programa (timeout 20 pandoc …) não esconde o conversor: conta como o começo do comando
+WRAP='(command +)?((timeout|nice|ionice|taskset|setsid|nohup|stdbuf|env|xargs|prlimit|time)( +[^ |;&]+)* +)?'
+solto(){ grep -nE "^(([^#]|#[^ ])*([|;&({!]|then|else|do|exec|if))?[[:space:]]*(! )?([A-Z_]+=[^ ]+ +)*$WRAP(($TOOLS) |tar -?-?[a-z-]*[xt])" "$@" 2>/dev/null; }
+for l in 'pandoc -f x' 'x | timeout 5 pandoc -f x' 'ulimit -t 5; timeout "$W" pandoc +RTS -M1 -RTS lua f' 'nice -n 19 magick a b' 'find . | xargs -0 -P 2 convert a' 'A=1 timeout 9 tar -xf p'; do
+  ck "o inventário enxerga: $l" '[[ -n "$(solto <<<"$l")" ]]'; done
+ck "…e não o que está no comentário do fim da linha" '[[ -z "$(solto <<<"TETO=256m   # o teto do pandoc (o pior)")" ]]'
+O="$(cd "$ROOT" && solto -r api daemons judge-gw score porteiro bin/photos-to-webp.sh --include='*.sh' \
       | grep -vE ':[0-9]+:[[:space:]]*#|(^|[^a-z_])confine [^#]*-- |^api/v1/lib/print-convert\.sh:')"
 # as exceções, uma a uma: a folha que nós compomos (print.sh), a cópia de pasta nossa
 EXC='photos-to-webp\.sh:[0-9]+:convert -list|print\.sh:[0-9]+:_pr_magick\(\)|print\.sh:[0-9]+:.*magick -(list|version)|upload\.sh:[0-9]+:.*cd "\$src" && tar -cf -'
