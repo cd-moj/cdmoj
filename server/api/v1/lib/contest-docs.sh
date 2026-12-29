@@ -28,6 +28,7 @@
 #   contests/<c>/docs/<tipo>.<lang>.{html,pdf,odt}  (.odt = o intermediário editável do PDF — organização)
 #   contests/<c>/docs/<tipo>.<lang>.uploaded.pdf   PDF pronto enviado pelo admin (vence)
 #   contests/<c>/docs/index.json             [{type,lang,fmt,bytes,generated_at,by}]
+declare -F confine >/dev/null || source "${BASH_SOURCE[0]%/*}/confine.sh"   # quem abre arquivo de usuário roda preso
 : "${DOC_TYPES:=info-sheet contest times editorial}"
 # cadeia de linguagens permitidas (folha de time limits) — fonte única, a MESMA do /submit
 [[ -n "${MOJ_WORKROOT:-}" ]] || source "${BASH_SOURCE[0]%/*}/workroot.sh"
@@ -623,7 +624,7 @@ _doc_html_cover(){
     # de HTML, o ODT guardava só o link (logo ausente no .odt baixado) e o caderno em HTML levava o caminho do
     # servidor. O PNG já vem reprocessado do upload (≤ 360 px de altura); o base64 sai direto no stdout.
     local lg lw lh; lg="$(doc_logo_file "$c")"
-    if [[ -n "$lg" ]] && read -r lw lh < <(magick identify -format '%w %h\n' "$lg" 2>/dev/null) \
+    if [[ -n "$lg" ]] && read -r lw lh < <(confine --ro "$lg" -- magick identify -format '%w %h\n' "$lg" 2>/dev/null) \
        && [[ "$lw" =~ ^[0-9]+$ && "$lh" =~ ^[0-9]+$ ]] && (( lh > 0 )); then
       printf '<p class="logo"><img src="data:image/png;base64,'
       base64 -w0 "$lg"
@@ -758,15 +759,15 @@ _doc_html2pdf(){
   local src="$1" out="$2" odt="${3:-}" work; work="$(mktemp -d)"
   _doc_for_soffice < "$src" > "$work/doc.html"
   [[ -s "$work/doc.html" ]] || { rm -rf "$work"; return 1; }
-  soffice --headless -env:UserInstallation="file://$work/lo" --convert-to odt \
+  confine --rw "$work" --office -- soffice --headless -env:UserInstallation="file://$work/lo" --convert-to odt \
           --outdir "$work" "$work/doc.html" >/dev/null 2>&1
   if [[ -s "$work/doc.odt" ]]; then
-    soffice --headless -env:UserInstallation="file://$work/lo" --convert-to pdf \
+    confine --rw "$work" --office -- soffice --headless -env:UserInstallation="file://$work/lo" --convert-to pdf \
             --outdir "$work" "$work/doc.odt" >/dev/null 2>&1
   fi
   if [[ ! -s "$work/doc.pdf" ]]; then
     rm -f "$work/doc.odt"   # o ODT que não gerou o PDF não é o intermediário deste PDF
-    soffice --headless -env:UserInstallation="file://$work/lo" --convert-to pdf \
+    confine --rw "$work" --office -- soffice --headless -env:UserInstallation="file://$work/lo" --convert-to pdf \
             --outdir "$work" "$work/doc.html" >/dev/null 2>&1
   fi
   if [[ -s "$work/doc.pdf" ]]; then
@@ -776,7 +777,7 @@ _doc_html2pdf(){
   fi
   rm -rf "$work"; return 1
 }
-_doc_pages(){ pdfinfo "$1" 2>/dev/null | awk '/^Pages:/{print $2; exit}'; }
+_doc_pages(){ confine --ro "$1" -- pdfinfo "$1" 2>/dev/null | awk '/^Pages:/{print $2; exit}'; }
 
 # _doc_html2pdf_odt <html-file> <pdf-out> -> 0/1 — ROTA PREFERIDA p/ conteúdo com MathML:
 # pandoc html→odt + soffice odt→pdf. O import HTML do Writer NÃO entende MathML (achatava
@@ -813,25 +814,25 @@ _doc_pages(){ pdfinfo "$1" 2>/dev/null | awk '/^Pages:/{print $2; exit}'; }
 # grafia de MathML que o LibreOffice 25.2 aceite foi achada; a rota `_doc_html2pdf` (soffice direto no
 # HTML — capa, errata, info sheet, TL, e enunciado sem pandoc) também corta imagem grande, e hoje nenhum
 # desses tem imagem.
-_doc_odt_fix_math(){ python3 "$_DIR/lib/odt-math-bars.py" "$1" >/dev/null 2>&1 || true; }
+_doc_odt_fix_math(){ confine --rw "$(dirname "$1")" -- python3 -I "$_DIR/lib/odt-math-bars.py" "$1" >/dev/null 2>&1 || true; }
 # _doc_odt_page <odt> — o passo de PÁGINA (lib/odt-caderno.py): estilos da tabela de exemplos, evento no
 # rodapé, logo no cabeçalho, 1ª página do problema no caminho por-problema. Os parâmetros vêm do chamador
 # por variável local (DOC_ODT_EVENT/LOGO/FIRST_PAGE, escopo dinâmico). Fail-open, como o de cima.
 _doc_odt_page(){
-  local a=( "$1" )
+  local a=( "$1" ) c=( --rw "$(dirname "$1")" )
   [[ -n "${DOC_ODT_EVENT:-}" ]] && a+=( --event "$DOC_ODT_EVENT" )
-  [[ -n "${DOC_ODT_LOGO:-}" && -s "${DOC_ODT_LOGO:-}" ]] && a+=( --logo "$DOC_ODT_LOGO" )
+  [[ -n "${DOC_ODT_LOGO:-}" && -s "${DOC_ODT_LOGO:-}" ]] && a+=( --logo "$DOC_ODT_LOGO" ) && c+=( --ro "$DOC_ODT_LOGO" )
   [[ "${DOC_ODT_FIRST_PAGE:-}" =~ ^[0-9]+$ ]] && a+=( --first-page "$DOC_ODT_FIRST_PAGE" )
-  python3 "$_DIR/lib/odt-caderno.py" "${a[@]}" >/dev/null 2>&1 || true
+  confine "${c[@]}" -- python3 -I "$_DIR/lib/odt-caderno.py" "${a[@]}" >/dev/null 2>&1 || true
 }
 # idioma do documento p/ o pandoc (hifenização e revisor do LibreOffice): pt-BR | en-US | es-ES
 _doc_lang_tag(){ case "$1" in en) printf 'en-US';; es) printf 'es-ES';; *) printf 'pt-BR';; esac; }
-_doc_html_img_widths(){ python3 "$_DIR/lib/odt-math-bars.py" --html-widths "$1" >/dev/null 2>&1 || true; }
+_doc_html_img_widths(){ confine --rw "$(dirname "$1")" -- python3 -I "$_DIR/lib/odt-math-bars.py" --html-widths "$1" >/dev/null 2>&1 || true; }
 _doc_html2pdf_odt(){   # <html> <pdf-out> [odt-out: guarda o ODT que gerou o PDF — o que a organização baixa]
   local src="$1" out="$2" odt="${3:-}" work
   work="$(mktemp -d)"
   if _doc_html2odt "$src" "$work/doc.odt"; then
-    soffice --headless -env:UserInstallation="file://$work/lo" --convert-to pdf \
+    confine --rw "$work" --office -- soffice --headless -env:UserInstallation="file://$work/lo" --convert-to pdf \
             --outdir "$work" "$work/doc.odt" >/dev/null 2>&1
     if [[ -s "$work/doc.pdf" ]]; then
       mv -f "$work/doc.pdf" "$out"; [[ -n "$odt" ]] && mv -f "$work/doc.odt" "$odt"
@@ -863,7 +864,7 @@ _doc_html2odt(){
     && refodt+=( --lua-filter="$_DIR/lib/odt-samples.lua" )
   refodt+=( -M "moj-lang=${DOC_ODT_LANG:-pt}" -M "lang=$(_doc_lang_tag "${DOC_ODT_LANG:-pt}")" )
   cp -f "$src" "$work/in.html" && _doc_html_img_widths "$work/in.html"   # cópia: o src é do chamador
-  if MOJ_HTML_IMG=only pandoc -f html -t odt "${refodt[@]}" "$work/in.html" -o "$work/doc.odt" 2>/dev/null && [[ -s "$work/doc.odt" ]]; then
+  if MOJ_HTML_IMG=only confine --rw "$work" -- pandoc -f html -t odt "${refodt[@]}" "$work/in.html" -o "$work/doc.odt" 2>/dev/null && [[ -s "$work/doc.odt" ]]; then
     _doc_odt_fix_math "$work/doc.odt"; _doc_odt_page "$work/doc.odt"
     mv -f "$work/doc.odt" "$out"; rm -rf "$work"; return 0
   fi
@@ -988,7 +989,7 @@ _doc_pdf_contest(){
     _doc_html_cover "$c" "$l" "$n" "$tot" > "$work/cover.html"
     _doc_html2pdf "$work/cover.html" "$work/cover.pdf" || { rm -rf "$work"; return 1; }
   fi
-  if (( ${#parts[@]} )); then pdfunite "$work/cover.pdf" "${parts[@]}" "$out" 2>/dev/null || cp -f "$work/cover.pdf" "$out"
+  if (( ${#parts[@]} )); then { confine --rw "$work" -- pdfunite "$work/cover.pdf" "${parts[@]}" "$work/all.pdf" 2>/dev/null && mv -f "$work/all.pdf" "$out"; } || cp -f "$work/cover.pdf" "$out"
   else cp -f "$work/cover.pdf" "$out"; fi
   # .odt DO CADERNO (25/09/2026) — p/ a organização ajustar no LibreOffice o que o Markdown do enunciado
   # deixou torto (espaço demais/de menos, imagem grande) e subir o PDF final ("subir PDF" vence o gerado).

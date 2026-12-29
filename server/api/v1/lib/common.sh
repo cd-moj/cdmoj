@@ -12,6 +12,7 @@ else
   _LIBDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 source "$_LIBDIR/workroot.sh"      # MOJ_WORKROOT: a raiz do workspace, pela posição do checkout
+source "$_LIBDIR/confine.sh"       # confine/file_mime/img_make: quem abre arquivo de usuário roda preso
 : "${MOJ_CONF:=$_LIBDIR/../../../etc/common.conf}"
 [[ -f "$MOJ_CONF" ]] && source "$MOJ_CONF"
 : "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"

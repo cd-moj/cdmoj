@@ -17,7 +17,7 @@ tarf="$(mktemp)"; mojpkg="$(mktemp -d)"
 trap 'rm -rf "$tarf" "$mojpkg"' EXIT
 jq -r '.tar_b64 // ""' <<<"$body" | base64 -d > "$tarf" 2>/dev/null
 [[ -s "$tarf" ]] || fail 400 "Pacote vazio/ inválido" "tar_empty"
-tar -tf "$tarf" 2>/dev/null | grep -qE '(^/|(^|/)\.\.(/|$))' && fail 400 "Pacote com caminho inseguro" "unsafe"
+confine --ro "$tarf" -- tar -tf "$tarf" 2>/dev/null | grep -qE '(^/|(^|/)\.\.(/|$))' && fail 400 "Pacote com caminho inseguro" "unsafe"
 
 # converte Kattis -> MOJ
 bash "$MOJTOOLS_DIR/kattis/import.sh" "$tarf" "$mojpkg/pkg" >"$mojpkg/log" 2>&1 \

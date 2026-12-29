@@ -33,7 +33,7 @@ mkdir -p "$(dirname "$out")"
 tmp="$(mktemp)"
 printf '%s' "$img" | base64 -d > "$tmp" 2>/dev/null || { rm -f "$tmp"; fail 400 "Base64 inválido" "img_b64"; }
 # redimensiona+recorta centralizado p/ 100x100 png, remove metadados
-if convert "$tmp" -auto-orient -strip -thumbnail '100x100^' -gravity center -extent 100x100 "png:$out.tmp" 2>/dev/null; then
+if img_make "$tmp" png "$out.tmp" -auto-orient -strip -thumbnail '100x100^' -gravity center -extent 100x100; then
   mv -f "$out.tmp" "$out"; rm -f "$tmp"
 else
   rm -f "$tmp" "$out.tmp"; fail 400 "Não foi possível processar a imagem" "img_bad"

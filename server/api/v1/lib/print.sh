@@ -13,6 +13,7 @@
 #                        (vazio/ausente = vê tudo; escopa fila, etiquetas e cerimônia)
 
 # --- localização / flags --------------------------------------------------
+declare -F confine >/dev/null || source "${BASH_SOURCE[0]%/*}/confine.sh"   # quem abre arquivo de usuário roda preso
 declare -F role_suffix_to >/dev/null || source "${BASH_SOURCE[0]%/*}/roles.sh"   # o registro dos papéis (ROLE_RE)
 pr_dir() { printf '%s' "$CONTESTSDIR/$1/print-requests"; }
 
@@ -441,65 +442,21 @@ _pr_addcap() { # w h x y fill font weight gravity text
   fi
 }
 
-# --- TEXTO -> PDF: o caminho que a sala mais usa (código-fonte) ------------------------------
-# _pr_text2pdf <src> <out.pdf> <nome-visível> <workdir> <arquivo-de-erro> -> 0/1
-#
-# Três coisas, e cada uma existe por causa de um incidente:
-#
-# 1. **iconv p/ UTF-8.** O paps só lê UTF-8 e ABORTA em byte inválido ("Error while converting
-#    input from 'UTF-8' to UTF-8"). Um `.cpp` salvo no Dev-C++/Windows vem em CP1252, e um
-#    `// solução` no comentário basta para o time não receber o papel. `-c` descarta o que não
-#    converter: perder um acento é melhor que perder a impressão inteira.
-# 2. **`nl -ba` numera TODAS as linhas** (inclusive as em branco): quem lê código no papel
-#    aponta para o número.
-# 3. **paps -> PostScript -> ps2pdf.** ⚠ NADA de `--format=pdf`: a imagem tem **paps 0.6.8**,
-#    que não conhece a opção e morre com "Command line error: Unknown option --format=pdf" —
-#    e o `2>/dev/null` engolia a mensagem. No DEV o paps é 0.8 e aceita, e foi assim que isto
-#    passou pela revisão e chegou à sala em dia de prova (mesma família do jq 1.7 × 1.8: o dev
-#    aceita, a imagem recusa). PostScript é o denominador comum de todas as versões.
-#
-# IDENTIFICAÇÃO EM TODA PÁGINA, em dois lugares porque um só não coube:
-#   topo    (paps `--header`)  <data>   <nome-do-arquivo>   Page N
-#   rodapé  (selo do qpdf)     <login do time> - <arquivo> - tarefa #N
-# Com trinta folhas empilhadas na mesa, e uma delas se soltando da folha de rosto, é isso que
-# diz de quem é o papel.
-_pr_text2pdf() {  # <src> <out.pdf> <nome-do-arquivo> <rodapé> <workdir> [<err>]
-  local src="$1" out="$2" name="$3" foot="$4" work="$5" err="${6:-/dev/null}" enc fr
-  # o `--header` do paps imprime O NOME DO ARQUIVO que ele recebeu (não há opção de título
-  # nesta versão), então o nome do arquivo numerado é o que aparece no alto de cada página.
-  # ⚠ CURTO: a data que o paps escreve à esquerda come metade da linha, a fonte do cabeçalho é
-  # FIXA (não acompanha o `--font`) e um título de mais de ~14 caracteres SOBREPÕE a data —
-  # medido. Por isso o login do time não cabe aqui: ele vai no rodapé, logo abaixo.
-  name="$(basename -- "${name:-arquivo}" | tr -cd 'A-Za-z0-9._+-')"; [[ -n "$name" ]] || name=arquivo   # + p/ sol.c++
-  enc="$(file -b --mime-encoding "$src" 2>/dev/null)"
-  { case "$enc" in
-      utf-8|us-ascii|'') cat "$src" ;;
-      *) iconv -c -f "$enc" -t UTF-8 "$src" 2>>"$err" || cat "$src" ;;
-    esac
-  } | nl -ba -w3 -s' | ' > "$work/$name" 2>>"$err"
-  [[ -s "$work/$name" ]] || return 1
-  ( cd "$work" && paps --header --paper=a4 --font='Monospace 11' -- "$name" 2>>"$err" ) \
-    | ps2pdf - "$out" 2>>"$err"
-  [[ -s "$out" ]] || return 1
-
-  # O RODAPÉ é um SELO: uma página A4 TRANSPARENTE (`xc:none`) que o `qpdf --overlay --repeat=1`
-  # carimba em TODAS as páginas — o `--repeat` é o ponto, senão só a primeira folha sairia
-  # identificada. O selo entra no PDF uma única vez (as páginas referenciam o mesmo XObject),
-  # então o custo não cresce com o tamanho da listagem.
-  # ⚠ o texto do `-annotate` é INTERPRETADO pelo ImageMagick: `%` é escape de propriedade e
-  # `@arquivo` manda LER o arquivo. O nome do arquivo vem do time — saneie antes de anotar.
-  # Se magick ou qpdf falharem, fica o PDF sem rodapé: o papel sai correto, só menos
-  # identificado — nunca deixar de imprimir por causa do carimbo.
-  foot="$(printf '%s' "$foot" | tr -cd 'A-Za-z0-9._ #-' | tr -s ' ' | cut -c1-120)"
-  [[ -n "$foot" ]] || return 0
-  _pr_fonts_load; fr="${_PR_FR:-$_PR_F1}"
-  local -a st=( _pr_magick -size 1240x1754 xc:none -gravity south -pointsize 26 -fill '#333' )
-  [[ -n "$fr" ]] && st+=( -font "$fr" )
-  st+=( -annotate +0+40 "$foot" -units PixelsPerInch -density 150 "$work/stamp.pdf" )
-  "${st[@]}" 2>>"$err" && [[ -s "$work/stamp.pdf" ]] \
-    && qpdf "$out" --overlay "$work/stamp.pdf" --repeat=1 -- "$work/stamped.pdf" 2>>"$err" \
-    && [[ -s "$work/stamped.pdf" ]] && mv -f "$work/stamped.pdf" "$out"
-  [[ -s "$out" ]]
+# --- O ARQUIVO DO TIME -> PDF ---------------------------------------------------------------
+# A conversão em si mora no lib/print-convert.sh e roda PRESA (lib/confine.sh): o arquivo é de quem mandou imprimir, e o programa que o abre só
+# enxerga a pasta de trabalho desta folha. Aqui fica o que é da API: a fonte do rodapé e a pasta.
+_PR_CONVERT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/print-convert.sh"
+# _pr_text2pdf <src> <out.pdf> <nome-do-arquivo> <rodapé> <workdir> [<err>] -> 0/1
+_pr_text2pdf() {
+  _pr_fonts_load
+  confine --rw "$5" --ro "$1" -- bash "$_PR_CONVERT" text "$1" "$5/.t2p.pdf" "$3" "$4" "$5" "${_PR_FR:-$_PR_F1}" 2>>"${6:-/dev/null}" \
+    && [[ -s "$5/.t2p.pdf" && ! -L "$5/.t2p.pdf" ]] && mv -f "$5/.t2p.pdf" "$2"
+}
+# _pr_convert <src> <out.pdf> <nome-do-arquivo> <rodapé> <workdir> <err> -> ecoa o nº de páginas; rc!=0 = não converteu (o out é na workdir)
+_pr_convert() {
+  _pr_fonts_load
+  MAGICK_THREAD_LIMIT="${PR_MAGICK_THREADS:-1}" \
+    confine --rw "$5" --ro "$1" --office -- bash "$_PR_CONVERT" any "$1" "$2" "$3" "$4" "$5" "${_PR_FR:-$_PR_F1}" 2>>"$6"
 }
 
 # --- IDIOMA DO PAPEL: as folhas (rosto da impressão e entrega de balão) seguem o LOCALE do contest --
@@ -619,7 +576,7 @@ _pr_render() {  # <c> <id> <src> <meta> <cache>
   local c="$1" id="$2" src="$3" meta="$4" cache="$5"
   local work; work="$(mktemp -d)" || return 1
   trap 'rm -rf "$work"; trap - RETURN' RETURN   # se desarma: senão segue armada e dispara de novo no retorno de quem chamou (sem o $work)
-  local doc="$work/doc.pdf" docok=0 mime enc fn ext inp errf foot lg sq L
+  local doc="$work/doc.pdf" docok=0 fn errf foot lg sq L
   L="$(pr_lang "$c")"
   # o stderr das conversões vai para <id>.err quando algo falha — antes ia todo p/ /dev/null,
   # e a única pista de um pedido que não converteu era o "ATENÇÃO" impresso na capa
@@ -631,39 +588,9 @@ _pr_render() {  # <c> <id> <src> <meta> <cache>
   sq="$(jq -r '.seq // 0' "$meta" 2>/dev/null)"
   foot="$(printf '%s  -  %s  -  %s #%s' "${lg:-?}" "$fn" "$(_pr_t "$L" foot)" "${sq:-0}" | tr -d '\n')"
 
-  mime="$(file -b --mime-type "$src" 2>/dev/null)"
-  case "$mime" in
-    application/pdf)
-      cp "$src" "$doc"
-      if pdfinfo "$doc" >/dev/null 2>&1; then docok=1
-      elif qpdf --decrypt "$src" "$doc" 2>/dev/null && pdfinfo "$doc" >/dev/null 2>&1; then docok=1
-      elif gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile="$doc" "$src" 2>/dev/null && pdfinfo "$doc" >/dev/null 2>&1; then docok=1
-      fi ;;
-    image/*)
-      _pr_magick "$src" -resize 1240x1754\> -background white -gravity center -extent 1240x1754 \
-        -units PixelsPerInch -density 150 "$doc" 2>/dev/null && [[ -s "$doc" ]] && docok=1 ;;
-    text/*)
-      # o caso mais comum da sala: .c .cpp .py .java .kt .txt — ver _pr_text2pdf
-      _pr_text2pdf "$src" "$doc" "$fn" "$foot" "$work" "$errf" && docok=1 ;;
-    *)
-      enc="$(file -b --mime-encoding "$src" 2>/dev/null)"
-      if [[ "$enc" != binary ]]; then
-        _pr_text2pdf "$src" "$doc" "$fn" "$foot" "$work" "$errf" && docok=1
-      else
-        # office/desconhecido: dá uma extensão real ao input p/ o soffice reconhecer e
-        # prever o nome de saída (sem depender de glob, já que common.sh usa noglob).
-        ext="${fn##*.}"; ext="$(printf '%s' "$ext" | tr -cd 'A-Za-z0-9')"; [[ -n "$ext" && "$ext" != "$fn" ]] || ext=bin
-        inp="$work/input.$ext"; cp "$src" "$inp"
-        soffice --headless -env:UserInstallation="file://$work/lo" --convert-to pdf --outdir "$work" "$inp" >/dev/null 2>&1
-        [[ -f "$work/input.pdf" ]] && mv -f "$work/input.pdf" "$doc" && [[ -s "$doc" ]] && docok=1
-      fi ;;
-  esac
-
-  local pages=0
-  if (( docok )); then
-    pages="$(pdfinfo "$doc" 2>/dev/null | awk '/^Pages:/{print $2; exit}')"
-    [[ "$pages" =~ ^[0-9]+$ ]] || { pages=0; docok=0; }
-  fi
+  local pages
+  pages="$(_pr_convert "$src" "$doc" "$fn" "$foot" "$work" "$errf")" && [[ "$pages" =~ ^[1-9][0-9]*$ && -s "$doc" && ! -L "$doc" ]] \
+    && docok=1 || pages=0
 
   # --- folha de rosto: blocos `caption:` auto-ajustáveis (letras garrafais que SEMPRE
   # cabem na página — caption escolhe o maior corpo que encaixa na caixa, quebrando linha
@@ -717,7 +644,7 @@ _pr_render() {  # <c> <id> <src> <meta> <cache>
   # --- combina e publica no cache (atômico) ---
   local built=0
   if (( covok && docok )); then
-    pdfunite "$work/cover.pdf" "$doc" "$work/combined.pdf" 2>/dev/null && mv -f "$work/combined.pdf" "$cache" && built=1
+    confine --rw "$work" -- pdfunite "$work/cover.pdf" "$doc" "$work/combined.pdf" 2>/dev/null && mv -f "$work/combined.pdf" "$cache" && built=1
   elif (( covok )); then
     mv -f "$work/cover.pdf" "$cache" && built=1            # fallback: só a capa (com aviso)
   elif (( docok )); then
@@ -757,9 +684,9 @@ pr_html() {
   if [[ "$kind" != balloon ]]; then
     [[ -f "$src" ]] || return 1
     (( $(stat -c%s "$src" 2>/dev/null || echo 0) <= PR_HTML_MAX_BYTES )) || return 3
-    enc="$(file -b --mime-encoding "$src" 2>/dev/null)"
-    [[ "$enc" == binary ]] && return 3
-    case "$(file -b --mime-type "$src" 2>/dev/null)" in application/pdf|image/*) return 3 ;; esac
+    enc="$(file_mime "$src")" || return 3
+    case "$enc" in application/pdf$'\t'*|image/*) return 3 ;; esac
+    enc="${enc#*$'\t'}"; [[ "$enc" == binary ]] && return 3
     txt="$(mktemp)"
     case "$enc" in utf-8|us-ascii|'') cat "$src" ;; *) iconv -c -f "$enc" -t UTF-8 "$src" 2>/dev/null || cat "$src" ;; esac > "$txt"
   fi
@@ -1536,7 +1463,7 @@ pr_pregen_bg() {
     local -a keep=(); local i d; d="$(pr_dir "$c")"
     for i in "$@"; do
       [[ -f "$d/$i.src" && "$(jq -r '.kind // "print"' "$d/$i.json" 2>/dev/null)" != balloon ]] || continue
-      [[ "$(file -b --mime-encoding "$d/$i.src" 2>/dev/null)" == binary ]] && keep+=("$i")
+      [[ "$(file_mime "$d/$i.src")" == *$'\t'binary ]] && keep+=("$i")
     done
     (( ${#keep[@]} )) || return 0
     set -- "${keep[@]}"

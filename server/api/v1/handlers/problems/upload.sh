@@ -25,10 +25,10 @@ jq -r '.tar_b64 // .archive_b64 // ""' <<<"$body" | base64 -d > "$tarf" 2>/dev/n
 ex="$(mktemp -d)"
 if [[ "$(head -c2 "$tarf")" == "PK" ]]; then
   command -v unzip >/dev/null || fail 501 "Sem unzip no servidor (envie .tar.gz)" "no_unzip"
-  unzip -Z1 "$tarf" 2>/dev/null | grep -qE '(^/|(^|/)\.\.(/|$))' && fail 400 "Zip com caminho inseguro" "zip_unsafe"
-  unzip -qq -o "$tarf" -d "$ex" 2>/dev/null || fail 400 "Zip inválido" "zip_bad"
+  confine --ro "$tarf" -- unzip -Z1 "$tarf" 2>/dev/null | grep -qE '(^/|(^|/)\.\.(/|$))' && fail 400 "Zip com caminho inseguro" "zip_unsafe"
+  confine --rw "$ex" --ro "$tarf" --sym -- unzip -qq -o "$tarf" -d "$ex" 2>/dev/null || fail 400 "Zip inválido" "zip_bad"
 else
-  tar -tf "$tarf" 2>/dev/null | grep -qE '(^/|(^|/)\.\.(/|$))' && fail 400 "Arquivo com caminho inseguro" "tar_unsafe"
+  confine --ro "$tarf" -- tar -tf "$tarf" 2>/dev/null | grep -qE '(^/|(^|/)\.\.(/|$))' && fail 400 "Arquivo com caminho inseguro" "tar_unsafe"
   # cada compressão precisa do descompressor externo (o `tar` só delega). Sem ele, um tar VÁLIDO
   # dava "Arquivo inválido" — erro mentiroso. A imagem embarca gzip/bzip2/zstd/xz; se algum sumir,
   # o erro passa a dizer QUAL falta (como o caminho do zip já fazia).
@@ -39,7 +39,7 @@ else
   esac
   [[ -z "$need" ]] || command -v "$need" >/dev/null 2>&1 \
     || fail 501 "Sem $need no servidor (envie .tar.gz)" "no_$need"
-  tar -xf "$tarf" -C "$ex" --no-same-owner 2>/dev/null \
+  confine --rw "$ex" --ro "$tarf" --sym -- tar -xf "$tarf" -C "$ex" --no-same-owner 2>/dev/null \
     || fail 400 "Arquivo inválido (tar/tar.gz/tar.bz2/tar.xz/tar.zst/zip)" "tar_bad"
 fi
 # raiz do pacote: 1 diretório de topo -> usa ele; senão a raiz extraída

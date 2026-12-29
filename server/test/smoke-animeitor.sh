@@ -120,8 +120,11 @@ ck "sem thumb continua a foto cheia" 'true'  # coberto acima (image/webp + max-a
 printf 'MINIATURA-VELHA' > "$C/users/time-a/photo.thumb.webp"
 call /contest/animeitor/photo POST ani 'contest=an' "{\"login\":\"time-a\",\"file_b64\":\"$PNG1\"}"
 ck "trocar a foto troca a miniatura" '[[ "$(file --mime-type -b "$C/users/time-a/photo.thumb.webp")" == image/webp ]] && ! grep -q MINIATURA-VELHA "$C/users/time-a/photo.thumb.webp"'
-mkdir -p "$TMP/fakebin"; REALCONV="$(command -v convert)"
-printf '#!/bin/bash\n[[ "$*" == *320x320* ]] && exit 1\nexec %q "$@"\n' "$REALCONV" > "$TMP/fakebin/convert"; chmod +x "$TMP/fakebin/convert"
+mkdir -p "$TMP/fakebin"
+for t in convert magick; do   # o img_make usa o magick quando há
+  printf '#!/bin/bash\n[[ "$*" == *320x320* ]] && exit 1\nexec %q "$@"\n' "$(command -v "$t" || echo false)" > "$TMP/fakebin/$t"; chmod +x "$TMP/fakebin/$t"
+done
+command -v magick >/dev/null || rm -f "$TMP/fakebin/magick"
 printf 'MINIATURA-VELHA' > "$C/users/time-a/photo.thumb.webp"
 PATH="$TMP/fakebin:$PATH" call /contest/animeitor/photo POST ani 'contest=an' "{\"login\":\"time-a\",\"file_b64\":\"$PNG1\"}"
 ck "miniatura nova falhou: a velha NÃO sobra (o pedido cai no bash, que a gera)" 'grep -q "\"saved\":true" <<<"$BODY" && [[ -s "$C/users/time-a/photo.webp" && ! -e "$C/users/time-a/photo.thumb.webp" ]]'

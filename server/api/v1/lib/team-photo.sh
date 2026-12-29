@@ -12,6 +12,7 @@
 # ⚠ O `convert` precisa do delegate WEBP (libwebp). Sem ele, o ImageMagick grava PNG com nome
 # .webp SEM avisar — por isso `tp_store` confere o formato do arquivo gravado antes de publicar
 # (e o Containerfile tem asserção de build).
+declare -F confine >/dev/null || source "${BASH_SOURCE[0]%/*}/confine.sh"   # quem abre arquivo de usuário roda preso
 
 # tp_file <c> <login> -> caminho da foto existente ("" se não há)
 tp_file(){
@@ -36,15 +37,11 @@ tp_store(){
   tmp="$(mktemp)" || return 2
   printf '%s' "$b64" | base64 -d > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
   # '>' = só ENCOLHE (não infla foto pequena); -strip tira metadados (EXIF/GPS da câmera)
-  if ! convert "$tmp" -auto-orient -strip -resize "${px}x${px}>" -quality 82 "webp:$out.tmp" 2>/dev/null; then
+  # (o img_make confere que saiu WEBP mesmo: sem o delegate, o convert escreve PNG calado)
+  if ! img_make "$tmp" webp "$out.tmp" -auto-orient -strip -resize "${px}x${px}>" -quality 82; then
     rm -f "$tmp" "$out.tmp"; return 2
   fi
   rm -f "$tmp"
-  # o convert sem delegate WEBP escreve PNG calado: conferir o que saiu, não o que pedimos.
-  # (--mime-type, não a descrição por extenso: essa muda entre versões do `file`.)
-  if [[ "$(file --mime-type -b "$out.tmp" 2>/dev/null)" != image/webp ]]; then
-    rm -f "$out.tmp"; return 2
-  fi
   # ⚠ INVARIANTE (05/11/2026): miniatura no disco ⇒ é da foto ATUAL. O nginx serve photo.thumb.webp direto do disco
   # (moj-app.conf.in "MÍDIA DE TIME") e não sabe conferir o `-nt` do tp_thumb. Por isso a velha sai ANTES de a foto
   # nova entrar, tudo sob o flock da miniatura (o tp_thumb pode estar gerando a partir da foto velha agora mesmo);
@@ -68,8 +65,7 @@ tp_store(){
 TP_THUMB=photo.thumb.webp
 
 _tp_mkthumb(){  # <origem> <destino> — silencioso; rc!=0 se não deu
-  convert "$1" -strip -resize '320x320>' -quality 78 "webp:$2.tmp" 2>/dev/null || { rm -f "$2.tmp"; return 1; }
-  [[ "$(file --mime-type -b "$2.tmp" 2>/dev/null)" == image/webp ]] || { rm -f "$2.tmp"; return 1; }
+  img_make "$1" webp "$2.tmp" -strip -resize '320x320>' -quality 78 || { rm -f "$2.tmp"; return 1; }
   mv -f "$2.tmp" "$2"
 }
 
@@ -128,11 +124,10 @@ tp_placeholder_store(){
   b64_strip_data_prefix b64
   tmp="$(mktemp)" || return 2
   printf '%s' "$b64" | base64 -d > "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
-  if ! convert "$tmp" -auto-orient -strip -resize '1000x1000>' -quality 82 "webp:$out.tmp" 2>/dev/null; then
+  if ! img_make "$tmp" webp "$out.tmp" -auto-orient -strip -resize '1000x1000>' -quality 82; then
     rm -f "$tmp" "$out.tmp"; return 2
   fi
   rm -f "$tmp"
-  [[ "$(file --mime-type -b "$out.tmp" 2>/dev/null)" == image/webp ]] || { rm -f "$out.tmp"; return 2; }
   mv -f "$out.tmp" "$out"
   _tp_mkthumb "$out" "$d/$TP_PH_THUMB"
   printf '%s' "$out"

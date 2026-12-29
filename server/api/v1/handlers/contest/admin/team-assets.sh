@@ -69,7 +69,7 @@ else
   tmp="$(mktemp)"
   printf '%s' "$img" | base64 -d > "$tmp" 2>/dev/null \
     || { rm -f "$tmp"; fail 400 "Base64 inválido" "file_b64"; }
-  if convert "$tmp" -auto-orient -strip -resize '128x128>' "png:$out.tmp" 2>/dev/null; then
+  if img_make "$tmp" png "$out.tmp" -auto-orient -strip -resize '128x128>'; then
     mv -f "$out.tmp" "$out"; rm -f "$tmp"
   else
     rm -f "$tmp" "$out.tmp"; fail 400 "Não foi possível processar a imagem" "img_bad"

@@ -20,14 +20,15 @@ jq -r '.tar_b64 // empty' < "$tmp/body" > "$tmp/b64"
 # o prefixo data:...;base64, (quando vem de FileReader) sai no stream — sed é O(n)
 sed -e '1s/^data:[^;]*;base64,//' "$tmp/b64" | base64 -d > "$tmp/c.tgz" 2>/dev/null \
   || fail 400 "base64 inválido" "tar_b64"
-tar -tzf "$tmp/c.tgz" >/dev/null 2>&1 || fail 400 "Não é um tar.gz válido" "tar_bad"
+confine --ro "$tmp/c.tgz" -- tar -tzf "$tmp/c.tgz" >/dev/null 2>&1 || fail 400 "Não é um tar.gz válido" "tar_bad"
 while IFS= read -r m; do
   [[ -z "$m" ]] && continue
   [[ "$m" == /* ]] && fail 400 "tar com caminho absoluto" "tar_abs"
   case "$m" in *..*) fail 400 "tar com '..'" "tar_dotdot";; esac
-done < <(tar -tzf "$tmp/c.tgz")
+done < <(confine --ro "$tmp/c.tgz" -- tar -tzf "$tmp/c.tgz")
 mkdir -p "$tmp/x"
-tar --no-same-owner --no-same-permissions -xzf "$tmp/c.tgz" -C "$tmp/x" 2>/dev/null || fail 400 "Falha ao extrair" "tar_extract"
+# sem --sym: contest exportado não tem link simbólico, e o que tiver não entra
+confine --rw "$tmp/x" --ro "$tmp/c.tgz" -- tar --no-same-owner --no-same-permissions -xzf "$tmp/c.tgz" -C "$tmp/x" 2>/dev/null || fail 400 "Falha ao extrair" "tar_extract"
 
 spec_file="$(find "$tmp/x" -maxdepth 2 -name contest.json -type f 2>/dev/null | head -1)"
 [[ -n "$spec_file" ]] || fail 422 "tar sem contest.json" "no_spec"

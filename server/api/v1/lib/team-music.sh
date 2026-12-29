@@ -11,6 +11,7 @@
 #     upload da capa do caderno). Extensão não é prova de nada.
 #  2. **Sem miniatura** — não existe "thumb" de áudio; o cliente toca ou não toca.
 
+declare -F confine >/dev/null || source "${BASH_SOURCE[0]%/*}/confine.sh"   # quem abre arquivo de usuário roda preso
 TM_FILE=music.mp3
 TM_PH=placeholder.mp3
 # daqui (api/v1/lib) até server/etc são TRÊS níveis — mesma conta do TP_ETC.
@@ -25,7 +26,7 @@ tm_file(){
 tm_has(){ [[ -n "$(tm_file "$1" "$2")" ]]; }
 
 # tm_is_mp3 <arquivo> — 0 se o conteúdo é mesmo MP3
-tm_is_mp3(){ [[ "$(file --mime-type -b "$1" 2>/dev/null)" == audio/mpeg ]]; }
+tm_is_mp3(){ mime_is "$1" audio/mpeg; }
 
 # _tm_decode <b64-ou-arquivo-com-b64> <destino> — decodifica e confere que é mp3.
 # rc: 1 = base64 inválido, 2 = não é audio/mpeg.

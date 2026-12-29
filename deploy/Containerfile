@@ -194,6 +194,7 @@ RUN set -eux; \
 ENV MOJ_HOME=/opt/moj/cdmoj \
     MOJTOOLS_DIR=/opt/moj/mojtools \
     SCOREDIR=/opt/moj/cdmoj/server/score \
+    MOJ_CONFINE=must \
     CONTESTSDIR=/data/contests \
     RUNDIR=/data/run \
     MOJ_PROBLEMS_DIR=/data/moj-problems \

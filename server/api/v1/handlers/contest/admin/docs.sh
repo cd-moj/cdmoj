@@ -134,12 +134,9 @@ case "$action" in
     [[ -s "$lt/in" ]] || { rm -rf "$lt"; fail 400 "Imagem vazia ou inválida" "image_invalid"; }
     (( $(stat -c%s "$lt/in" 2>/dev/null || echo 0) <= 5 * 1024 * 1024 )) \
       || { rm -rf "$lt"; fail 413 "Imagem muito grande (máx 5MB)" "file_large"; }
-    case "$(file -b --mime-type "$lt/in" 2>/dev/null)" in
-      image/png|image/jpeg|image/webp|image/svg+xml) ;;
-      *) rm -rf "$lt"; fail 400 "Envie PNG, JPEG, WebP ou SVG" "image_invalid";;
-    esac
-    magick "$lt/in" -strip -background none -resize '3000x360>' "PNG32:$lt/out.png" >/dev/null 2>&1
-    [[ -s "$lt/out.png" && "$(file -b --mime-type "$lt/out.png" 2>/dev/null)" == image/png ]] \
+    mime_is "$lt/in" image/png image/jpeg image/webp image/svg+xml \
+      || { rm -rf "$lt"; fail 400 "Envie PNG, JPEG, WebP ou SVG" "image_invalid"; }
+    img_make "$lt/in" PNG32 "$lt/out.png" -strip -background none -resize '3000x360>' \
       || { rm -rf "$lt"; fail 400 "Não foi possível ler a imagem" "image_invalid"; }
     mv -f "$lt/out.png" "$f"; rm -rf "$lt"
     mod_enable "$contest" documentos
@@ -173,7 +170,7 @@ case "$action" in
     if (( $(stat -c%s "$f.tmp" 2>/dev/null || echo 0) > DOC_PDF_MAX_MB * 1024 * 1024 )); then
       rm -f "$f.tmp"; fail 413 "PDF muito grande (máx ${DOC_PDF_MAX_MB}MB)" "file_large"
     fi
-    [[ "$(file -b --mime-type "$f.tmp" 2>/dev/null)" == application/pdf ]] \
+    mime_is "$f.tmp" application/pdf \
       || { rm -f "$f.tmp"; fail 400 "O arquivo enviado não é um PDF" "pdf_invalid"; }
     mv -f "$f.tmp" "$f"
     mod_enable "$contest" documentos

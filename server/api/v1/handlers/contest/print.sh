@@ -51,7 +51,7 @@ id="$(printf '%s%s%s' "$EPOCHSECONDS" "$RANDOM" "$login" | md5sum | cut -c1-20)"
 if ! printf '%s' "$fb" | base64 -d > "$dir/$id.src" 2>/dev/null; then rm -f "$dir/$id.src"; fail 422 "Arquivo inválido (base64)" "file_b64"; fi
 sz="$(stat -c%s "$dir/$id.src" 2>/dev/null || echo 0)"
 if (( ${sz:-0} > 10485760 )); then rm -f "$dir/$id.src"; fail 413 "Arquivo muito grande (máx 10MB)" "too_large"; fi
-mime="$(file -b --mime-type "$dir/$id.src" 2>/dev/null)"; [[ -n "$mime" ]] || mime="application/octet-stream"
+mime="$(file_mime "$dir/$id.src")"; mime="${mime%%$'\t'*}"; [[ -n "$mime" ]] || mime="application/octet-stream"
 team="$(pr_resolve_team "$contest" "$login")"
 univ="$(pr_resolve_univ "$contest" "$login")"
 fullname="$(user_fullname "$contest" "$login")"; [[ -n "$fullname" ]] || fullname="$SESSION_NAME"

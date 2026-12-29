@@ -243,6 +243,14 @@ Deploy: `docs/DEPLOY.md`. Docs em HTML: `bash docs/build-html.sh`.
   somando logins (fecharia o laboratório inteiro). **Troca obrigatória** do `.admin` do treino: arquivo
   `users/<login>/.must-change-password`, cortado no router pelo `pc_guard`. Conversão: `bin/treino-senhas.sh`. Testes:
   `smoke-senhas.sh`, `smoke-senhas-portas.sh`, `smoke-senhas-regra.sh`, `smoke-login-limite.sh`.
+  **CONVERSOR PRESO (28/12/2026, `lib/confine.sh` → mojtools/`confine.py`; operação em `docs/ADMIN.md` §14)**. Programa que abre arquivo de
+  usuário (ImageMagick, LibreOffice, ghostscript, paps, qpdf, poppler, pandoc, `file`, tar, unzip, java do jplag) NUNCA é chamado direto: é
+  `confine --rw "$pasta" --ro "$arquivo" -- programa …`, e ele só alcança isso (nem outro contest, nem `run/`, nem rede, nem o ambiente da
+  requisição). Atalhos: `img_make <entrada> <formato> <saída> <opções>` (confere o formato que saiu), `file_mime`, `mime_is`. A impressão do arquivo do
+  time é um script inteiro do lado de dentro (`lib/print-convert.sh`: uma largada só). LibreOffice leva `--office` (o soquete dele tem lugar fixo no
+  `/tmp`; sem a opção não converte nada). Extrair pacote leva `--sym`; contest importado, não.
+  `MOJ_CONFINE=must`: kernel sem Landlock = o comando FALHA. Fica fora a folha que nós compomos (`_pr_magick`). Teste: `smoke-confine.sh`
+  (inventário, sondas com programa falso e o LibreOffice de verdade; rode também na imagem).
   **Agir num participante compartilhado** (dir local sem `account.json`): `shared_overlay_ensure <c> <l>
   [new]` (`lib/users.sh`) cria o overlay local SEM senha — só `fullname` vem da fonte, history intocado;
   sem `new` exige o dir (quem nunca entrou não ganha linha no placar). Com ele, `user-disable` grava `!…`

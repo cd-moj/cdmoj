@@ -31,6 +31,8 @@ o servidor precisa de **`cdmoj/`** (este) + **`mojtools/`** (render/validate/ind
 ## 1. Pré-requisitos (servidor limpo)
 
 - **SO Linux** com **podman rootless** (caminho recomendado) ou toolchain bare-metal.
+- **Kernel com Landlock** (6.2 ou mais novo, ligado: `grep landlock /sys/kernel/security/lsm`). Os programas que abrem
+  arquivo de usuário rodam presos por ele (§14) e, sem ele, o servidor não converte nada.
 - **Um usuário de serviço** (ex.: `moj`) dono do workspace, dos dados e dos containers. Ele precisa
   de **subuid/subgid** (`/etc/sub{u,g}id` — o `adduser` já cria) e de **linger**
   (`sudo loginctl enable-linger moj`): sem linger não há sessão de usuário e o `systemctl --user`
@@ -313,6 +315,8 @@ curl -s -H "$H" $B/api/v1/            # {"success":true,"name":"MOJ API","versio
       receita do [`DEPLOY.md`](DEPLOY.md) (§ *Sandbox* — 6 linhas: `conf` + `fx_user`) e siga:
       submeter → `judged` → `history` = `Accepted,100p`. (`make smoke` NÃO faz esse fluxo: ele só
       confere que a API responde e o `/index/status` está são.)
+- [ ] **Conversores presos** funcionam (§14): dentro do container da API,
+      `MOJ_CONFINE=must python3 -I $MOJTOOLS_DIR/confine.py -- true && echo ok` escreve `ok`.
 - [ ] Um **juiz** aparece online (`/api/v1/judge/list` ou o painel `/treino/admin/`).
 
 ## 9. Retenção e espaço em disco
@@ -518,3 +522,20 @@ cai, e uma senha nova dada pelo admin libera na hora.
 
 **Erro 503 `auth_unavailable` no login do treino** = o servidor não conseguiu fazer a conta: o segredo está ausente ou sem permissão, ou
 falta memória. A tentativa não conta. Sem o segredo, nenhuma senha nova é gravada: a API recusa em vez de gravar em texto.
+
+## 14. Conversores presos
+
+Fotos, brasões, PDFs, impressões, enunciados e pacotes são arquivos que **outra pessoa escreveu**, e o servidor os abre com programas
+grandes (ImageMagick, LibreOffice, ghostscript, pandoc, tar…). Cada um deles roda preso à pasta de trabalho daquela conversão: não lê os
+contests, os problemas, as contas nem `run/secrets`, não usa a rede (a exceção é a figura que o enunciado aponta por link: só portas 80 e
+443, e a resolução de nomes) e não recebe a credencial de quem fez o pedido. Um defeito num desses programas deixa de dar acesso ao resto do servidor.
+
+Quem impõe é o kernel (Landlock e seccomp), e vale também dentro do container, sem privilégio nenhum. Não há o que configurar.
+
+| Sinal | O que é |
+|---|---|
+| foto, impressão, caderno e enunciado param **todos** de converter; no log, `confine: nao deu para confinar` | o kernel do host está sem Landlock, ou é anterior ao 6.2 (6.7 para a figura por link). Confira `uname -r` e `grep landlock /sys/kernel/security/lsm`; se faltar, acrescente `landlock` ao `lsm=` do boot |
+| `confine: <programa>: Permission denied` | o programa está instalado fora de `/usr`, ou precisa ler uma pasta que não é dele: acrescente-a em `MOJ_CONFINE_RO` (separado por `:`) |
+| emergência no meio de uma prova | `MOJ_CONFINE=off` no ambiente do container e reinício. Converte sem a proteção: volte assim que resolver |
+
+Como funciona e o que alcança: `mojtools/README.md`, "`confine.py` e `confine.sh`".

@@ -11,6 +11,7 @@ set -u
 source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/jq-safe.sh"   # o embrulho do jq (lib/jq-safe.sh)
 contest="${1:?uso: jplag-run.sh <contest>}"
 [[ -n "${MOJ_WORKROOT:-}" ]] || source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/workroot.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../api/v1/lib/confine.sh"   # o java lê código de competidor: roda preso à pasta da rodada
 : "${CONTESTSDIR:=$MOJ_WORKROOT/contests}"
 : "${JPLAG_JAR:=/opt/moj/jplag/jplag-3.0.0-jar-with-dependencies.jar}"
 : "${JPLAG_MIN_TOKENS:=6}"
@@ -85,7 +86,7 @@ for pj in "${PJS[@]}"; do
       | from_entries' "$rundir/users.map" > "$rundir/users.json" 2>/dev/null \
     || printf '{}' > "$rundir/users.json"
   status true "jplag: $prob ($jl, $nsub soluções)…"
-  java -jar "$JPLAG_JAR" -l "$jl" -t "$JPLAG_MIN_TOKENS" -r "$rundir/out" "$rundir/sub" >/dev/null 2>&1
+  confine --rw "$rundir" --ro "$JPLAG_JAR" -- java -XX:-UsePerfData -jar "$JPLAG_JAR" -l "$jl" -t "$JPLAG_MIN_TOKENS" -r "$rundir/out" "$rundir/sub" >/dev/null 2>&1
   csv="$rundir/out/matches_avg.csv"
   [[ -f "$csv" ]] || continue
   pairs="$(awk -F';' 'NF>=4{gsub(/\.[^.]*$/,"",$2); gsub(/\.[^.]*$/,"",$3); printf "%s\t%s\t%s\t%s\n",$1,$2,$3,$4}' "$csv" \
